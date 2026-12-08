@@ -1,10 +1,10 @@
 {
- "generated": "2026-12-08T12:43:05.875138+00:00",
+ "generated": "2026-12-08T13:05:43.800850+00:00",
  "summary": {
   "mode": "on",
-  "sec": 137,
-  "site": 463,
-  "mismatch": 29
+  "sec": 153,
+  "site": 447,
+  "mismatch": 33
  },
  "companies": [
   {
@@ -532,22 +532,43 @@
    "site_value": 43585000000.0,
    "ticker": "AVGO",
    "company": "Broadcom Inc.",
-   "status": "annual_too_old",
-   "ttm": null,
-   "ttm_end": null,
-   "ttm_method": null,
-   "ttm_may_be_stale": null,
+   "status": "ok",
+   "ttm": 38265000000.0,
+   "ttm_end": "2026-08-02",
+   "ttm_method": "annual+ytd-prior_ytd",
+   "ttm_may_be_stale": false,
    "annual": {
-    "start": "2023-10-30",
-    "end": "2024-11-03",
-    "filed": "2024-12-20",
+    "start": "2024-11-04",
+    "end": "2025-11-02",
+    "filed": "2025-12-18",
     "form": "10-K",
-    "days": 371,
-    "value": 5895000000
+    "days": 364,
+    "value": 23126000000
    },
-   "prior_fy": null,
-   "ytd_current": null,
-   "latest_10q_fact_seen": null
+   "prior_fy": {
+    "start": "2024-11-04",
+    "end": "2025-11-02",
+    "filed": "2025-12-18",
+    "form": "10-K",
+    "days": 364,
+    "value": 23126000000
+   },
+   "ytd_current": {
+    "start": "2025-11-03",
+    "end": "2026-08-02",
+    "filed": "2026-09-10",
+    "form": "10-Q",
+    "days": 273,
+    "value": 29747000000
+   },
+   "latest_10q_fact_seen": {
+    "start": "2025-11-03",
+    "end": "2026-08-02",
+    "filed": "2026-09-10",
+    "form": "10-Q",
+    "days": 273,
+    "value": 29747000000
+   }
   },
   {
    "rank": 22,
@@ -1490,22 +1511,43 @@
    "site_value": 20915000000.0,
    "ticker": "MA",
    "company": "Mastercard Incorporated",
-   "status": "annual_too_old",
-   "ttm": null,
-   "ttm_end": null,
-   "ttm_method": null,
-   "ttm_may_be_stale": null,
+   "status": "ok",
+   "ttm": 16958000000.0,
+   "ttm_end": "2026-09-30",
+   "ttm_method": "annual+ytd-prior_ytd",
+   "ttm_may_be_stale": false,
    "annual": {
-    "start": "2013-01-01",
-    "end": "2013-12-31",
-    "filed": "2014-02-14",
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-11",
     "form": "10-K",
     "days": 365,
-    "value": 3116000000
+    "value": 14968000000
    },
-   "prior_fy": null,
-   "ytd_current": null,
-   "latest_10q_fact_seen": null
+   "prior_fy": {
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-11",
+    "form": "10-K",
+    "days": 365,
+    "value": 14968000000
+   },
+   "ytd_current": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "filed": "2026-10-29",
+    "form": "10-Q",
+    "days": 273,
+    "value": 12898000000
+   },
+   "latest_10q_fact_seen": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "filed": "2026-10-29",
+    "form": "10-Q",
+    "days": 273,
+    "value": 12898000000
+   }
   },
   {
    "rank": 65,
@@ -2164,22 +2206,43 @@
    "site_value": 15540000000.0,
    "ticker": "CAT",
    "company": "CATERPILLAR INC",
-   "status": "annual_too_old",
-   "ttm": null,
-   "ttm_end": null,
-   "ttm_method": null,
-   "ttm_may_be_stale": null,
+   "status": "ok",
+   "ttm": 11828000000.0,
+   "ttm_end": "2026-09-30",
+   "ttm_method": "annual+ytd-prior_ytd",
+   "ttm_may_be_stale": false,
    "annual": {
-    "start": "2009-12-31",
-    "end": "2010-12-31",
-    "filed": "2011-02-22",
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-13",
     "form": "10-K",
-    "days": 366,
-    "value": 2700000000
+    "days": 365,
+    "value": 8882000000
    },
-   "prior_fy": null,
-   "ytd_current": null,
-   "latest_10q_fact_seen": null
+   "prior_fy": {
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-13",
+    "form": "10-K",
+    "days": 365,
+    "value": 8882000000
+   },
+   "ytd_current": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "filed": "2026-11-04",
+    "form": "10-Q",
+    "days": 273,
+    "value": 9427000000
+   },
+   "latest_10q_fact_seen": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "filed": "2026-11-04",
+    "form": "10-Q",
+    "days": 273,
+    "value": 9427000000
+   }
   },
   {
    "rank": 95,
@@ -3813,22 +3876,43 @@
    "site_value": 10147000000.0,
    "ticker": "IBKR",
    "company": "INTERACTIVE BROKERS GROUP, INC.",
-   "status": "annual_too_old",
-   "ttm": null,
-   "ttm_end": null,
-   "ttm_method": null,
-   "ttm_may_be_stale": null,
+   "status": "mismatch_with_site",
+   "ttm": 5058000000.0,
+   "ttm_end": "2026-09-30",
+   "ttm_method": "annual+ytd-prior_ytd",
+   "ttm_may_be_stale": false,
    "annual": {
-    "start": "2014-01-01",
-    "end": "2014-12-31",
-    "filed": "2015-03-02",
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-27",
     "form": "10-K",
     "days": 365,
-    "value": 44533000
+    "value": 4357000000
    },
-   "prior_fy": null,
-   "ytd_current": null,
-   "latest_10q_fact_seen": null
+   "prior_fy": {
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-27",
+    "form": "10-K",
+    "days": 365,
+    "value": 4357000000
+   },
+   "ytd_current": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "filed": "2026-11-05",
+    "form": "10-Q",
+    "days": 273,
+    "value": 3857000000
+   },
+   "latest_10q_fact_seen": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "filed": "2026-11-05",
+    "form": "10-Q",
+    "days": 273,
+    "value": 3857000000
+   }
   },
   {
    "rank": 173,
@@ -4039,15 +4123,43 @@
    "site_value": 9724000000.0,
    "ticker": "PNC",
    "company": "PNC Financial Services Group, Inc.",
-   "status": "no_annual_fact",
-   "ttm": null,
-   "ttm_end": null,
-   "ttm_method": null,
-   "ttm_may_be_stale": null,
-   "annual": null,
-   "prior_fy": null,
-   "ytd_current": null,
-   "latest_10q_fact_seen": null
+   "status": "ok",
+   "ttm": 7957000000.0,
+   "ttm_end": "2026-09-30",
+   "ttm_method": "annual+ytd-prior_ytd",
+   "ttm_may_be_stale": false,
+   "annual": {
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-20",
+    "form": "10-K",
+    "days": 365,
+    "value": 6997000000
+   },
+   "prior_fy": {
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-20",
+    "form": "10-K",
+    "days": 365,
+    "value": 6997000000
+   },
+   "ytd_current": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "filed": "2026-11-03",
+    "form": "10-Q",
+    "days": 273,
+    "value": 5924000000
+   },
+   "latest_10q_fact_seen": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "filed": "2026-11-03",
+    "form": "10-Q",
+    "days": 273,
+    "value": 5924000000
+   }
   },
   {
    "rank": 184,
@@ -4302,22 +4414,43 @@
    "site_value": 9245000000.0,
    "ticker": "BKNG",
    "company": "Booking Holdings Inc.",
-   "status": "annual_too_old",
-   "ttm": null,
-   "ttm_end": null,
-   "ttm_method": null,
-   "ttm_may_be_stale": null,
+   "status": "ok",
+   "ttm": 7178000000.0,
+   "ttm_end": "2026-09-30",
+   "ttm_method": "annual+ytd-prior_ytd",
+   "ttm_may_be_stale": false,
    "annual": {
-    "start": "2010-01-01",
-    "end": "2010-12-31",
-    "filed": "2011-02-25",
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-18",
     "form": "10-K",
     "days": 365,
-    "value": 527541000
+    "value": 5404000000
    },
-   "prior_fy": null,
-   "ytd_current": null,
-   "latest_10q_fact_seen": null
+   "prior_fy": {
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-18",
+    "form": "10-K",
+    "days": 365,
+    "value": 5404000000
+   },
+   "ytd_current": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "filed": "2026-11-03",
+    "form": "10-Q",
+    "days": 273,
+    "value": 5750000000
+   },
+   "latest_10q_fact_seen": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "filed": "2026-11-03",
+    "form": "10-Q",
+    "days": 273,
+    "value": 5750000000
+   }
   },
   {
    "rank": 194,
@@ -4336,20 +4469,27 @@
    "site_value": 9171850000.0,
    "ticker": "AEM",
    "company": "AGNICO EAGLE MINES LIMITED",
-   "status": "annual_too_old",
-   "ttm": null,
-   "ttm_end": null,
-   "ttm_method": null,
-   "ttm_may_be_stale": null,
+   "status": "mismatch_with_site",
+   "ttm": 4461461000.0,
+   "ttm_end": "2025-12-31",
+   "ttm_method": "latest_annual_is_ttm",
+   "ttm_may_be_stale": true,
    "annual": {
-    "start": "2013-01-01",
-    "end": "2013-12-31",
-    "filed": "2014-03-26",
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-03-19",
     "form": "40-F",
     "days": 365,
-    "value": -406526000
+    "value": 4461461000
    },
-   "prior_fy": null,
+   "prior_fy": {
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-03-19",
+    "form": "40-F",
+    "days": 365,
+    "value": 4461461000
+   },
    "ytd_current": null,
    "latest_10q_fact_seen": null
   },
@@ -4588,22 +4728,43 @@
    "site_value": 8805300000.0,
    "ticker": "SCCO",
    "company": "SOUTHERN COPPER CORP/",
-   "status": "annual_too_old",
-   "ttm": null,
-   "ttm_end": null,
-   "ttm_method": null,
-   "ttm_may_be_stale": null,
+   "status": "ok",
+   "ttm": 6375000000.0,
+   "ttm_end": "2026-09-30",
+   "ttm_method": "annual+ytd-prior_ytd",
+   "ttm_may_be_stale": false,
    "annual": {
-    "start": "2011-01-01",
-    "end": "2011-12-31",
-    "filed": "2012-02-27",
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-27",
     "form": "10-K",
     "days": 365,
-    "value": 2336424000
+    "value": 4348200000
    },
-   "prior_fy": null,
-   "ytd_current": null,
-   "latest_10q_fact_seen": null
+   "prior_fy": {
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-27",
+    "form": "10-K",
+    "days": 365,
+    "value": 4348200000
+   },
+   "ytd_current": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "filed": "2026-10-30",
+    "form": "10-Q",
+    "days": 273,
+    "value": 5063500000
+   },
+   "latest_10q_fact_seen": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "filed": "2026-10-30",
+    "form": "10-Q",
+    "days": 273,
+    "value": 5063500000
+   }
   },
   {
    "rank": 208,
@@ -5527,15 +5688,43 @@
    "site_value": 7022000000.0,
    "ticker": "FCX",
    "company": "Freeport-McMoRan Inc.",
-   "status": "no_annual_fact",
-   "ttm": null,
-   "ttm_end": null,
-   "ttm_method": null,
-   "ttm_may_be_stale": null,
-   "annual": null,
-   "prior_fy": null,
-   "ytd_current": null,
-   "latest_10q_fact_seen": null
+   "status": "ok",
+   "ttm": 5031000000.0,
+   "ttm_end": "2026-09-30",
+   "ttm_method": "annual+ytd-prior_ytd",
+   "ttm_may_be_stale": false,
+   "annual": {
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-13",
+    "form": "10-K",
+    "days": 365,
+    "value": 4152000000
+   },
+   "prior_fy": {
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-13",
+    "form": "10-K",
+    "days": 365,
+    "value": 4152000000
+   },
+   "ytd_current": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "filed": "2026-11-06",
+    "form": "10-Q",
+    "days": 273,
+    "value": 4466000000
+   },
+   "latest_10q_fact_seen": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "filed": "2026-11-06",
+    "form": "10-Q",
+    "days": 273,
+    "value": 4466000000
+   }
   },
   {
    "rank": 267,
@@ -5787,12 +5976,12 @@
    "ttm_method": null,
    "ttm_may_be_stale": null,
    "annual": {
-    "start": "2010-01-01",
-    "end": "2010-12-31",
-    "filed": "2011-03-17",
+    "start": "2023-01-01",
+    "end": "2023-12-31",
+    "filed": "2024-02-23",
     "form": "20-F",
     "days": 365,
-    "value": 2561000000
+    "value": 3824000000
    },
    "prior_fy": null,
    "ytd_current": null,
@@ -6342,20 +6531,27 @@
    "site_value": 6210700000.0,
    "ticker": "NTES",
    "company": "NETEASE, INC.",
-   "status": "annual_too_old",
-   "ttm": null,
-   "ttm_end": null,
-   "ttm_method": null,
-   "ttm_may_be_stale": null,
+   "status": "ok",
+   "ttm": 4976016000.0,
+   "ttm_end": "2025-12-31",
+   "ttm_method": "latest_annual_is_ttm",
+   "ttm_may_be_stale": true,
    "annual": {
-    "start": "2016-01-01",
-    "end": "2016-12-31",
-    "filed": "2017-04-21",
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-04-15",
     "form": "20-F",
-    "days": 366,
-    "value": 1671399000
+    "days": 365,
+    "value": 4976016000
    },
-   "prior_fy": null,
+   "prior_fy": {
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-04-15",
+    "form": "20-F",
+    "days": 365,
+    "value": 4976016000
+   },
    "ytd_current": null,
    "latest_10q_fact_seen": null
   },
@@ -7447,22 +7643,43 @@
    "site_value": 5572000000.0,
    "ticker": "MPLX",
    "company": "MPLX LP",
-   "status": "annual_too_old",
-   "ttm": null,
-   "ttm_end": null,
-   "ttm_method": null,
-   "ttm_may_be_stale": null,
+   "status": "ok",
+   "ttm": 4386000000.0,
+   "ttm_end": "2026-09-30",
+   "ttm_method": "annual+ytd-prior_ytd",
+   "ttm_may_be_stale": false,
    "annual": {
-    "start": "2023-01-01",
-    "end": "2023-12-31",
-    "filed": "2024-02-28",
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-26",
     "form": "10-K",
     "days": 365,
-    "value": 3928000000
+    "value": 4952000000
    },
-   "prior_fy": null,
-   "ytd_current": null,
-   "latest_10q_fact_seen": null
+   "prior_fy": {
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-26",
+    "form": "10-K",
+    "days": 365,
+    "value": 4952000000
+   },
+   "ytd_current": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "filed": "2026-11-03",
+    "form": "10-Q",
+    "days": 273,
+    "value": 3183000000
+   },
+   "latest_10q_fact_seen": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "filed": "2026-11-03",
+    "form": "10-Q",
+    "days": 273,
+    "value": 3183000000
+   }
   },
   {
    "rank": 350,
@@ -7472,22 +7689,43 @@
    "site_value": 5549000000.0,
    "ticker": "THC",
    "company": "TENET HEALTHCARE CORP",
-   "status": "annual_too_old",
-   "ttm": null,
-   "ttm_end": null,
-   "ttm_method": null,
-   "ttm_may_be_stale": null,
+   "status": "ok",
+   "ttm": 3814000000.0,
+   "ttm_end": "2026-09-30",
+   "ttm_method": "annual+ytd-prior_ytd",
+   "ttm_may_be_stale": false,
    "annual": {
-    "start": "2010-01-01",
-    "end": "2010-12-31",
-    "filed": "2011-02-25",
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-17",
     "form": "10-K",
     "days": 365,
-    "value": 1119000000
+    "value": 2367000000
    },
-   "prior_fy": null,
-   "ytd_current": null,
-   "latest_10q_fact_seen": null
+   "prior_fy": {
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-17",
+    "form": "10-K",
+    "days": 365,
+    "value": 2367000000
+   },
+   "ytd_current": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "filed": "2026-10-29",
+    "form": "10-Q",
+    "days": 273,
+    "value": 3170000000
+   },
+   "latest_10q_fact_seen": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "filed": "2026-10-29",
+    "form": "10-Q",
+    "days": 273,
+    "value": 3170000000
+   }
   },
   {
    "rank": 351,
@@ -7515,22 +7753,43 @@
    "site_value": 5489000000.0,
    "ticker": "EXC",
    "company": "EXELON CORPORATION",
-   "status": "annual_too_old",
-   "ttm": null,
-   "ttm_end": null,
-   "ttm_method": null,
-   "ttm_may_be_stale": null,
+   "status": "mismatch_with_site",
+   "ttm": 2779000000.0,
+   "ttm_end": "2026-03-31",
+   "ttm_method": "annual+ytd-prior_ytd",
+   "ttm_may_be_stale": false,
    "annual": {
-    "start": "2012-01-01",
-    "end": "2012-12-31",
-    "filed": "2013-02-22",
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-12",
     "form": "10-K",
-    "days": 366,
-    "value": 1171000000
+    "days": 365,
+    "value": 2768000000
    },
-   "prior_fy": null,
-   "ytd_current": null,
-   "latest_10q_fact_seen": null
+   "prior_fy": {
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-12",
+    "form": "10-K",
+    "days": 365,
+    "value": 2768000000
+   },
+   "ytd_current": {
+    "start": "2026-01-01",
+    "end": "2026-03-31",
+    "filed": "2026-05-06",
+    "form": "10-Q",
+    "days": 90,
+    "value": 919000000
+   },
+   "latest_10q_fact_seen": {
+    "start": "2026-01-01",
+    "end": "2026-03-31",
+    "filed": "2026-05-06",
+    "form": "10-Q",
+    "days": 90,
+    "value": 919000000
+   }
   },
   {
    "rank": 354,
@@ -8654,22 +8913,43 @@
    "site_value": 4660000000.0,
    "ticker": "PH",
    "company": "PARKER-HANNIFIN CORPORATION",
-   "status": "annual_too_old",
-   "ttm": null,
-   "ttm_end": null,
-   "ttm_method": null,
-   "ttm_may_be_stale": null,
+   "status": "ok",
+   "ttm": 3725000000.0,
+   "ttm_end": "2026-09-30",
+   "ttm_method": "annual+ytd-prior_ytd",
+   "ttm_may_be_stale": false,
    "annual": {
-    "start": "2023-07-01",
-    "end": "2024-06-30",
-    "filed": "2024-08-22",
+    "start": "2025-07-01",
+    "end": "2026-06-30",
+    "filed": "2026-08-21",
     "form": "10-K",
-    "days": 366,
-    "value": 2844215000
+    "days": 365,
+    "value": 3649000000
    },
-   "prior_fy": null,
-   "ytd_current": null,
-   "latest_10q_fact_seen": null
+   "prior_fy": {
+    "start": "2024-07-01",
+    "end": "2025-06-30",
+    "filed": "2026-08-21",
+    "form": "10-K",
+    "days": 365,
+    "value": 3532000000
+   },
+   "ytd_current": {
+    "start": "2026-07-01",
+    "end": "2026-09-30",
+    "filed": "2026-11-05",
+    "form": "10-Q",
+    "days": 92,
+    "value": 884000000
+   },
+   "latest_10q_fact_seen": {
+    "start": "2026-07-01",
+    "end": "2026-09-30",
+    "filed": "2026-11-05",
+    "form": "10-Q",
+    "days": 92,
+    "value": 884000000
+   }
   },
   {
    "rank": 416,
@@ -9648,20 +9928,27 @@
    "site_value": 4163270000.0,
    "ticker": "JD",
    "company": "JD.com, Inc.",
-   "status": "annual_too_old",
-   "ttm": null,
-   "ttm_end": null,
-   "ttm_method": null,
-   "ttm_may_be_stale": null,
+   "status": "ok",
+   "ttm": 3309000000.0,
+   "ttm_end": "2025-12-31",
+   "ttm_method": "latest_annual_is_ttm",
+   "ttm_may_be_stale": true,
    "annual": {
-    "start": "2016-01-01",
-    "end": "2016-12-31",
-    "filed": "2017-05-01",
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-04-16",
     "form": "20-F",
-    "days": 366,
-    "value": -548291000
+    "days": 365,
+    "value": 3309000000
    },
-   "prior_fy": null,
+   "prior_fy": {
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-04-16",
+    "form": "20-F",
+    "days": 365,
+    "value": 3309000000
+   },
    "ytd_current": null,
    "latest_10q_fact_seen": null
   },
@@ -10114,22 +10401,43 @@
    "site_value": 3975000000.0,
    "ticker": "CMI",
    "company": "CUMMINS INC.",
-   "status": "annual_too_old",
-   "ttm": null,
-   "ttm_end": null,
-   "ttm_method": null,
-   "ttm_may_be_stale": null,
+   "status": "ok",
+   "ttm": 3437000000.0,
+   "ttm_end": "2026-09-30",
+   "ttm_method": "annual+ytd-prior_ytd",
+   "ttm_may_be_stale": false,
    "annual": {
-    "start": "2010-01-01",
-    "end": "2010-12-31",
-    "filed": "2011-02-24",
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-10",
     "form": "10-K",
     "days": 365,
-    "value": 1040000000
+    "value": 2957000000
    },
-   "prior_fy": null,
-   "ytd_current": null,
-   "latest_10q_fact_seen": null
+   "prior_fy": {
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-10",
+    "form": "10-K",
+    "days": 365,
+    "value": 2957000000
+   },
+   "ytd_current": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "filed": "2026-11-05",
+    "form": "10-Q",
+    "days": 273,
+    "value": 2817000000
+   },
+   "latest_10q_fact_seen": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "filed": "2026-11-05",
+    "form": "10-Q",
+    "days": 273,
+    "value": 2817000000
+   }
   },
   {
    "rank": 494,
@@ -10810,22 +11118,43 @@
    "site_value": 3709800000.0,
    "ticker": "AEP",
    "company": "American Electric Power Company, Inc.",
-   "status": "annual_too_old",
-   "ttm": null,
-   "ttm_end": null,
-   "ttm_method": null,
-   "ttm_may_be_stale": null,
+   "status": "ok",
+   "ttm": 3797000000.0,
+   "ttm_end": "2026-03-31",
+   "ttm_method": "annual+ytd-prior_ytd",
+   "ttm_may_be_stale": false,
    "annual": {
-    "start": "2013-01-01",
-    "end": "2013-12-31",
-    "filed": "2014-02-25",
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-12",
     "form": "10-K",
     "days": 365,
-    "value": 1480000000
+    "value": 3696000000
    },
-   "prior_fy": null,
-   "ytd_current": null,
-   "latest_10q_fact_seen": null
+   "prior_fy": {
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-12",
+    "form": "10-K",
+    "days": 365,
+    "value": 3696000000
+   },
+   "ytd_current": {
+    "start": "2026-01-01",
+    "end": "2026-03-31",
+    "filed": "2026-05-05",
+    "form": "10-Q",
+    "days": 90,
+    "value": 903000000
+   },
+   "latest_10q_fact_seen": {
+    "start": "2026-01-01",
+    "end": "2026-03-31",
+    "filed": "2026-05-05",
+    "form": "10-Q",
+    "days": 90,
+    "value": 903000000
+   }
   },
   {
    "rank": 536,
@@ -11214,15 +11543,43 @@
    "site_value": 3534000000.0,
    "ticker": "BSX",
    "company": "BOSTON SCIENTIFIC CORP",
-   "status": "no_annual_fact",
-   "ttm": null,
-   "ttm_end": null,
-   "ttm_method": null,
-   "ttm_may_be_stale": null,
-   "annual": null,
-   "prior_fy": null,
-   "ytd_current": null,
-   "latest_10q_fact_seen": null
+   "status": "ok",
+   "ttm": 3493000000.0,
+   "ttm_end": "2026-09-30",
+   "ttm_method": "annual+ytd-prior_ytd",
+   "ttm_may_be_stale": false,
+   "annual": {
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-17",
+    "form": "10-K",
+    "days": 365,
+    "value": 2892000000
+   },
+   "prior_fy": {
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-17",
+    "form": "10-K",
+    "days": 365,
+    "value": 2892000000
+   },
+   "ytd_current": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "filed": "2026-11-02",
+    "form": "10-Q",
+    "days": 273,
+    "value": 2823000000
+   },
+   "latest_10q_fact_seen": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "filed": "2026-11-02",
+    "form": "10-Q",
+    "days": 273,
+    "value": 2823000000
+   }
   },
   {
    "rank": 556,
@@ -11479,22 +11836,43 @@
    "site_value": 3447000000.0,
    "ticker": "CF",
    "company": "CF INDUSTRIES HOLDINGS, INC.",
-   "status": "annual_too_old",
-   "ttm": null,
-   "ttm_end": null,
-   "ttm_method": null,
-   "ttm_may_be_stale": null,
+   "status": "ok",
+   "ttm": 2560000000.0,
+   "ttm_end": "2026-09-30",
+   "ttm_method": "annual+ytd-prior_ytd",
+   "ttm_may_be_stale": false,
    "annual": {
-    "start": "2011-01-01",
-    "end": "2011-12-31",
-    "filed": "2012-02-27",
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-25",
     "form": "10-K",
     "days": 365,
-    "value": 1539200000
+    "value": 1798000000
    },
-   "prior_fy": null,
-   "ytd_current": null,
-   "latest_10q_fact_seen": null
+   "prior_fy": {
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-25",
+    "form": "10-K",
+    "days": 365,
+    "value": 1798000000
+   },
+   "ytd_current": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "filed": "2026-11-05",
+    "form": "10-Q",
+    "days": 273,
+    "value": 2065000000
+   },
+   "latest_10q_fact_seen": {
+    "start": "2026-01-01",
+    "end": "2026-09-30",
+    "filed": "2026-11-05",
+    "form": "10-Q",
+    "days": 273,
+    "value": 2065000000
+   }
   },
   {
    "rank": 571,
@@ -11823,22 +12201,43 @@
    "site_value": 3230590000.0,
    "ticker": "ES",
    "company": "EVERSOURCE ENERGY",
-   "status": "annual_too_old",
-   "ttm": null,
-   "ttm_end": null,
-   "ttm_method": null,
-   "ttm_may_be_stale": null,
+   "status": "mismatch_with_site",
+   "ttm": 1456896000.0,
+   "ttm_end": "2026-06-30",
+   "ttm_method": "annual+ytd-prior_ytd",
+   "ttm_may_be_stale": false,
    "annual": {
-    "start": "2023-01-01",
-    "end": "2023-12-31",
-    "filed": "2024-02-14",
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-17",
     "form": "10-K",
     "days": 365,
-    "value": -434700000
+    "value": 1699891000
    },
-   "prior_fy": null,
-   "ytd_current": null,
-   "latest_10q_fact_seen": null
+   "prior_fy": {
+    "start": "2025-01-01",
+    "end": "2025-12-31",
+    "filed": "2026-02-17",
+    "form": "10-K",
+    "days": 365,
+    "value": 1699891000
+   },
+   "ytd_current": {
+    "start": "2026-01-01",
+    "end": "2026-06-30",
+    "filed": "2026-08-03",
+    "form": "10-Q",
+    "days": 181,
+    "value": 664281000
+   },
+   "latest_10q_fact_seen": {
+    "start": "2026-01-01",
+    "end": "2026-06-30",
+    "filed": "2026-08-03",
+    "form": "10-Q",
+    "days": 181,
+    "value": 664281000
+   }
   },
   {
    "rank": 597,
