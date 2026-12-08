@@ -20,7 +20,7 @@ jobs:
       - name: Query SEC companyfacts for pilot companies
         run: python scripts/sec_edgar_probe.py
         env:
-          SEC_USER_AGENT: "SirketBuyume/1.0 (https://github.com/mehmetomeroglu4-ai/sirket-buyume)"
+          SEC_USER_AGENT: "SirketBuyume/1.0 ${{ vars.SEC_CONTACT_EMAIL }}"
       - name: Upload SEC pilot report
         if: always()
         uses: actions/upload-artifact@v4

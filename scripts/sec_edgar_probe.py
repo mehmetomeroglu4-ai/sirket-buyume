@@ -5,6 +5,7 @@ This script is intentionally read-only: it does not modify production data.
 It reports annual net income and the last four discrete quarterly values when
 SEC XBRL facts make those periods available.
 """
+import gzip
 import json
 import os
 import re
@@ -16,10 +17,14 @@ from datetime import date
 
 BASE = "https://data.sec.gov"
 TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"
-USER_AGENT = os.environ.get(
-    "SEC_USER_AGENT",
-    "SirketBuyume/1.0 (https://github.com/mehmetomeroglu4-ai/sirket-buyume)"
-)
+# SEC rejects requests (HTTP 403) whose User-Agent has no contact e-mail.
+# The contact is supplied through the SEC_USER_AGENT environment variable,
+# e.g. "SirketBuyume/1.0 contact@example.com" (set from a GitHub variable).
+USER_AGENT = os.environ.get("SEC_USER_AGENT", "").strip()
+if "@" not in USER_AGENT:
+    sys.exit("SEC_USER_AGENT must contain a contact e-mail address "
+             "(SEC returns 403 otherwise). Set the SEC_CONTACT_EMAIL "
+             "repository variable in GitHub.")
 PILOTS = {
     "Apple": "AAPL",
     "Microsoft": "MSFT",
@@ -38,10 +43,26 @@ def get_json(url):
     req = urllib.request.Request(url, headers={
         "User-Agent": USER_AGENT,
         "Accept": "application/json",
-        "Accept-Encoding": "gzip, deflate",
+        "Accept-Encoding": "gzip",
     })
-    with urllib.request.urlopen(req, timeout=45) as response:
-        return json.loads(response.read().decode("utf-8"))
+    last_exc = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=45) as response:
+                raw = response.read()
+                if response.headers.get("Content-Encoding") == "gzip":
+                    raw = gzip.decompress(raw)
+                return json.loads(raw.decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            last_exc = exc
+            print(f"HTTP {exc.code} for {url} (attempt {attempt + 1}/3)",
+                  file=sys.stderr)
+            if exc.code not in (429, 500, 502, 503, 504):
+                break
+        except urllib.error.URLError as exc:
+            last_exc = exc
+        time.sleep(2 * (attempt + 1))
+    raise last_exc
 
 def duration_days(fact):
     try:
