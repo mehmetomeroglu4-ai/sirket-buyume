@@ -1,6 +1,8 @@
 name: Resmi Veri Altyapisi Kontrolu
 
 on:
+  push:
+    branches: [official-data-foundation]
   pull_request:
     branches: [main]
   workflow_dispatch:
