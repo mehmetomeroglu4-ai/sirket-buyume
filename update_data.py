@@ -5,6 +5,8 @@ Kullanım:
     python3 update_data.py                 # ilk 600 şirket, docs/index.html
     python3 update_data.py --pool 800      # havuzu büyüt
     python3 update_data.py --tabs earnings # tek sekme
+    python3 update_data.py --sec on        # Earnings için SEC EDGAR zorunlu
+                                           # (SEC_USER_AGENT="Ad ad@ornek.com" gerekir)
 
 Ek paket gerekmez (yalnızca standart kütüphane). Sonra docs/index.html dosyasını
 çift tıklayarak açın; veri HTML'in içine gömülüdür, tarayıcıda ağ isteği yoktur.
@@ -12,6 +14,9 @@ Ek paket gerekmez (yalnızca standart kütüphane). Sonra docs/index.html dosyas
 import argparse, html, json, os, re, sys, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sec_edgar as sec  # noqa: E402
 
 BASE = os.environ.get("CMC_BASE", "https://companiesmarketcap.com")
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -140,6 +145,111 @@ def parse_history(page):
     return out
 
 
+# ---------------------------------------------------------------- SEC EDGAR
+def apply_sec(rows, year, mode):
+    """Earnings satırlarını SEC EDGAR net kârıyla (TTM) değiştirir.
+
+    Eşleşen ve site değeriyle uyumlu çıkan şirketlerde value = SEC TTM,
+    priorVal = bitiş yılı (year-1) olan mali yılın SEC yıllık net kârı olur.
+    Diğer satırlar sitenin değerinde kalır ve source='site' ile açıkça işaretlenir.
+    """
+    for r in rows:
+        r["source"] = "site"
+    report, summary = [], {"mode": mode, "sec": 0, "site": 0, "mismatch": 0}
+    if mode == "off":
+        summary["site"] = len(rows)
+        return report, summary
+    try:
+        sec.user_agent()
+        tickers = sec.get_json(sec.TICKERS_URL)
+    except Exception as e:  # noqa: BLE001
+        if mode == "on":
+            sys.exit(f"SEC kullanılamıyor: {e}")
+        print(f"UYARI: SEC atlandı ({e}); tüm Earnings satırları site verisi.", file=sys.stderr)
+        for r in rows:
+            r["secNote"] = "SEC bağlantısı kurulamadı"
+        summary["site"] = len(rows)
+        summary["skipped"] = str(e)
+        return report, summary
+    by_ticker, by_name = sec.build_ticker_index(tickers)
+    for n, r in enumerate(rows, 1):
+        ticker, cik = sec.match_company(r, by_ticker, by_name)
+        entry = {"rank": r["rank"], "slug": r["slug"], "name": r["name"],
+                 "country": r["country"], "site_value": r["value"], "ticker": ticker}
+        if not ticker:
+            entry["status"] = cik
+            r["secNote"] = "SEC'te eşleşen şirket bulunamadı"
+            report.append(entry)
+            continue
+        try:
+            payload = sec.get_json(f"{sec.BASE}/api/xbrl/companyfacts/CIK{cik}.json")
+            a = sec.analyze_company(ticker, cik, payload, prior_year=year - 1)
+        except Exception as e:  # noqa: BLE001
+            entry["status"] = "request_or_parse_error"
+            entry["error"] = str(e)
+            r["secNote"] = "SEC isteği başarısız"
+            report.append(entry)
+            time.sleep(0.25)
+            continue
+        entry.update({k: a.get(k) for k in (
+            "company", "status", "ttm", "ttm_end", "ttm_method", "ttm_may_be_stale",
+            "annual", "prior_fy", "ytd_current", "latest_10q_fact_seen")})
+        if a.get("status") != "ok":
+            r["secNote"] = "SEC'te USD net kâr verisi yok/yetersiz"
+        elif not sec.crosscheck(r["value"], a["ttm"]):
+            entry["status"] = "mismatch_with_site"
+            summary["mismatch"] += 1
+            r["secNote"] = ("SEC eşleşmesi site değeriyle uyuşmadı "
+                            f"(SEC TTM: {a['ttm']:.0f}); site değeri gösteriliyor")
+        else:
+            r["siteValue"] = r["value"]
+            r["value"] = float(a["ttm"])
+            r["source"] = "sec"
+            r["secTicker"] = ticker
+            r["ttmEnd"] = a["ttm_end"]
+            if a.get("ttm_may_be_stale"):
+                r["secNote"] = "Son çeyrek SEC verisinde eksik olabilir (TTM bir çeyrek eski)"
+            pf = a.get("prior_fy")
+            if pf:
+                r["priorState"], r["priorVal"] = "ok", float(pf["value"])
+                r["priorEnd"] = pf["end"]
+        report.append(entry)
+        if n % 50 == 0:
+            print(f"  SEC {n}/{len(rows)}", flush=True)
+        time.sleep(0.2)
+    rows.sort(key=lambda r: -r["value"])
+    for i, r in enumerate(rows):
+        r["rank"] = i + 1
+    summary["sec"] = sum(r["source"] == "sec" for r in rows)
+    summary["site"] = len(rows) - summary["sec"]
+    return report, summary
+
+
+def print_sec_summary(rows, report, summary):
+    print(f"[earnings] SEC: {summary['sec']} şirket SEC'ten, {summary['site']} şirket site verisi, "
+          f"{summary['mismatch']} uyuşmazlık")
+    why = {}
+    for e in report:
+        k = e.get("status")
+        if k != "ok":
+            why[k] = why.get(k, 0) + 1
+    print("  SEC dışı kalma nedenleri:", why)
+    for e in report:
+        if e.get("status") == "mismatch_with_site":
+            print(f"  UYUŞMAZLIK {e['name']} ({e['ticker']}): site {e['site_value']:.3e} / SEC {e['ttm']:.3e}")
+    us_missing = [e["name"] for e in report
+                  if e["country"] == "USA" and e.get("status") not in ("ok",)]
+    if us_missing:
+        print(f"  ABD'li ama SEC'e bağlanamayan ({len(us_missing)}):", "; ".join(us_missing[:60]))
+    stale = [r["name"] for r in rows if r.get("source") == "sec" and "eksik olabilir" in r.get("secNote", "")]
+    if stale:
+        print("  TTM eski olabilir:", "; ".join(stale))
+    print("  İlk 12 (SEC):")
+    for r in rows[:12]:
+        print(f"   {r['rank']:>3} {r['name'][:28]:<28} {r['source']:<4} TTM {r['value']/1e9:8.1f} B$  "
+              f"önceki {('%.1f' % (r['priorVal']/1e9)) if r.get('priorVal') is not None else '-':>7}  dönem sonu {r.get('ttmEnd', '-')}")
+
+
 # ---------------------------------------------------------------- ana akış
 def main():
     ap = argparse.ArgumentParser()
@@ -147,6 +257,8 @@ def main():
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--tabs", default="marketcap,earnings")
     ap.add_argument("--out", default=os.path.join(HERE, "docs"))
+    ap.add_argument("--sec", choices=["auto", "on", "off"], default="auto",
+                    help="Earnings için SEC EDGAR: auto=SEC_USER_AGENT varsa kullan")
     a = ap.parse_args()
 
     year = datetime.now().year
@@ -177,11 +289,21 @@ def main():
                 r["rank"] = i + 1
         rows.sort(key=lambda r: r["rank"])
         rows = rows[:a.pool]
+        sec_report, sec_summary = [], None
+        if tab == "earnings":
+            print(f"[{tab}] SEC EDGAR net kârı çekiliyor…", flush=True)
+            sec_report, sec_summary = apply_sec(rows, year, a.sec)
+            print_sec_summary(rows, sec_report, sec_summary)
         print(f"[{tab}] {len(rows)} şirket; önceki yıl ({year - 1}) verileri çekiliyor…", flush=True)
 
         def work(r, tab=tab):
+            # SEC'ten önceki yıl değeri gelen satırlar için ağ isteği gerekmez.
+            if r.get("source") == "sec" and r.get("priorState") in ("ok", "missing"):
+                return
+            # Earnings'te önbellek kullanılmaz (hatalı değer kalıcı olmasın).
+            use_cache = tab != "earnings"
             key = f"{tab}:{r['slug']}:{year - 1}"
-            c = cache.get(key)
+            c = cache.get(key) if use_cache else None
             if c and c.get("s") == "ok":
                 r["priorState"], r["priorVal"] = "ok", c["v"]
                 return
@@ -191,7 +313,8 @@ def main():
                     raise RuntimeError("yıllık tablo yok")
                 if str(year - 1) in h:
                     r["priorState"], r["priorVal"] = "ok", h[str(year - 1)]
-                    cache[key] = {"s": "ok", "v": h[str(year - 1)]}
+                    if use_cache:
+                        cache[key] = {"s": "ok", "v": h[str(year - 1)]}
                 else:
                     r["priorState"], r["priorVal"] = "missing", None
             except Exception as e:  # noqa: BLE001
@@ -208,7 +331,15 @@ def main():
         if errs > len(rows) * 0.5:
             sys.exit(f"[{tab}] şirketlerin yarısından fazlası alınamadı; yayınlanmadı.")
         result["tabs"][tab] = {"rows": rows}
-        json.dump(cache, open(cache_path, "w", encoding="utf-8"))
+        if sec_summary is not None:
+            result["tabs"][tab]["sec"] = sec_summary
+            os.makedirs(a.out, exist_ok=True)
+            json.dump({"generated": result["updated"], "summary": sec_summary,
+                       "companies": sec_report},
+                      open(os.path.join(a.out, "sec_report.json"), "w", encoding="utf-8"),
+                      ensure_ascii=False, indent=1)
+        if tab != "earnings":
+            json.dump(cache, open(cache_path, "w", encoding="utf-8"))
 
     tpl = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
     blob = json.dumps(result, ensure_ascii=False).replace("</", "<\\/")

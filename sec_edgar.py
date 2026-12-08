@@ -1,0 +1,268 @@
+#!/usr/bin/env python3
+"""SEC EDGAR (companyfacts) yardımcıları: net kâr, yıllık, TTM, şirket eşleştirme.
+
+Yalnızca standart kütüphane kullanır. SEC, e-posta içermeyen User-Agent'ı 403 ile
+reddeder; bu yüzden SEC_USER_AGENT ortam değişkeni (ör. "SirketBuyume/1.0 ad@ornek.com")
+zorunludur. Adres koda gömülmez, GitHub'daki SEC_CONTACT_EMAIL ayarından gelir.
+"""
+import gzip
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+from datetime import date, timedelta
+
+BASE = "https://data.sec.gov"
+TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"
+
+CONCEPTS = [
+    ("us-gaap", "NetIncomeLoss"),
+    ("us-gaap", "ProfitLoss"),
+    ("us-gaap", "NetIncomeLossAvailableToCommonStockholdersBasic"),
+    ("ifrs-full", "ProfitLoss"),
+    ("ifrs-full", "ProfitLossAttributableToOwnersOfParent"),
+]
+ANNUAL_FORMS = ("10-K", "10-K/A", "20-F", "40-F")
+INTERIM_FORMS = ("10-Q", "6-K")
+
+# companiesmarketcap adı SEC unvanıyla birebir örtüşmeyen büyük şirketler (slug -> ticker).
+SLUG_TICKER = {
+    "amazon": "AMZN", "alphabet-google": "GOOGL", "meta-platforms": "META",
+    "berkshire-hathaway": "BRK-B", "jp-morgan-chase": "JPM", "apple": "AAPL",
+    "microsoft": "MSFT", "nvidia": "NVDA", "tesla": "TSLA",
+}
+
+
+def user_agent():
+    ua = os.environ.get("SEC_USER_AGENT", "").strip()
+    if "@" not in ua:
+        raise RuntimeError(
+            "SEC_USER_AGENT içinde e-posta yok (SEC 403 döndürür). "
+            "GitHub'da SEC_CONTACT_EMAIL ayarını girin.")
+    return ua
+
+
+def get_json(url, tries=3):
+    req = urllib.request.Request(url, headers={
+        "User-Agent": user_agent(), "Accept": "application/json",
+        "Accept-Encoding": "gzip"})
+    last = None
+    for attempt in range(tries):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                raw = resp.read()
+                if resp.headers.get("Content-Encoding") == "gzip":
+                    raw = gzip.decompress(raw)
+                return json.loads(raw.decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            last = exc
+            print(f"  SEC HTTP {exc.code}: {url} ({attempt + 1}/{tries})",
+                  file=sys.stderr)
+            if exc.code not in (429, 500, 502, 503, 504):
+                break
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+        time.sleep(2 * (attempt + 1))
+    raise last
+
+
+# ------------------------------------------------------------ tarih yardımcıları
+def shift_year(iso):
+    return (date.fromisoformat(iso) - timedelta(days=365)).isoformat()
+
+
+def near(a, b, tol):
+    return abs((date.fromisoformat(a) - date.fromisoformat(b)).days) <= tol
+
+
+def duration_days(fact):
+    try:
+        return (date.fromisoformat(fact["end"]) -
+                date.fromisoformat(fact["start"])).days + 1
+    except (KeyError, ValueError, TypeError):
+        return None
+
+
+def pick_latest_per_period(facts):
+    """Aynı başlangıç/bitiş için en son yayımlanan (düzeltmeli) değeri tut."""
+    chosen = {}
+    for fact in facts:
+        start, end = fact.get("start"), fact.get("end")
+        if not start or not end:
+            continue
+        key = (start, end)
+        old = chosen.get(key)
+        if old is None or fact.get("filed", "") > old.get("filed", ""):
+            chosen[key] = fact
+    return list(chosen.values())
+
+
+def brief(f):
+    return None if f is None else {
+        "start": f.get("start"), "end": f.get("end"), "filed": f.get("filed"),
+        "form": f.get("form"), "days": f["_days"], "value": f.get("val")}
+
+
+# ------------------------------------------------------------ analiz
+def analyze_company(ticker, cik, payload, prior_year=None, today=None):
+    """Net kâr: son yıllık, önceki yıllık, TTM.
+
+    TTM = son yıllık + yılbaşından bugüne (YTD) - geçen yılın aynı dönemi.
+    Dördüncü çeyrek SEC'te ayrı yayımlanmadığı için bu formül gerekir.
+    prior_year verilirse "önceki yıl" = bitiş yılı prior_year olan mali yıl.
+    """
+    today = today or date.today()
+    facts_root = payload.get("facts", {})
+    candidates = []
+    for taxonomy, tag in CONCEPTS:
+        concept = facts_root.get(taxonomy, {}).get(tag)
+        if not concept:
+            continue
+        units = concept.get("units", {})
+        if "USD" not in units:  # para birimlerini karıştırma
+            continue
+        facts = []
+        for f in units["USD"]:
+            if f.get("form") not in ANNUAL_FORMS + INTERIM_FORMS:
+                continue
+            days = duration_days(f)
+            if days is None:
+                continue
+            facts.append({**f, "_days": days})
+        if facts:
+            candidates.append((taxonomy, tag, facts))
+    base = {"ticker": ticker, "cik": str(cik).zfill(10),
+            "company": payload.get("entityName")}
+    if not candidates:
+        return {**base, "status": "no_supported_usd_net_income_fact"}
+
+    taxonomy, tag, facts = min(
+        candidates, key=lambda x: CONCEPTS.index((x[0], x[1])))
+    base["concept"] = f"{taxonomy}:{tag}"
+    periods = pick_latest_per_period(facts)
+
+    annuals = [f for f in periods
+               if 330 <= f["_days"] <= 400 and f.get("form") in ANNUAL_FORMS]
+    annuals.sort(key=lambda f: (f["end"], f.get("filed", "")))
+    if not annuals:
+        return {**base, "status": "no_annual_fact"}
+    latest_annual = annuals[-1]
+    ann_end = date.fromisoformat(latest_annual["end"])
+    if (today - ann_end).days > 548:
+        return {**base, "status": "annual_too_old",
+                "annual": brief(latest_annual)}
+
+    prior_annual = None
+    for f in annuals:
+        if near(f["end"], shift_year(latest_annual["end"]), 15):
+            prior_annual = f
+    prior_fy = None
+    if prior_year is not None:
+        same_year = [f for f in annuals if int(f["end"][:4]) == prior_year]
+        prior_fy = same_year[-1] if same_year else None
+
+    interim = [f for f in periods
+               if f["_days"] <= 290 and f.get("form") in INTERIM_FORMS
+               and f["end"] > latest_annual["end"]
+               and 0 <= (date.fromisoformat(f["start"]) - ann_end).days <= 10]
+    interim.sort(key=lambda f: (f["end"], f["_days"]))
+    cur = interim[-1] if interim else None
+    prior = None
+    ttm, method, ttm_end = None, None, latest_annual["end"]
+    if cur is None:
+        ttm, method = float(latest_annual["val"]), "latest_annual_is_ttm"
+    else:
+        for f in periods:
+            if (near(f["end"], shift_year(cur["end"]), 12)
+                    and near(f["start"], shift_year(cur["start"]), 12)
+                    and abs(f["_days"] - cur["_days"]) <= 10):
+                prior = f
+        if prior is not None:
+            ttm = (float(latest_annual["val"]) + float(cur["val"])
+                   - float(prior["val"]))
+            method, ttm_end = "annual+ytd-prior_ytd", cur["end"]
+        else:
+            method = "missing_prior_year_ytd"
+
+    # Eskime kontrolü: kullandığımız YTD'den sonra biten bir 10-Q verisi var mı,
+    # ya da 10-Q beklenirken hiç yok mu?
+    later = [f for f in periods
+             if f.get("form") in INTERIM_FORMS and f["end"] > latest_annual["end"]]
+    latest_seen = max(later, key=lambda f: (f["end"], f["_days"])) if later else None
+    stale = bool(latest_seen and (cur is None or latest_seen["end"] > cur["end"]))
+    if cur is None and (today - ann_end).days > 140:
+        stale = True  # 10-Q çoktan yayımlanmış olmalıydı
+    growth = None
+    if prior_fy and float(prior_fy["val"]) > 0 and ttm is not None:
+        growth = round((ttm / float(prior_fy["val"]) - 1) * 100, 2)
+    return {
+        **base,
+        "status": "ok" if ttm is not None else "insufficient_periods",
+        "annual": brief(latest_annual),
+        "prior_annual": brief(prior_annual),
+        "prior_fy": brief(prior_fy),
+        "ytd_current": brief(cur), "ytd_prior": brief(prior),
+        "ttm": ttm, "ttm_end": ttm_end, "ttm_method": method,
+        "latest_10q_fact_seen": brief(latest_seen),
+        "ttm_may_be_stale": stale,
+        "growth_pct": growth,
+    }
+
+
+# ------------------------------------------------------------ eşleştirme
+_SUFFIX = {"inc", "incorporated", "corp", "corporation", "co", "company", "ltd",
+           "limited", "plc", "sa", "nv", "ag", "llc", "lp", "the", "holdings",
+           "holding", "group", "cv", "ab", "oyj", "spa", "se", "asa", "com", "adr"}
+
+
+def norm_name(name):
+    s = (name or "").lower().replace("&", " and ")
+    s = re.sub(r"\([^)]*\)", " ", s)
+    tokens = [t for t in re.sub(r"[^a-z0-9]+", " ", s).split() if t]
+    kept = [t for t in tokens if t not in _SUFFIX]
+    return " ".join(kept or tokens)
+
+
+def build_ticker_index(tickers_json):
+    """-> (by_ticker, by_name). by_name[norm] = (ticker, cik) ya da None (belirsiz)."""
+    by_ticker, by_name = {}, {}
+    for item in tickers_json.values():
+        t = item["ticker"].upper()
+        cik = str(item["cik_str"]).zfill(10)
+        by_ticker.setdefault(t, cik)
+        key = norm_name(item.get("title", ""))
+        if not key:
+            continue
+        if key not in by_name:
+            by_name[key] = (t, cik)
+        elif by_name[key] is not None and by_name[key][1] != cik:
+            by_name[key] = None  # aynı ada sahip farklı şirketler: belirsiz
+    return by_ticker, by_name
+
+
+def match_company(row, by_ticker, by_name):
+    """companiesmarketcap satırı için (ticker, cik) ya da (None, neden)."""
+    t = SLUG_TICKER.get(row.get("slug"))
+    if t:
+        cik = by_ticker.get(t)
+        return (t, cik) if cik else (None, "override_ticker_not_in_sec")
+    key = norm_name(row.get("name"))
+    if key in by_name:
+        hit = by_name[key]
+        return hit if hit else (None, "ambiguous_name")
+    return None, "no_sec_name_match"
+
+
+def crosscheck(site_value, sec_ttm):
+    """Eşleşme doğru mu? Site TTM'si ile SEC TTM'si kabaca uyumlu olmalı."""
+    if site_value is None or sec_ttm is None:
+        return False
+    if (site_value >= 0) != (sec_ttm >= 0):
+        return False
+    a, b = abs(site_value), abs(sec_ttm)
+    if max(a, b) < 5e8:
+        return True
+    return 0.6 <= (b / a if a else 0) <= 1.6

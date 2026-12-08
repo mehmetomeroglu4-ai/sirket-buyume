@@ -2,30 +2,46 @@ name: SEC EDGAR Pilot Validation
 
 on:
   workflow_dispatch:
+    inputs:
+      source_branch:
+        description: "SEC test code branch (leave default)"
+        required: true
+        type: choice
+        options:
+          - sec-edgar-gelistirme
+        default: sec-edgar-gelistirme
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  validate:
+  validate-sec-pilot:
+    name: Validate SEC pilot companies
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 60
     steps:
-      - name: Checkout
+      - name: Checkout SEC development branch
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_branch }}
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Query SEC companyfacts for pilot companies
-        run: python scripts/sec_edgar_probe.py
+      - name: Run read-only SEC probe
         env:
           SEC_USER_AGENT: "SirketBuyume/1.0 ${{ vars.SEC_CONTACT_EMAIL }}"
-      - name: Upload SEC pilot report
+        run: python scripts/sec_edgar_probe.py
+      - name: Build SEC test version (writes sec-test/ on the dev branch only)
+        env:
+          SEC_USER_AGENT: "SirketBuyume/1.0 ${{ vars.SEC_CONTACT_EMAIL }}"
+          GITHUB_TEST_BRANCH: ${{ inputs.source_branch }}
+        run: bash scripts/ci_test_build.sh
+      - name: Upload pilot report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: sec-edgar-pilot-report
           path: sec-edgar-report/pilot-report.json
-          if-no-files-found: warn
+          if-no-files-found: ignore
           retention-days: 14
