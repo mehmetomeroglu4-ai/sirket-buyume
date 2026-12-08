@@ -1,4 +1,4 @@
-name: Build isolated ABD Şirket Listesi preview - contrast fix
+name: Build isolated ABD Şirket Listesi preview - hide redundant company code
 # Rebuild preview when the feature-branch history parser is corrected.
 
 on:
