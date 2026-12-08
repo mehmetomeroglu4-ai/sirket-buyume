@@ -134,15 +134,39 @@ def parse_list(page):
 
 
 def parse_history(page, metric):
-    """2025 dahil yıllık geçmiş tablosundan doğru metrik sütununu okur.
+    """Yıllık geçmişte değeri sabit sütun numarasıyla değil başlığıyla bulur.
 
-    Market cap tablosu: Year | Marketcap | Change (değer 2. sütun).
-    Earnings tablosu: Year | Period end | Pretax income | Change
-    (değer 3. sütun).
+    CompaniesMarketCap bazı şirketlerde Earnings | Change, bazılarında
+    Period end | Pretax income | Change düzenini kullanabiliyor.
     """
-    value_index = 1 if metric == "marketCap" else 2
     out = {}
+    value_index = 1
     for _, cells in rows_of(page):
+        if not cells:
+            continue
+        headers = [text(cell[1]).lower() for cell in cells]
+        first = headers[0] if headers else ""
+        if "year" in first:
+            if metric == "marketCap":
+                candidates = [
+                    i for i, h in enumerate(headers)
+                    if ("marketcap" in h or "market cap" in h or "market capitalization" in h)
+                    and "change" not in h
+                ]
+            else:
+                candidates = [
+                    i for i, h in enumerate(headers)
+                    if ("earnings" in h or "pretax income" in h or "pre-tax income" in h
+                        or "income before tax" in h)
+                    and "change" not in h
+                ]
+            if candidates:
+                value_index = candidates[0]
+            elif metric == "earnings" and any("period end" in h for h in headers):
+                value_index = 2
+            else:
+                value_index = 1
+            continue
         if len(cells) <= value_index:
             continue
         y = re.match(r"^(\d{4})\b", text(cells[0][1]))
