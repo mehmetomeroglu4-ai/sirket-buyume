@@ -196,7 +196,9 @@ function columns(tab) {
     ['marketCap', 'Güncel piyasa değeri', ''], ['marketCapPrior', 'Önceki yıl piyasa değeri', ''],
     ['marketCapDiff', 'Piyasa değeri farkı', ''], ['marketCapChange', 'Piyasa değeri değişim %', ''],
     ['earnings', 'Güncel kâr/zarar (TTM)', ''], ['earningsPrior', 'Önceki yıl kâr/zarar', ''],
-    ['earningsDiff', 'Kâr/zarar farkı', ''], ['earningsChange', 'Kâr/zarar değişim %', ''], ['sign', 'Kâr/Zarar', 'l']
+    ['earningsDiff', 'Kâr/zarar farkı', ''], ['earningsChange', 'Kâr/zarar değişim %', ''], ['sign', 'Kâr/Zarar', 'l'],
+    ['secEarningsTTM', 'SEC net kâr (TTM)', ''], ['secEarningsPrior', 'SEC net kâr (2025)', ''],
+    ['secTicker', 'SEC sembolü', 'l'], ['secStatus', 'SEC durumu', 'l']
   ];
   const cols = [
     ['rank', '#', ''], ['name', 'Şirket', 'l'], ['country', 'Ülke', 'l'],
@@ -282,9 +284,11 @@ function renderAllCompanies(d) {
       <td class="${mcDiff==null?'':mcDiff>=0?'good':'bad'}">${mcDiff==null?'—':(mcDiff>=0?'+':'')+money(mcDiff)}</td><td>${pct(mcPct)}</td>
       <td>${money(r.earnings)}</td><td>${money(r.earningsPrior)}</td>
       <td class="${eDiff==null?'':eDiff>=0?'good':'bad'}">${eDiff==null?'—':(eDiff>=0?'+':'')+money(eDiff)}</td><td class="${eDiff==null?'':eDiff>=0?'good':'bad'}">${pct(ePct)}</td>
-      <td class="l"><span class="badge ${signClass}">${sign}</span></td></tr>`;
+      <td class="l"><span class="badge ${signClass}">${sign}</span></td>
+      <td>${money(r.secEarningsTTM)}</td><td>${money(r.secEarningsPrior)}</td>
+      <td class="l">${esc(r.secTicker || "—")}</td><td class="l" title="${esc(r.secNote || "")}">${esc(r.secStatus === "ok" ? "Veri var" : r.secStatus === "not_configured" ? "Bağlantı yok" : r.secStatus === "no_sec_name_match" || r.secStatus === "no_sec_match" ? "Eşleşme yok" : r.secStatus === "request_error" ? "İstek hatası" : r.secStatus || "—")}</td></tr>`;
   }).join('');
-  $('#foot').textContent='Kaynak: CompaniesMarketCap ABD piyasa değeri ve ABD kârlılık listeleri. İki listede bulunmayan metrikler boş (—) gösterilir; önceki yıl değerleri ilgili şirketin geçmiş yıllık tablosundan alınır. Tüm parasal değerler USD.';
+  $('#foot').textContent='Kaynak: CompaniesMarketCap piyasa değeri ve vergi öncesi kâr/zarar; SEC sütunları EDGAR XBRL bildirimlerinden alınan net kârı gösterir. SEC TTM ve 2025 mali yıl verileri ayrı sunulur; SEC kaydı veya karşılaştırılabilir veri bulunmayan şirketlerde — gösterilir. Tüm parasal değerler USD.';
 }
 function render() {
   const tab = state.tab, d = state.data[tab];
@@ -362,7 +366,7 @@ function toCsv() {
     const s=state.sort.allcompanies;
     const rows=d.rows.filter(r=>!q||`${r.name} ${r.code} ${r.country}`.toLowerCase().includes(q));
     rows.sort((a,b)=>{const x=sortVal(a,s.key,tab),y=sortVal(b,s.key,tab);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return(x<y?-1:x>y?1:0)*s.dir;});
-    const head=['Sıra','Şirket','Sembol','Ülke','Piyasa değeri USD','Önceki yıl piyasa değeri USD','Piyasa değeri farkı USD','Piyasa değeri değişim %','Kâr/zarar TTM USD','Önceki yıl kâr/zarar USD','Kâr/zarar farkı USD','Kâr/zarar değişim %'];
+    const head=['Sıra','Şirket','Sembol','Ülke','Piyasa değeri USD','Önceki yıl piyasa değeri USD','Piyasa değeri farkı USD','Piyasa değeri değişim %','Kâr/zarar TTM USD','Önceki yıl kâr/zarar USD','Kâr/zarar farkı USD','Kâr/zarar değişim %','SEC net kâr TTM USD','SEC net kâr 2025 USD','SEC sembolü','SEC durumu'];
     const line=a=>a.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(';');
     const body=rows.map(r=>{
       const md=r.marketCap!=null&&r.marketCapPrior!=null?r.marketCap-r.marketCapPrior:null;
@@ -370,7 +374,8 @@ function toCsv() {
       return line([r.rank,r.name,r.code,r.country,r.marketCap,r.marketCapPrior,md,
         md!=null&&r.marketCapPrior!==0?(md/Math.abs(r.marketCapPrior)*100).toFixed(2).replace('.',','):'',
         r.earnings,r.earningsPrior,ed,
-        ed!=null&&r.earningsPrior!==0?(ed/Math.abs(r.earningsPrior)*100).toFixed(2).replace('.',','):'']);
+        ed!=null&&r.earningsPrior!==0?(ed/Math.abs(r.earningsPrior)*100).toFixed(2).replace('.',','):'',
+        r.secEarningsTTM,r.secEarningsPrior,r.secTicker,r.secStatus]);
     });
     const blob=new Blob(['﻿'+[line(head),...body].join('\\n')],{type:'text/csv;charset=utf-8'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`tum-sirketler-${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return;
