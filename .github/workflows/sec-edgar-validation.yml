@@ -12,12 +12,13 @@ on:
         default: sec-edgar-gelistirme
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   validate-sec-pilot:
     name: Validate SEC pilot companies
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - name: Checkout SEC development branch
         uses: actions/checkout@v4
@@ -31,6 +32,11 @@ jobs:
         env:
           SEC_USER_AGENT: "SirketBuyume/1.0 ${{ vars.SEC_CONTACT_EMAIL }}"
         run: python scripts/sec_edgar_probe.py
+      - name: Build SEC test version (writes sec-test/ on the dev branch only)
+        env:
+          SEC_USER_AGENT: "SirketBuyume/1.0 ${{ vars.SEC_CONTACT_EMAIL }}"
+          GITHUB_TEST_BRANCH: ${{ inputs.source_branch }}
+        run: bash scripts/ci_test_build.sh
       - name: Upload pilot report
         if: always()
         uses: actions/upload-artifact@v4
