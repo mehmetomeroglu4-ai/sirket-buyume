@@ -31,7 +31,9 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Build preview with current live data and full USA list (2025 baseline, metric-specific history)
+      - name: Build preview with current live data and full USA list (2025 baseline, SEC EDGAR)
+        env:
+          SEC_USER_AGENT: "SirketBuyume/1.0 ${{ vars.SEC_CONTACT_EMAIL }}"
         run: |
           python - <<'PY'
           import json, os, sys
@@ -45,8 +47,12 @@ jobs:
           print("Existing live tabs:", ", ".join(data["tabs"].keys()))
           print("Collecting full CompaniesMarketCap USA lists and historical values...")
           rows = update_data.collect_usa_all(prior_year=2025, workers=4)
+          print("Enriching all USA companies with SEC EDGAR net income...")
+          sec_summary = update_data.enrich_all_companies_with_sec(
+              rows, prior_year=2025, mode="auto"
+          )
           data["priorYear"] = 2025
-          data["tabs"]["allcompanies"] = {"rows": rows}
+          data["tabs"]["allcompanies"] = {"rows": rows, "sec": sec_summary}
 
           out = Path("docs/preview")
           out.mkdir(parents=True, exist_ok=True)
@@ -59,6 +65,10 @@ jobs:
               encoding="utf-8"
           )
           (out / "data.json").write_text(payload, encoding="utf-8")
+          (out / "sec_summary.json").write_text(
+              json.dumps(sec_summary, ensure_ascii=False, indent=2), encoding="utf-8"
+          )
+          print(f"SEC summary: {sec_summary}")
           print(f"Preview built: {len(rows)} unique USA companies")
           print(f"Market cap rows: {sum(r.get('marketCap') is not None for r in rows)}")
           print(f"Earnings rows: {sum(r.get('earnings') is not None for r in rows)}")
@@ -69,7 +79,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/preview/index.html docs/preview/data.json
+          git add docs/preview/index.html docs/preview/data.json docs/preview/sec_summary.json
           if git diff --cached --quiet; then
             echo "Preview output unchanged."
           else
