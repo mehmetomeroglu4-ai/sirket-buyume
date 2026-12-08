@@ -13,7 +13,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from datetime import date
+from datetime import date, timedelta
 
 BASE = "https://data.sec.gov"
 TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"
@@ -64,6 +64,16 @@ def get_json(url):
         time.sleep(2 * (attempt + 1))
     raise last_exc
 
+ANNUAL_FORMS = ("10-K", "10-K/A", "20-F", "40-F")
+INTERIM_FORMS = ("10-Q", "6-K")
+
+def shift_year(iso):
+    """Same date one year earlier (365 days; callers allow a small tolerance)."""
+    return (date.fromisoformat(iso) - timedelta(days=365)).isoformat()
+
+def near(a, b, tol):
+    return abs((date.fromisoformat(a) - date.fromisoformat(b)).days) <= tol
+
 def duration_days(fact):
     try:
         return (date.fromisoformat(fact["end"]) -
@@ -110,53 +120,79 @@ def analyze_company(ticker, cik, payload):
         return {
             "ticker": ticker, "cik": str(cik).zfill(10),
             "status": "no_supported_usd_net_income_fact",
-            "annual": None, "quarterly": [], "ttm": None,
+            "annual": None, "ttm": None,
         }
 
-    # Prefer canonical net income concept, then select the concept with the
-    # greatest number of usable discrete quarters.
-    taxonomy, tag, facts = max(
-        candidates,
-        key=lambda x: (
-            -CONCEPTS.index((x[0], x[1])),
-            sum(70 <= f["_days"] <= 110 for f in x[2]),
-        ),
-    )
-    annuals = [f for f in facts if 330 <= f["_days"] <= 400]
-    annuals = pick_latest_per_period(annuals)
+    # Prefer the canonical net income concept (first in CONCEPTS).
+    taxonomy, tag, facts = min(
+        candidates, key=lambda x: CONCEPTS.index((x[0], x[1])))
+    periods = pick_latest_per_period(facts)
+
+    annuals = [f for f in periods
+               if 330 <= f["_days"] <= 400 and f.get("form") in ANNUAL_FORMS]
     annuals.sort(key=lambda f: (f["end"], f.get("filed", "")))
     latest_annual = annuals[-1] if annuals else None
+    prior_annual = None
+    if latest_annual:
+        for f in annuals:
+            if near(f["end"], shift_year(latest_annual["end"]), 15):
+                prior_annual = f
 
-    quarters = [f for f in facts if 70 <= f["_days"] <= 110]
-    quarters = pick_latest_per_period(quarters)
-    quarters.sort(key=lambda f: (f["end"], f.get("filed", "")))
-    # Multiple concepts and amended filings can contain overlapping periods;
-    # deduplication above keeps one fact for each exact period.
-    last4 = quarters[-4:]
-    ttm = sum(float(f["val"]) for f in last4) if len(last4) == 4 else None
+    base = {"ticker": ticker, "cik": str(cik).zfill(10),
+            "company": payload.get("entityName"),
+            "concept": f"{taxonomy}:{tag}", "currency": "USD"}
+    if not latest_annual:
+        return {**base, "status": "no_annual_10k_fact", "annual": None,
+                "prior_annual": None, "growth_pct": None, "ytd_current": None,
+                "ytd_prior": None, "ttm": None, "ttm_method": None}
 
-    return {
-        "ticker": ticker,
-        "cik": str(cik).zfill(10),
-        "company": payload.get("entityName"),
-        "concept": f"{taxonomy}:{tag}",
-        "currency": "USD",
-        "status": "ok" if latest_annual or len(last4) == 4 else "insufficient_periods",
-        "annual": ({
-            "start": latest_annual.get("start"),
-            "end": latest_annual.get("end"),
-            "filed": latest_annual.get("filed"),
-            "form": latest_annual.get("form"),
-            "fiscal_year": latest_annual.get("fy"),
-            "value": latest_annual.get("val"),
-        } if latest_annual else None),
-        "quarterly": [{
+    def brief(f):
+        return None if f is None else {
             "start": f.get("start"), "end": f.get("end"),
             "filed": f.get("filed"), "form": f.get("form"),
-            "fiscal_year": f.get("fy"), "fiscal_period": f.get("fp"),
-            "days": f["_days"], "value": f.get("val"),
-        } for f in last4],
+            "days": f["_days"], "value": f.get("val")}
+
+    # Q4 is never a separate filing, so TTM is built as
+    #   latest fiscal year + current year-to-date - same YTD one year earlier.
+    # Interim periods (10-Q) that start right after the latest fiscal year end:
+    ann_end = date.fromisoformat(latest_annual["end"])
+    interim = [f for f in periods
+               if f["_days"] <= 290 and f.get("form") in INTERIM_FORMS
+               and f["end"] > latest_annual["end"]
+               and 0 <= (date.fromisoformat(f["start"]) - ann_end).days <= 10]
+    interim.sort(key=lambda f: (f["end"], f["_days"]))
+    cur = interim[-1] if interim else None
+    prior = None
+    ttm, method = None, None
+    if cur is None:
+        ttm, method = float(latest_annual["val"]), "latest_annual_is_ttm"
+    else:
+        for f in periods:
+            if (near(f["end"], shift_year(cur["end"]), 12)
+                    and near(f["start"], shift_year(cur["start"]), 12)
+                    and abs(f["_days"] - cur["_days"]) <= 10):
+                prior = f
+        if prior is not None:
+            ttm = (float(latest_annual["val"]) + float(cur["val"])
+                   - float(prior["val"]))
+            method = "annual+ytd-prior_ytd"
+        else:
+            method = "missing_prior_year_ytd"
+
+    growth = None
+    if prior_annual and float(prior_annual["val"]) > 0:
+        growth = round((float(latest_annual["val"]) /
+                        float(prior_annual["val"]) - 1) * 100, 2)
+    return {
+        **base,
+        "status": "ok" if ttm is not None else "insufficient_periods",
+        "annual": brief(latest_annual),
+        "prior_annual": brief(prior_annual),
+        "growth_pct": growth,
+        "ytd_current": brief(cur),
+        "ytd_prior": brief(prior),
         "ttm": ttm,
+        "ttm_method": method,
     }
 
 def main():
