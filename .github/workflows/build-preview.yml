@@ -31,7 +31,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Build preview with current live data and full USA list (all pages)
+      - name: Build preview with current live data and full USA list (all pages, corrected history)
         run: |
           python - <<'PY'
           import json, os, sys
