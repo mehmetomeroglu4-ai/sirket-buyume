@@ -179,6 +179,15 @@ def analyze_company(ticker, cik, payload):
         else:
             method = "missing_prior_year_ytd"
 
+    # Staleness check: if any 10-Q fact ends after the YTD period used above
+    # (e.g. a 3-month quarter whose 9-month total is missing), the TTM lags.
+    later = [f for f in periods
+             if f.get("form") in INTERIM_FORMS and f["end"] > latest_annual["end"]]
+    latest_seen = max(later, key=lambda f: (f["end"], f["_days"])) if later else None
+    stale = bool(latest_seen and (cur is None or latest_seen["end"] > cur["end"]))
+    if stale:
+        method = f"{method}|STALE_latest_10q_ends_{latest_seen['end']}"
+
     growth = None
     if prior_annual and float(prior_annual["val"]) > 0:
         growth = round((float(latest_annual["val"]) /
@@ -193,6 +202,8 @@ def analyze_company(ticker, cik, payload):
         "ytd_prior": brief(prior),
         "ttm": ttm,
         "ttm_method": method,
+        "latest_10q_fact_seen": brief(latest_seen),
+        "ttm_may_be_stale": stale,
     }
 
 def main():
