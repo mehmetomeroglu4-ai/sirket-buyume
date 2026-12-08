@@ -213,6 +213,10 @@ function sortVal(r, k, tab) {
     case 'sign': return r.value;
     case 'source': return r.source === 'sec' ? 1 : 0;
     case 'sign': return r.earnings;
+    case 'marketCapDiff': return r.marketCap != null && r.marketCapPrior != null ? r.marketCap-r.marketCapPrior : null;
+    case 'marketCapChange': return r.marketCap != null && r.marketCapPrior != null && r.marketCapPrior !== 0 ? (r.marketCap-r.marketCapPrior)/Math.abs(r.marketCapPrior) : null;
+    case 'earningsDiff': return r.earnings != null && r.earningsPrior != null ? r.earnings-r.earningsPrior : null;
+    case 'earningsChange': return r.earnings != null && r.earningsPrior != null && r.earningsPrior !== 0 ? (r.earnings-r.earningsPrior)/Math.abs(r.earningsPrior) : null;
     case 'edge': return r.edge === 'entered' ? 1 : r.edge === 'left' ? -1 : 0;
     case 'name': case 'country': return (r[k] || '').toLowerCase();
     default: return r[k];
@@ -358,9 +362,16 @@ function toCsv() {
     const s=state.sort.allcompanies;
     const rows=d.rows.filter(r=>!q||`${r.name} ${r.code} ${r.country}`.toLowerCase().includes(q));
     rows.sort((a,b)=>{const x=sortVal(a,s.key,tab),y=sortVal(b,s.key,tab);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return(x<y?-1:x>y?1:0)*s.dir;});
-    const head=['Sıra','Şirket','Sembol','Ülke','Piyasa değeri USD','Önceki yıl piyasa değeri USD','Kâr/zarar TTM USD','Önceki yıl kâr/zarar USD'];
+    const head=['Sıra','Şirket','Sembol','Ülke','Piyasa değeri USD','Önceki yıl piyasa değeri USD','Piyasa değeri farkı USD','Piyasa değeri değişim %','Kâr/zarar TTM USD','Önceki yıl kâr/zarar USD','Kâr/zarar farkı USD','Kâr/zarar değişim %'];
     const line=a=>a.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(';');
-    const body=rows.map(r=>line([r.rank,r.name,r.code,r.country,r.marketCap,r.marketCapPrior,r.earnings,r.earningsPrior]));
+    const body=rows.map(r=>{
+      const md=r.marketCap!=null&&r.marketCapPrior!=null?r.marketCap-r.marketCapPrior:null;
+      const ed=r.earnings!=null&&r.earningsPrior!=null?r.earnings-r.earningsPrior:null;
+      return line([r.rank,r.name,r.code,r.country,r.marketCap,r.marketCapPrior,md,
+        md!=null&&r.marketCapPrior!==0?(md/Math.abs(r.marketCapPrior)*100).toFixed(2).replace('.',','):'',
+        r.earnings,r.earningsPrior,ed,
+        ed!=null&&r.earningsPrior!==0?(ed/Math.abs(r.earningsPrior)*100).toFixed(2).replace('.',','):'']);
+    });
     const blob=new Blob(['﻿'+[line(head),...body].join('\\n')],{type:'text/csv;charset=utf-8'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`tum-sirketler-${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return;
   }
