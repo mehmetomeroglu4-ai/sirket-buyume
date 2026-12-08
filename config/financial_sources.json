@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "purpose": "Country-aware source routing for listed-company financial statements. This registry is an implementation inventory; entries marked research_required must not be treated as automated integrations.",
+  "policy": {
+    "sec_is_mandatory": false,
+    "financial_source_precedence": [
+      "home_jurisdiction_regulator_or_official_filing_mechanism",
+      "official_exchange_disclosure_system",
+      "issuer_investor_relations_report",
+      "sec_edgar_when_the_issuer_files_with_sec",
+      "companiesmarketcap_fallback"
+    ],
+    "market_cap_source": "companiesmarketcap",
+    "preserve_original_currency": true,
+    "normalize_to_usd_only_after_fx_conversion_with_rate_date": true,
+    "never_replace_site_value_when_official_data_is_stale_or_unmatched": true,
+    "require_period_and_concept_validation_before_ttm": true,
+    "store_source_url_filing_date_period_currency_and_method": true
+  },
+  "global_discovery": [
+    {
+      "id": "xbrl_international_filings",
+      "name": "XBRL International filings index",
+      "url": "https://filings.xbrl.org/",
+      "role": "discovery_and_document_index",
+      "authority": "aggregates filings from national Officially Appointed Mechanisms",
+      "automated_facts_api": false,
+      "notes": "Useful for locating European ESEF reports; coverage is not complete for every country."
+    }
+  ],
+  "jurisdictions": {
+    "US": {
+      "name": "United States",
+      "primary": [{"id":"sec_edgar","name":"SEC EDGAR","url":"https://www.sec.gov/edgar/search/","data_url":"https://data.sec.gov/api/xbrl/companyfacts/","access":"public_json_api","coverage":"US filers and foreign issuers with SEC filings"}]
+    },
+    "GB": {
+      "name": "United Kingdom",
+      "primary": [{"id":"fca_nsm","name":"FCA National Storage Mechanism","url":"https://data.fca.org.uk/#/nsm/nationalstoragemechanism","access":"public_document_search","coverage":"regulated issuer announcements and annual reports"}],
+      "secondary": [{"id":"companies_house","name":"Companies House","url":"https://www.gov.uk/government/organisations/companies-house","access":"public_api_and_filings","coverage":"company accounts where filed in machine-readable form"}]
+    },
+    "JP": {"name":"Japan","primary":[{"id":"edinet","name":"FSA EDINET","url":"https://disclosure2.edinet-fsa.go.jp/","access":"api_key_or_public_portal","coverage":"annual and securities reports"}],"secondary":[{"id":"tdnet","name":"JPX TDnet","url":"https://www.release.tdnet.info/inbs/I_main_00.html","access":"public_disclosure_portal","coverage":"timely exchange disclosures and earnings releases"}]},
+    "KR": {"name":"South Korea","primary":[{"id":"opendart","name":"Financial Supervisory Service OpenDART","url":"https://opendart.fss.or.kr/","access":"api_key","coverage":"corporate disclosures and structured financial statements"}]},
+    "HK": {"name":"Hong Kong","primary":[{"id":"hkexnews","name":"HKEXnews","url":"https://www.hkexnews.hk/","access":"public_document_search","coverage":"listed issuer annual, interim and quarterly reports"}]},
+    "CN": {"name":"China","primary":[{"id":"cninfo","name":"CNINFO","url":"https://www.cninfo.com.cn/","access":"public_disclosure_portal","coverage":"A-share issuer annual, interim and quarterly reports"}]},
+    "TW": {"name":"Taiwan","primary":[{"id":"mops","name":"Market Observation Post System","url":"https://mops.twse.com.tw/","access":"public_disclosure_portal","coverage":"listed company financial statements and material information"}]},
+    "IN": {"name":"India","primary":[{"id":"bse","name":"BSE India corporate announcements","url":"https://www.bseindia.com/corporates/ann.html","access":"public_exchange_portal","coverage":"listed issuer announcements and results"},{"id":"nse","name":"NSE India corporate filings","url":"https://www.nseindia.com/companies-listing/corporate-filings-announcements","access":"public_exchange_portal","coverage":"listed issuer announcements and results"}]},
+    "CA": {"name":"Canada","primary":[{"id":"sedar_plus","name":"SEDAR+","url":"https://www.sedarplus.ca/","access":"public_filing_search","coverage":"Canadian reporting issuers"}]},
+    "AU": {"name":"Australia","primary":[{"id":"asx_announcements","name":"ASX company announcements","url":"https://www.asx.com.au/markets/trade-our-cash-market/announcements","access":"public_exchange_portal","coverage":"listed issuer financial reports and announcements"}]},
+    "SG": {"name":"Singapore","primary":[{"id":"sgxnet","name":"SGXNet","url":"https://www.sgx.com/securities/company-announcements","access":"public_exchange_portal","coverage":"listed issuer announcements and reports"}]},
+    "TR": {"name":"Türkiye","primary":[{"id":"kap","name":"Kamuyu Aydınlatma Platformu (KAP)","url":"https://www.kap.org.tr/","access":"public_disclosure_portal","coverage":"listed company financial reports and material disclosures"}]},
+    "BR": {"name":"Brazil","primary":[{"id":"cvm","name":"Comissão de Valores Mobiliários (CVM)","url":"https://www.gov.br/cvm/pt-br","access":"public_regulatory_portal","coverage":"issuer reference forms and financial statements"}]},
+    "CH": {"name":"Switzerland","primary":[{"id":"six_exchange","name":"SIX Exchange issuer information","url":"https://www.six-group.com/en/products-services/the-swiss-stock-exchange.html","access":"public_exchange_portal","coverage":"issuer announcements and reports"}]},
+    "EU_ESEF": {
+      "name":"European Union ESEF issuers (route by issuer home country)",
+      "primary":[{"id":"national_oam_esef","name":"National Officially Appointed Mechanism (OAM)","url":"https://filings.xbrl.org/docs/about","access":"country_specific","coverage":"annual financial reports in ESEF/iXBRL; country endpoint must be resolved"}],
+      "notes":"Do not assume a single EU-wide regulator endpoint. Resolve the issuer's national OAM and validate country coverage."
+    },
+    "OTHER": {
+      "name":"Other jurisdictions",
+      "primary":[],
+      "fallback":["issuer_investor_relations","companiesmarketcap"],
+      "status":"research_required",
+      "notes":"Do not silently classify an issuer as unsupported. Search its national regulator, exchange, and issuer IR site; record the actual source and access constraints."
+    }
+  },
+  "implementation_status": {
+    "registry": "initial_inventory",
+    "automated_country_adapters": [],
+    "next_steps": [
+      "enrich each of the 600 issuers with incorporation_country, primary_listing_country, exchange, ticker, ISIN and LEI where available",
+      "resolve each issuer to its primary regulator or official exchange filing source",
+      "implement adapters incrementally and add fixture-based tests per market",
+      "extract net income attributable to owners/common shareholders with taxonomy and accounting-standard awareness",
+      "calculate TTM only from compatible periods and currencies",
+      "publish source, filing date, fiscal period, currency and confidence status per value"
+    ]
+  }
+}
