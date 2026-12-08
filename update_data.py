@@ -250,6 +250,94 @@ def print_sec_summary(rows, report, summary):
               f"önceki {('%.1f' % (r['priorVal']/1e9)) if r.get('priorVal') is not None else '-':>7}  dönem sonu {r.get('ttmEnd', '-')}")
 
 
+# ---------------------------------------------------------------- ABD birleşik şirket havuzu
+def collect_usa_all(year, workers=4):
+    """ABD piyasa değeri ve kârlılık listelerinin birleşimini, iki metrikle toplar."""
+    sources = {
+        "marketCap": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+        "earnings": "https://companiesmarketcap.com/usa/most-profitable-american-companies/",
+    }
+    collected = {"marketCap": {}, "earnings": {}}
+    for metric, base_url in sources.items():
+        print(f"[allcompanies] {metric} ABD listesi sayfaları çekiliyor…", flush=True)
+        found_any = False
+        for page_no in range(1, 101):
+            url = base_url if page_no == 1 else base_url.rstrip("/") + f"/page/{page_no}/"
+            try:
+                parsed = parse_list(get(url))
+            except Exception as exc:  # noqa: BLE001
+                if page_no == 1:
+                    raise RuntimeError(f"ABD {metric} listesi alınamadı: {exc}") from exc
+                raise RuntimeError(
+                    f"ABD {metric} listesinin {page_no}. sayfası alınamadı; "
+                    "eksik liste yayımlanmaması için işlem durduruldu: " + str(exc)
+                ) from exc
+            if not parsed:
+                break
+            found_any = True
+            for row in parsed:
+                collected[metric].setdefault(row["slug"], row)
+            time.sleep(0.35)
+        else:
+            raise RuntimeError(f"ABD {metric} listesi 100 sayfada sona ermedi; güvenlik sınırı aşıldı.")
+        if not found_any:
+            raise RuntimeError(f"ABD {metric} listesinde şirket bulunamadı.")
+
+    merged = {}
+    for metric in ("marketCap", "earnings"):
+        for slug, row in collected[metric].items():
+            item = merged.setdefault(slug, {
+                "slug": slug, "name": row["name"], "code": row.get("code", ""),
+                "country": row.get("country", "USA"),
+                "marketCap": None, "marketCapPrior": None, "marketCapPriorState": "not_listed",
+                "earnings": None, "earningsPrior": None, "earningsPriorState": "not_listed",
+                "marketCapRank": None, "earningsRank": None,
+            })
+            item["name"] = row["name"] or item["name"]
+            item["code"] = row.get("code") or item["code"]
+            item["country"] = row.get("country") or item["country"]
+            item[metric] = row["value"]
+            item[metric + "Rank"] = row.get("rank")
+
+    rows = list(merged.values())
+    rows.sort(key=lambda r: (
+        r["marketCapRank"] is None,
+        r["marketCapRank"] if r["marketCapRank"] is not None else
+        (r["earningsRank"] if r["earningsRank"] is not None else 10**9),
+        r["name"].lower()
+    ))
+    for i, row in enumerate(rows, 1):
+        row["rank"] = i
+
+    def history_job(item):
+        slug, metric = item
+        try:
+            suffix = "marketcap" if metric == "marketCap" else "earnings"
+            history = parse_history(get(f"{BASE}/{slug}/{suffix}/"))
+            value = history.get(str(year - 1))
+            return slug, metric, value, "ok" if value is not None else "missing"
+        except Exception as exc:  # noqa: BLE001
+            return slug, metric, None, "error"
+
+    jobs = []
+    for row in rows:
+        if row["marketCap"] is not None:
+            jobs.append((row["slug"], "marketCap"))
+        if row["earnings"] is not None:
+            jobs.append((row["slug"], "earnings"))
+    print(f"[allcompanies] {len(rows)} benzersiz şirket, {len(jobs)} geçmiş değer isteği…", flush=True)
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for n, (slug, metric, value, status) in enumerate(pool.map(history_job, jobs), 1):
+            row = merged[slug]
+            row[metric + "Prior"] = value
+            row[metric + "PriorState"] = status
+            if n % 100 == 0:
+                print(f"  [allcompanies] geçmiş veri {n}/{len(jobs)}", flush=True)
+    errors = sum(r["marketCapPriorState"] == "error" or r["earningsPriorState"] == "error" for r in rows)
+    print(f"[allcompanies] tamamlandı: {len(rows)} şirket; geçmiş veri isteği hatası bulunan şirket: {errors}", flush=True)
+    return rows
+
+
 # ---------------------------------------------------------------- ana akış
 def main():
     ap = argparse.ArgumentParser()
@@ -340,6 +428,9 @@ def main():
                       ensure_ascii=False, indent=1)
         if tab != "earnings":
             json.dump(cache, open(cache_path, "w", encoding="utf-8"))
+
+    print("[allcompanies] ABD iki CompaniesMarketCap listesi birleştiriliyor…", flush=True)
+    result["tabs"]["allcompanies"] = {"rows": collect_usa_all(year, workers=a.workers)}
 
     tpl = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
     blob = json.dumps(result, ensure_ascii=False).replace("</", "<\\/")
