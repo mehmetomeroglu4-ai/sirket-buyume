@@ -17,3 +17,7 @@ jobs:
         run: python -m py_compile sources/official_sources.py
       - name: JSON sema kontrolu
         run: python -m json.tool sources/metric.schema.json > /dev/null
+      - name: SEC EDGAR AAPL bağlantı testi
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python sources/official_sources.py --ticker AAPL
