@@ -262,7 +262,7 @@ def collect_usa_all(year, workers=4):
         print(f"[allcompanies] {metric} ABD listesi sayfaları çekiliyor…", flush=True)
         found_any = False
         for page_no in range(1, 101):
-            url = base_url if page_no == 1 else base_url.rstrip("/") + f"/page/{page_no}/"
+            url = base_url if page_no == 1 else base_url.rstrip("/") + f"?page={page_no}"
             try:
                 parsed = parse_list(get(url))
             except Exception as exc:  # noqa: BLE001
