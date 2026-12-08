@@ -170,10 +170,26 @@ def parse_history(page, metric):
         if len(cells) <= value_index:
             continue
         y = re.match(r"^(\d{4})\b", text(cells[0][1]))
-        v = money(text(cells[value_index][1]))
+        raw = text(cells[value_index][1])
+        # Seçilen hücre para değilse (örn. "31 Dec" gibi dönem sonu tarihi) değeri,
+        # "$" içeren ve yüzde olmayan ilk hücreden al.
+        if "$" not in raw:
+            for _, inner in cells[1:]:
+                t = text(inner)
+                if "$" in t and "%" not in t:
+                    raw = t
+                    break
+        v = money(raw)
         if y and v is not None and y.group(1) not in out:
             out[y.group(1)] = v
     return out
+
+
+def suspicious_prior(r):
+    """Önceki yıl değeri güncel değere göre imkânsız küçükse (tarih gibi) True."""
+    v, p = r.get("value"), r.get("priorVal")
+    return r.get("priorState") == "ok" and v is not None and p is not None \
+        and abs(p) < 1000 and abs(v) >= 1e7
 
 
 # ---------------------------------------------------------------- SEC EDGAR
@@ -520,7 +536,10 @@ def main():
                     raise RuntimeError("yıllık tablo yok")
                 if str(year - 1) in h:
                     r["priorState"], r["priorVal"] = "ok", h[str(year - 1)]
-                    if use_cache:
+                    if suspicious_prior(r):
+                        r["priorState"], r["priorVal"] = "error", None
+                        print(f"  {r['slug']}: önceki yıl değeri şüpheli, atlandı", file=sys.stderr)
+                    elif use_cache:
                         cache[key] = {"s": "ok", "v": h[str(year - 1)]}
                 else:
                     r["priorState"], r["priorVal"] = "missing", None
