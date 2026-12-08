@@ -2,6 +2,14 @@ name: SEC EDGAR Pilot Validation
 
 on:
   workflow_dispatch:
+    inputs:
+      source_branch:
+        description: "SEC test code branch (leave default)"
+        required: true
+        type: choice
+        options:
+          - sec-edgar-gelistirme
+        default: sec-edgar-gelistirme
 
 permissions:
   contents: read
@@ -11,8 +19,10 @@ jobs:
     name: Validate SEC pilot companies
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout selected branch
+      - name: Checkout SEC development branch
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_branch }}
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
