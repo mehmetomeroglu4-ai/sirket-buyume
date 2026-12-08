@@ -53,7 +53,13 @@
   th.sorted::after{content:" ▲"} th.sorted.desc::after{content:" ▼"}
   td.l,th.l{text-align:left}
   tbody tr:hover{background:var(--accent-bg)}
-  .code{color:var(--muted);font-size:12px;margin-left:6px}\n  .wrap td.l a,.wrap td.l a:visited{color:var(--text);text-decoration:none}\n  .wrap td.l a:hover{color:var(--text);text-decoration:underline}
+  .code{color:var(--muted);font-size:12px;margin-left:6px}
+  .wrap table tbody td.l a,
+  .wrap table tbody td.l a:link,
+  .wrap table tbody td.l a:visited,
+  .wrap table tbody td.l a:hover,
+  .wrap table tbody td.l a:active{color:var(--text) !important;text-decoration:none}
+  .wrap table tbody td.l a:hover{text-decoration:underline}
   .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600}
   .b-good{background:var(--good-bg);color:var(--good)}
   .b-bad{background:var(--bad-bg);color:var(--bad)}
