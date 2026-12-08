@@ -408,7 +408,7 @@ def main():
                 r["priorState"], r["priorVal"] = "ok", c["v"]
                 return
             try:
-                h = parse_history(get(TABS[tab]["hist"](r["slug"])))
+                h = parse_history(get(TABS[tab]["hist"](r["slug"])), "marketCap" if tab == "marketcap" else "earnings")
                 if not h:
                     raise RuntimeError("yıllık tablo yok")
                 if str(year - 1) in h:
