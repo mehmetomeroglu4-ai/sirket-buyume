@@ -31,7 +31,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Build preview with current live data and full USA list (all pages, corrected history)
+      - name: Build preview with current live data and full USA list (2025 baseline, metric-specific history)
         run: |
           python - <<'PY'
           import json, os, sys
@@ -44,7 +44,8 @@ jobs:
           data = json.loads(data_path.read_text(encoding="utf-8"))
           print("Existing live tabs:", ", ".join(data["tabs"].keys()))
           print("Collecting full CompaniesMarketCap USA lists and historical values...")
-          rows = update_data.collect_usa_all(data["year"], workers=4)
+          rows = update_data.collect_usa_all(prior_year=2025, workers=4)
+          data["priorYear"] = 2025
           data["tabs"]["allcompanies"] = {"rows": rows}
 
           out = Path("docs/preview")
