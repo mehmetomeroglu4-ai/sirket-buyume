@@ -1,0 +1,25 @@
+name: Resmi Veri Altyapisi Kontrolu
+
+on:
+  push:
+    branches: [official-data-foundation]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Python syntax kontrolu
+        run: python -m py_compile sources/official_sources.py
+      - name: JSON sema kontrolu
+        run: python -m json.tool sources/metric.schema.json > /dev/null
+      - name: SEC EDGAR AAPL bağlantı testi
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python sources/official_sources.py --ticker AAPL
