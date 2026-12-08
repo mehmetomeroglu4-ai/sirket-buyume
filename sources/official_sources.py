@@ -20,7 +20,7 @@ def headers():
  ua=os.getenv("SEC_USER_AGENT","").strip()
  if not ua or "@" not in ua:
   raise RuntimeError("SEC_USER_AGENT ortam değişkenine gerçek iletişim e-postanı eklemelisin.")
- return {"User-Agent":ua,"Accept-Encoding":"gzip, deflate"}
+ return {"User-Agent":ua}
 def get_json(url):
  req=urllib.request.Request(url,headers=headers())
  with urllib.request.urlopen(req,timeout=40) as r: return json.loads(r.read().decode("utf-8"))
@@ -64,4 +64,6 @@ if __name__=="__main__":
  p=argparse.ArgumentParser(description="Resmî SEC EDGAR şirket verisi")
  p.add_argument("--ticker",required=True); a=p.parse_args()
  result=enrich_ticker(a.ticker)
- print(json.dumps(result,ensure_ascii=False,indent=2) if result else "SEC ticker eşleşmesi bulunamadı.")
+ if not result:
+  raise SystemExit("SEC ticker eşleşmesi bulunamadı.")
+ print(json.dumps(result,ensure_ascii=False,indent=2))
