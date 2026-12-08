@@ -139,8 +139,22 @@ def analyze_company(ticker, cik, payload, prior_year=None, today=None):
     if not candidates:
         return {**base, "status": "no_supported_usd_net_income_fact"}
 
-    taxonomy, tag, facts = min(
-        candidates, key=lambda x: CONCEPTS.index((x[0], x[1])))
+    # A company may have stopped reporting an older tag while continuing
+    # to report net income under another standard tag. Choosing the first tag
+    # with ANY historical fact can silently select data that is years out of date.
+    # Prefer the concept with the newest annual reporting period; use the
+    # documented concept order only as a tie-breaker.
+    def concept_freshness(candidate):
+        taxonomy, tag, candidate_facts = candidate
+        annual = [f for f in candidate_facts
+                  if 330 <= f["_days"] <= 400 and f.get("form") in ANNUAL_FORMS]
+        if not annual:
+            return ("0000-00-00", "", -CONCEPTS.index((taxonomy, tag)))
+        latest = max(annual, key=lambda f: (f["end"], f.get("filed", "")))
+        return (latest["end"], latest.get("filed", ""),
+                -CONCEPTS.index((taxonomy, tag)))
+
+    taxonomy, tag, facts = max(candidates, key=concept_freshness)
     base["concept"] = f"{taxonomy}:{tag}"
     periods = pick_latest_per_period(facts)
 
@@ -230,9 +244,12 @@ def build_ticker_index(tickers_json):
     """-> (by_ticker, by_name). by_name[norm] = (ticker, cik) ya da None (belirsiz)."""
     by_ticker, by_name = {}, {}
     for item in tickers_json.values():
-        t = item["ticker"].upper()
+        t = item["ticker"].upper().strip()
         cik = str(item["cik_str"]).zfill(10)
-        by_ticker.setdefault(t, cik)
+        if t not in by_ticker:
+            by_ticker[t] = cik
+        elif by_ticker[t] != cik:
+            by_ticker[t] = None  # duplicate ticker across issuers: never guess
         key = norm_name(item.get("title", ""))
         if not key:
             continue
@@ -243,12 +260,39 @@ def build_ticker_index(tickers_json):
     return by_ticker, by_name
 
 
+def _lookup_ticker(ticker, by_ticker):
+    """Exact ticker first; then a punctuation-insensitive unique class-symbol match."""
+    raw = (ticker or "").strip().upper()
+    if not raw:
+        return None, None
+    if raw in by_ticker:
+        cik = by_ticker[raw]
+        return (raw, cik) if cik else (None, "ambiguous_ticker")
+    key = re.sub(r"[^A-Z0-9]", "", raw)
+    matches = [(t, cik) for t, cik in by_ticker.items()
+               if cik and re.sub(r"[^A-Z0-9]", "", t) == key]
+    unique = {(t, cik) for t, cik in matches}
+    if len(unique) == 1:
+        return next(iter(unique))
+    if len(unique) > 1:
+        return None, "ambiguous_ticker"
+    return None, None
+
+
 def match_company(row, by_ticker, by_name):
-    """companiesmarketcap satırı için (ticker, cik) ya da (None, neden)."""
-    t = SLUG_TICKER.get(row.get("slug"))
-    if t:
-        cik = by_ticker.get(t)
-        return (t, cik) if cik else (None, "override_ticker_not_in_sec")
+    """CompaniesMarketCap satırını güvenli sırayla eşleştirir."""
+    # Explicit slug overrides remain authoritative, but ordinary CMC ticker
+    # symbols must be tried before display-name matching. SEC company_tickers
+    # covers SEC filers, not every global company or every ADR symbol.
+    override = SLUG_TICKER.get(row.get("slug"))
+    if override:
+        ticker, cik = _lookup_ticker(override, by_ticker)
+        return (ticker, cik) if cik else (None, cik or "override_ticker_not_in_sec")
+    ticker, cik = _lookup_ticker(row.get("code"), by_ticker)
+    if ticker:
+        return ticker, cik
+    if cik == "ambiguous_ticker":
+        return None, cik
     key = norm_name(row.get("name"))
     if key in by_name:
         hit = by_name[key]
