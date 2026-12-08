@@ -350,6 +350,89 @@ def collect_usa_all(prior_year=2025, workers=4):
     return rows
 
 
+
+
+# ---------------------------------------------------------------- SEC zenginleştirmesi: tüm şirket havuzu
+def enrich_all_companies_with_sec(rows, prior_year=2025, mode="auto"):
+    """Tüm Şirketler havuzuna SEC net kârı ekler; CompaniesMarketCap değerlerini değiştirmez."""
+    summary = {
+        "mode": mode, "checked": 0, "matched": 0, "with_ttm": 0,
+        "with_prior_year": 0, "no_match": 0, "errors": 0,
+        "prior_year": prior_year,
+    }
+    for r in rows:
+        r.update({
+            "secEarningsTTM": None, "secEarningsPrior": None,
+            "secTicker": None, "secCIK": None, "secTTMEnd": None,
+            "secTTMMethod": None, "secTTMStale": None,
+            "secGrowthPct": None, "secStatus": "not_checked",
+            "secNote": None,
+        })
+    if mode == "off":
+        for r in rows:
+            r["secStatus"] = "disabled"
+            r["secNote"] = "SEC entegrasyonu kapalı"
+        return summary
+    try:
+        sec.user_agent()
+        tickers = sec.get_json(sec.TICKERS_URL)
+    except Exception as exc:  # noqa: BLE001
+        if mode == "on":
+            raise RuntimeError(f"SEC bağlantısı kurulamadı: {exc}") from exc
+        for r in rows:
+            r["secStatus"] = "not_configured"
+            r["secNote"] = "SEC iletişim e-postası ayarlanmamış veya SEC erişilemiyor"
+        summary["skipped"] = str(exc)
+        return summary
+
+    by_ticker, by_name = sec.build_ticker_index(tickers)
+    for n, r in enumerate(rows, 1):
+        ticker, cik = sec.match_company(r, by_ticker, by_name)
+        if not ticker:
+            r["secStatus"] = cik or "no_sec_match"
+            r["secNote"] = "SEC şirket kaydıyla güvenilir eşleşme bulunamadı"
+            summary["no_match"] += 1
+            continue
+        r["secTicker"], r["secCIK"] = ticker, str(cik).zfill(10)
+        summary["matched"] += 1
+        try:
+            payload = sec.get_json(f"{sec.BASE}/api/xbrl/companyfacts/CIK{cik}.json")
+            a = sec.analyze_company(ticker, cik, payload, prior_year=prior_year)
+            r["secStatus"] = a.get("status", "unknown")
+            r["secEarningsTTM"] = a.get("ttm")
+            prior = a.get("prior_fy")
+            r["secEarningsPrior"] = prior.get("value") if prior else None
+            r["secTTMEnd"] = a.get("ttm_end")
+            r["secTTMMethod"] = a.get("ttm_method")
+            r["secTTMStale"] = a.get("ttm_may_be_stale")
+            r["secGrowthPct"] = a.get("growth_pct")
+            if a.get("status") == "ok" and a.get("ttm") is not None:
+                summary["with_ttm"] += 1
+            if r["secEarningsPrior"] is not None:
+                summary["with_prior_year"] += 1
+            if a.get("status") != "ok":
+                r["secNote"] = "SEC kaydı bulundu; net kâr verisi dönem veya kapsam açısından yetersiz"
+            elif a.get("ttm_may_be_stale"):
+                r["secNote"] = "SEC TTM verisi son yayımlanan ara dönemden eski olabilir"
+        except Exception as exc:  # noqa: BLE001
+            r["secStatus"] = "request_error"
+            r["secNote"] = "SEC finansal verisi alınamadı"
+            summary["errors"] += 1
+            print(f"  SEC hata {r['name']} ({ticker}): {exc}", file=sys.stderr)
+        summary["checked"] += 1
+        if summary["checked"] % 50 == 0:
+            print(f"  [SEC tüm şirketler] {summary['checked']} eşleşen şirket kontrol edildi", flush=True)
+        # SEC fair-access sınırı altında kal: saniyede yaklaşık 6-7 istek.
+        time.sleep(0.15)
+    print(
+        "[SEC tüm şirketler] "
+        f"{summary['matched']} eşleşme; {summary['with_ttm']} TTM net kâr; "
+        f"{summary['with_prior_year']} {prior_year} mali yıl verisi; "
+        f"{summary['no_match']} eşleşme yok; {summary['errors']} istek hatası",
+        flush=True,
+    )
+    return summary
+
 # ---------------------------------------------------------------- ana akış
 def main():
     ap = argparse.ArgumentParser()
