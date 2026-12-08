@@ -1,4 +1,5 @@
 name: Build isolated Tüm Şirketler preview
+# Rebuild preview when the feature-branch history parser is corrected.
 
 on:
   push:
