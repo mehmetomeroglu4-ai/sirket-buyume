@@ -1,4 +1,4 @@
-name: Build isolated Tüm Şirketler preview
+name: Build isolated ABD Şirket Listesi preview
 # Rebuild preview when the feature-branch history parser is corrected.
 
 on:
