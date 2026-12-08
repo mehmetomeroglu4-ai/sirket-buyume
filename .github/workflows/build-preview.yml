@@ -46,6 +46,31 @@ jobs:
           data_path = Path("docs/data.json")
           data = json.loads(data_path.read_text(encoding="utf-8"))
           print("Existing live tabs:", ", ".join(data["tabs"].keys()))
+          # Canlı data.json'daki Earnings/Market Cap önceki yıl değerlerinden imkânsız küçük
+          # olanları (örn. dönem sonu tarihi "31") düzeltilmiş ayrıştırıcıyla yeniden çek.
+          from concurrent.futures import ThreadPoolExecutor
+          for tab_key, metric in (("earnings", "earnings"), ("marketcap", "marketCap")):
+              rows_t = data["tabs"][tab_key]["rows"]
+              bad = [r for r in rows_t if update_data.suspicious_prior(r)]
+              print(f"[{tab_key}] suspicious prior values before fix: {len(bad)}")
+              def refix(r, tab_key=tab_key, metric=metric):
+                  try:
+                      h = update_data.parse_history(update_data.get(update_data.TABS[tab_key]["hist"](r["slug"])), metric)
+                      py = str(data.get("year", 2026) - 1)
+                      if py in h:
+                          r["priorVal"], r["priorState"] = h[py], "ok"
+                      else:
+                          r["priorVal"], r["priorState"] = None, "missing"
+                  except Exception as e:
+                      r["priorVal"], r["priorState"] = None, "error"
+                      print("  refix failed", r["slug"], e)
+              with ThreadPoolExecutor(4) as ex:
+                  list(ex.map(refix, bad))
+              left = [r for r in rows_t if update_data.suspicious_prior(r)]
+              print(f"[{tab_key}] suspicious after fix: {len(left)}; refetched: {len(bad)}")
+              for r in rows_t:
+                  if r["slug"] == "saudi-aramco":
+                      print("Aramco:", r["value"], r["priorVal"], r["priorState"])
           print("Collecting full CompaniesMarketCap USA lists and historical values...")
           rows = update_data.collect_usa_all(prior_year=2025, workers=4)
           print("Enriching all USA companies with SEC EDGAR net income...")
