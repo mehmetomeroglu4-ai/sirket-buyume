@@ -1,0 +1,77 @@
+name: Build isolated Tüm Şirketler preview
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout live site repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Checkout feature branch as preview source
+        uses: actions/checkout@v4
+        with:
+          ref: tum-sirketler-sekmesi
+          path: preview-source
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build preview with current live data and full USA list
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          from pathlib import Path
+
+          sys.path.insert(0, str(Path("preview-source").resolve()))
+          import update_data
+
+          data_path = Path("docs/data.json")
+          data = json.loads(data_path.read_text(encoding="utf-8"))
+          print("Existing live tabs:", ", ".join(data["tabs"].keys()))
+          print("Collecting full CompaniesMarketCap USA lists and historical values...")
+          rows = update_data.collect_usa_all(data["year"], workers=4)
+          data["tabs"]["allcompanies"] = {"rows": rows}
+
+          out = Path("docs/preview")
+          out.mkdir(parents=True, exist_ok=True)
+          payload = json.dumps(data, ensure_ascii=False)
+          template = Path("preview-source/template.html").read_text(encoding="utf-8")
+          if "/*__DATA__*/null" not in template:
+              raise SystemExit("Template data placeholder missing")
+          (out / "index.html").write_text(
+              template.replace("/*__DATA__*/null", payload.replace("</", "<\\/")),
+              encoding="utf-8"
+          )
+          (out / "data.json").write_text(payload, encoding="utf-8")
+          print(f"Preview built: {len(rows)} unique USA companies")
+          print(f"Market cap rows: {sum(r.get('marketCap') is not None for r in rows)}")
+          print(f"Earnings rows: {sum(r.get('earnings') is not None for r in rows)}")
+          print(f"Historical errors: {sum(r.get('marketCapPriorState') == 'error' or r.get('earningsPriorState') == 'error' for r in rows)}")
+          PY
+
+      - name: Commit preview files without changing the live homepage
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/preview/index.html docs/preview/data.json
+          if git diff --cached --quiet; then
+            echo "Preview output unchanged."
+          else
+            git commit -m "Build isolated Tüm Şirketler preview"
+            git push origin main
+          fi
