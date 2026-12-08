@@ -53,7 +53,7 @@
   th.sorted::after{content:" ▲"} th.sorted.desc::after{content:" ▼"}
   td.l,th.l{text-align:left}
   tbody tr:hover{background:var(--accent-bg)}
-  .code{color:var(--muted);font-size:12px;margin-left:6px}
+  .code{color:var(--muted);font-size:12px;margin-left:6px}\n  .wrap td.l a,.wrap td.l a:visited{color:var(--text);text-decoration:none}\n  .wrap td.l a:hover{color:var(--text);text-decoration:underline}
   .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600}
   .b-good{background:var(--good-bg);color:var(--good)}
   .b-bad{background:var(--bad-bg);color:var(--bad)}
@@ -79,7 +79,7 @@
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="tab-marketcap" aria-selected="true" data-tab="marketcap">Market Cap</button>
     <button class="tab" role="tab" id="tab-earnings" aria-selected="false" data-tab="earnings">Earnings</button>
-    <button class="tab" role="tab" id="tab-allcompanies" aria-selected="false" data-tab="allcompanies">Tüm Şirketler</button>
+    <button class="tab" role="tab" id="tab-allcompanies" aria-selected="false" data-tab="allcompanies">ABD Şirket Listesi</button>
   </div>
 
   <div class="bar">
@@ -133,7 +133,7 @@ const TABS = {
     hist: slug => `${BASE}/${slug}/earnings/`,
     cur: 'Güncel kâr (TTM)', prev: yr => `${yr} yıllık kâr`
   },
-  allcompanies: { label: 'Tüm Şirketler' }
+  allcompanies: { label: 'ABD Şirket Listesi' }
 };
 const SKIP_SLUGS = new Set(['page','time-machine','total-marketcap','de','fr','eur','inr','gbp','cad','aud','nzd','hkd','sgd']);
 
