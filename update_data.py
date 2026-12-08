@@ -133,19 +133,20 @@ def parse_list(page):
     return out
 
 
-def parse_history(page):
-    """Yıllık geçmiş tablolarından yıl ve finansal değeri okur.
+def parse_history(page, metric):
+    """2025 dahil yıllık geçmiş tablosundan doğru metrik sütununu okur.
 
-    CompaniesMarketCap tablolarında ilk sütun yıl, ikinci sütun dönem sonu,
-    üçüncü sütun ise asıl finansal değerdir (Market Cap / Pretax Income).
-    İkinci sütunu okumak gün numarasını finansal değer gibi kaydetmeye neden olur.
+    Market cap tablosu: Year | Marketcap | Change (değer 2. sütun).
+    Earnings tablosu: Year | Period end | Pretax income | Change
+    (değer 3. sütun).
     """
+    value_index = 1 if metric == "marketCap" else 2
     out = {}
     for _, cells in rows_of(page):
-        if len(cells) < 3:
+        if len(cells) <= value_index:
             continue
         y = re.match(r"^(\d{4})\b", text(cells[0][1]))
-        v = money(text(cells[2][1]))
+        v = money(text(cells[value_index][1]))
         if y and v is not None and y.group(1) not in out:
             out[y.group(1)] = v
     return out
@@ -257,7 +258,7 @@ def print_sec_summary(rows, report, summary):
 
 
 # ---------------------------------------------------------------- ABD birleşik şirket havuzu
-def collect_usa_all(year, workers=4):
+def collect_usa_all(prior_year=2025, workers=4):
     """ABD piyasa değeri ve kârlılık listelerinin birleşimini, iki metrikle toplar."""
     sources = {
         "marketCap": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
@@ -324,8 +325,8 @@ def collect_usa_all(year, workers=4):
         slug, metric = item
         try:
             suffix = "marketcap" if metric == "marketCap" else "earnings"
-            history = parse_history(get(f"{BASE}/{slug}/{suffix}/"))
-            value = history.get(str(year - 1))
+            history = parse_history(get(f"{BASE}/{slug}/{suffix}/"), metric)
+            value = history.get(str(prior_year))
             return slug, metric, value, "ok" if value is not None else "missing"
         except Exception as exc:  # noqa: BLE001
             return slug, metric, None, "error"
