@@ -285,7 +285,7 @@ function renderAllCompanies(d) {
     const ePct=eDiff!=null&&r.earningsPrior!==0?eDiff/Math.abs(r.earningsPrior):null;
     const sign=r.earnings==null?'Veri yok':r.earnings>0?'Kâr':r.earnings<0?'Zarar':'Başabaş';
     const signClass=r.earnings==null?'b-na':r.earnings>0?'b-good':r.earnings<0?'b-bad':'b-na';
-    return `<tr><td>${r.rank??''}</td><td class="l"><a href="${BASE}/${esc(r.slug)}/" target="_blank" rel="noopener">${esc(r.name)}</a><span class="code">${esc(r.code)}</span></td>
+    return `<tr><td>${r.rank??''}</td><td class="l"><a href="${BASE}/${esc(r.slug)}/" target="_blank" rel="noopener">${esc(r.name)}</a></td>
       <td class="l">${esc(r.country)}</td><td>${money(r.marketCap)}</td><td>${money(r.marketCapPrior)}</td>
       <td class="${mcDiff==null?'':mcDiff>=0?'good':'bad'}">${mcDiff==null?'—':(mcDiff>=0?'+':'')+money(mcDiff)}</td><td>${pct(mcPct)}</td>
       <td>${money(r.earnings)}</td><td>${money(r.earningsPrior)}</td>
@@ -342,7 +342,7 @@ function render() {
     }
     return `<tr>
       <td>${r.rank ?? ''}</td>
-      <td class="l"><a href="${BASE}/${esc(r.slug)}/${tab}/" target="_blank" rel="noopener">${esc(r.name)}</a><span class="code">${esc(r.code)}</span></td>
+      <td class="l"><a href="${BASE}/${esc(r.slug)}/${tab}/" target="_blank" rel="noopener">${esc(r.name)}</a></td>
       <td class="l">${esc(r.country)}</td>
       <td>${money(r.value)}</td>
       <td>${r.priorState === 'pending' ? '…' : r.priorState === 'error' ? 'hata' : money(r.prior)}</td>
