@@ -266,6 +266,8 @@ def collect_usa_all(year, workers=4):
             try:
                 parsed = parse_list(get(url))
             except Exception as exc:  # noqa: BLE001
+                if page_no > 1 and "HTTP 404" in str(exc):
+                    break  # Sayfalamanın doğal sonu
                 if page_no == 1:
                     raise RuntimeError(f"ABD {metric} listesi alınamadı: {exc}") from exc
                 raise RuntimeError(
@@ -274,9 +276,12 @@ def collect_usa_all(year, workers=4):
                 ) from exc
             if not parsed:
                 break
+            new_rows = [row for row in parsed if row["slug"] not in collected[metric]]
+            if not new_rows:
+                break  # Site son sayfayı tekrar döndürüyorsa döngüyü bitir
             found_any = True
-            for row in parsed:
-                collected[metric].setdefault(row["slug"], row)
+            for row in new_rows:
+                collected[metric][row["slug"]] = row
             time.sleep(0.35)
         else:
             raise RuntimeError(f"ABD {metric} listesi 100 sayfada sona ermedi; güvenlik sınırı aşıldı.")
