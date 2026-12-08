@@ -134,12 +134,18 @@ def parse_list(page):
 
 
 def parse_history(page):
+    """Yıllık geçmiş tablolarından yıl ve finansal değeri okur.
+
+    CompaniesMarketCap tablolarında ilk sütun yıl, ikinci sütun dönem sonu,
+    üçüncü sütun ise asıl finansal değerdir (Market Cap / Pretax Income).
+    İkinci sütunu okumak gün numarasını finansal değer gibi kaydetmeye neden olur.
+    """
     out = {}
     for _, cells in rows_of(page):
-        if len(cells) < 2:
+        if len(cells) < 3:
             continue
         y = re.match(r"^(\d{4})\b", text(cells[0][1]))
-        v = money(text(cells[1][1]))
+        v = money(text(cells[2][1]))
         if y and v is not None and y.group(1) not in out:
             out[y.group(1)] = v
     return out
