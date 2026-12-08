@@ -15,7 +15,27 @@
     "normalize_to_usd_only_after_fx_conversion_with_rate_date": true,
     "never_replace_site_value_when_official_data_is_stale_or_unmatched": true,
     "require_period_and_concept_validation_before_ttm": true,
-    "store_source_url_filing_date_period_currency_and_method": true
+    "store_source_url_filing_date_period_currency_and_method": true,
+    "currency": {
+      "display_currency": "USD",
+      "display_symbol": "$",
+      "display_only_usd": true,
+      "source_values": "Preserve each filing's original reported currency and raw amount for auditability.",
+      "conversion": {
+        "income_statement": "Convert net income using the average FX rate for the matching reporting period; for TTM, convert each quarter or compatible subperiod using its period rate before aggregation.",
+        "balance_sheet_and_market_cap": "Use the FX rate applicable at the market-cap valuation date.",
+        "comparison": "Convert current and comparison periods independently using their respective period rates; never compare unconverted amounts.",
+        "required_metadata": [
+          "original_currency",
+          "original_value",
+          "converted_value_usd",
+          "fx_rate",
+          "fx_rate_date_or_period",
+          "fx_source"
+        ]
+      },
+      "missing_fx": "Do not estimate or silently assume an exchange rate; retain the existing fallback value and mark the USD conversion unavailable/unverified."
+    }
   },
   "global_discovery": [
     {
@@ -31,36 +51,220 @@
   "jurisdictions": {
     "US": {
       "name": "United States",
-      "primary": [{"id":"sec_edgar","name":"SEC EDGAR","url":"https://www.sec.gov/edgar/search/","data_url":"https://data.sec.gov/api/xbrl/companyfacts/","access":"public_json_api","coverage":"US filers and foreign issuers with SEC filings"}]
+      "primary": [
+        {
+          "id": "sec_edgar",
+          "name": "SEC EDGAR",
+          "url": "https://www.sec.gov/edgar/search/",
+          "data_url": "https://data.sec.gov/api/xbrl/companyfacts/",
+          "access": "public_json_api",
+          "coverage": "US filers and foreign issuers with SEC filings"
+        }
+      ]
     },
     "GB": {
       "name": "United Kingdom",
-      "primary": [{"id":"fca_nsm","name":"FCA National Storage Mechanism","url":"https://data.fca.org.uk/#/nsm/nationalstoragemechanism","access":"public_document_search","coverage":"regulated issuer announcements and annual reports"}],
-      "secondary": [{"id":"companies_house","name":"Companies House","url":"https://www.gov.uk/government/organisations/companies-house","access":"public_api_and_filings","coverage":"company accounts where filed in machine-readable form"}]
+      "primary": [
+        {
+          "id": "fca_nsm",
+          "name": "FCA National Storage Mechanism",
+          "url": "https://data.fca.org.uk/#/nsm/nationalstoragemechanism",
+          "access": "public_document_search",
+          "coverage": "regulated issuer announcements and annual reports"
+        }
+      ],
+      "secondary": [
+        {
+          "id": "companies_house",
+          "name": "Companies House",
+          "url": "https://www.gov.uk/government/organisations/companies-house",
+          "access": "public_api_and_filings",
+          "coverage": "company accounts where filed in machine-readable form"
+        }
+      ]
     },
-    "JP": {"name":"Japan","primary":[{"id":"edinet","name":"FSA EDINET","url":"https://disclosure2.edinet-fsa.go.jp/","access":"api_key_or_public_portal","coverage":"annual and securities reports"}],"secondary":[{"id":"tdnet","name":"JPX TDnet","url":"https://www.release.tdnet.info/inbs/I_main_00.html","access":"public_disclosure_portal","coverage":"timely exchange disclosures and earnings releases"}]},
-    "KR": {"name":"South Korea","primary":[{"id":"opendart","name":"Financial Supervisory Service OpenDART","url":"https://opendart.fss.or.kr/","access":"api_key","coverage":"corporate disclosures and structured financial statements"}]},
-    "HK": {"name":"Hong Kong","primary":[{"id":"hkexnews","name":"HKEXnews","url":"https://www.hkexnews.hk/","access":"public_document_search","coverage":"listed issuer annual, interim and quarterly reports"}]},
-    "CN": {"name":"China","primary":[{"id":"cninfo","name":"CNINFO","url":"https://www.cninfo.com.cn/","access":"public_disclosure_portal","coverage":"A-share issuer annual, interim and quarterly reports"}]},
-    "TW": {"name":"Taiwan","primary":[{"id":"mops","name":"Market Observation Post System","url":"https://mops.twse.com.tw/","access":"public_disclosure_portal","coverage":"listed company financial statements and material information"}]},
-    "IN": {"name":"India","primary":[{"id":"bse","name":"BSE India corporate announcements","url":"https://www.bseindia.com/corporates/ann.html","access":"public_exchange_portal","coverage":"listed issuer announcements and results"},{"id":"nse","name":"NSE India corporate filings","url":"https://www.nseindia.com/companies-listing/corporate-filings-announcements","access":"public_exchange_portal","coverage":"listed issuer announcements and results"}]},
-    "CA": {"name":"Canada","primary":[{"id":"sedar_plus","name":"SEDAR+","url":"https://www.sedarplus.ca/","access":"public_filing_search","coverage":"Canadian reporting issuers"}]},
-    "AU": {"name":"Australia","primary":[{"id":"asx_announcements","name":"ASX company announcements","url":"https://www.asx.com.au/markets/trade-our-cash-market/announcements","access":"public_exchange_portal","coverage":"listed issuer financial reports and announcements"}]},
-    "SG": {"name":"Singapore","primary":[{"id":"sgxnet","name":"SGXNet","url":"https://www.sgx.com/securities/company-announcements","access":"public_exchange_portal","coverage":"listed issuer announcements and reports"}]},
-    "TR": {"name":"Türkiye","primary":[{"id":"kap","name":"Kamuyu Aydınlatma Platformu (KAP)","url":"https://www.kap.org.tr/","access":"public_disclosure_portal","coverage":"listed company financial reports and material disclosures"}]},
-    "BR": {"name":"Brazil","primary":[{"id":"cvm","name":"Comissão de Valores Mobiliários (CVM)","url":"https://www.gov.br/cvm/pt-br","access":"public_regulatory_portal","coverage":"issuer reference forms and financial statements"}]},
-    "CH": {"name":"Switzerland","primary":[{"id":"six_exchange","name":"SIX Exchange issuer information","url":"https://www.six-group.com/en/products-services/the-swiss-stock-exchange.html","access":"public_exchange_portal","coverage":"issuer announcements and reports"}]},
+    "JP": {
+      "name": "Japan",
+      "primary": [
+        {
+          "id": "edinet",
+          "name": "FSA EDINET",
+          "url": "https://disclosure2.edinet-fsa.go.jp/",
+          "access": "api_key_or_public_portal",
+          "coverage": "annual and securities reports"
+        }
+      ],
+      "secondary": [
+        {
+          "id": "tdnet",
+          "name": "JPX TDnet",
+          "url": "https://www.release.tdnet.info/inbs/I_main_00.html",
+          "access": "public_disclosure_portal",
+          "coverage": "timely exchange disclosures and earnings releases"
+        }
+      ]
+    },
+    "KR": {
+      "name": "South Korea",
+      "primary": [
+        {
+          "id": "opendart",
+          "name": "Financial Supervisory Service OpenDART",
+          "url": "https://opendart.fss.or.kr/",
+          "access": "api_key",
+          "coverage": "corporate disclosures and structured financial statements"
+        }
+      ]
+    },
+    "HK": {
+      "name": "Hong Kong",
+      "primary": [
+        {
+          "id": "hkexnews",
+          "name": "HKEXnews",
+          "url": "https://www.hkexnews.hk/",
+          "access": "public_document_search",
+          "coverage": "listed issuer annual, interim and quarterly reports"
+        }
+      ]
+    },
+    "CN": {
+      "name": "China",
+      "primary": [
+        {
+          "id": "cninfo",
+          "name": "CNINFO",
+          "url": "https://www.cninfo.com.cn/",
+          "access": "public_disclosure_portal",
+          "coverage": "A-share issuer annual, interim and quarterly reports"
+        }
+      ]
+    },
+    "TW": {
+      "name": "Taiwan",
+      "primary": [
+        {
+          "id": "mops",
+          "name": "Market Observation Post System",
+          "url": "https://mops.twse.com.tw/",
+          "access": "public_disclosure_portal",
+          "coverage": "listed company financial statements and material information"
+        }
+      ]
+    },
+    "IN": {
+      "name": "India",
+      "primary": [
+        {
+          "id": "bse",
+          "name": "BSE India corporate announcements",
+          "url": "https://www.bseindia.com/corporates/ann.html",
+          "access": "public_exchange_portal",
+          "coverage": "listed issuer announcements and results"
+        },
+        {
+          "id": "nse",
+          "name": "NSE India corporate filings",
+          "url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements",
+          "access": "public_exchange_portal",
+          "coverage": "listed issuer announcements and results"
+        }
+      ]
+    },
+    "CA": {
+      "name": "Canada",
+      "primary": [
+        {
+          "id": "sedar_plus",
+          "name": "SEDAR+",
+          "url": "https://www.sedarplus.ca/",
+          "access": "public_filing_search",
+          "coverage": "Canadian reporting issuers"
+        }
+      ]
+    },
+    "AU": {
+      "name": "Australia",
+      "primary": [
+        {
+          "id": "asx_announcements",
+          "name": "ASX company announcements",
+          "url": "https://www.asx.com.au/markets/trade-our-cash-market/announcements",
+          "access": "public_exchange_portal",
+          "coverage": "listed issuer financial reports and announcements"
+        }
+      ]
+    },
+    "SG": {
+      "name": "Singapore",
+      "primary": [
+        {
+          "id": "sgxnet",
+          "name": "SGXNet",
+          "url": "https://www.sgx.com/securities/company-announcements",
+          "access": "public_exchange_portal",
+          "coverage": "listed issuer announcements and reports"
+        }
+      ]
+    },
+    "TR": {
+      "name": "Türkiye",
+      "primary": [
+        {
+          "id": "kap",
+          "name": "Kamuyu Aydınlatma Platformu (KAP)",
+          "url": "https://www.kap.org.tr/",
+          "access": "public_disclosure_portal",
+          "coverage": "listed company financial reports and material disclosures"
+        }
+      ]
+    },
+    "BR": {
+      "name": "Brazil",
+      "primary": [
+        {
+          "id": "cvm",
+          "name": "Comissão de Valores Mobiliários (CVM)",
+          "url": "https://www.gov.br/cvm/pt-br",
+          "access": "public_regulatory_portal",
+          "coverage": "issuer reference forms and financial statements"
+        }
+      ]
+    },
+    "CH": {
+      "name": "Switzerland",
+      "primary": [
+        {
+          "id": "six_exchange",
+          "name": "SIX Exchange issuer information",
+          "url": "https://www.six-group.com/en/products-services/the-swiss-stock-exchange.html",
+          "access": "public_exchange_portal",
+          "coverage": "issuer announcements and reports"
+        }
+      ]
+    },
     "EU_ESEF": {
-      "name":"European Union ESEF issuers (route by issuer home country)",
-      "primary":[{"id":"national_oam_esef","name":"National Officially Appointed Mechanism (OAM)","url":"https://filings.xbrl.org/docs/about","access":"country_specific","coverage":"annual financial reports in ESEF/iXBRL; country endpoint must be resolved"}],
-      "notes":"Do not assume a single EU-wide regulator endpoint. Resolve the issuer's national OAM and validate country coverage."
+      "name": "European Union ESEF issuers (route by issuer home country)",
+      "primary": [
+        {
+          "id": "national_oam_esef",
+          "name": "National Officially Appointed Mechanism (OAM)",
+          "url": "https://filings.xbrl.org/docs/about",
+          "access": "country_specific",
+          "coverage": "annual financial reports in ESEF/iXBRL; country endpoint must be resolved"
+        }
+      ],
+      "notes": "Do not assume a single EU-wide regulator endpoint. Resolve the issuer's national OAM and validate country coverage."
     },
     "OTHER": {
-      "name":"Other jurisdictions",
-      "primary":[],
-      "fallback":["issuer_investor_relations","companiesmarketcap"],
-      "status":"research_required",
-      "notes":"Do not silently classify an issuer as unsupported. Search its national regulator, exchange, and issuer IR site; record the actual source and access constraints."
+      "name": "Other jurisdictions",
+      "primary": [],
+      "fallback": [
+        "issuer_investor_relations",
+        "companiesmarketcap"
+      ],
+      "status": "research_required",
+      "notes": "Do not silently classify an issuer as unsupported. Search its national regulator, exchange, and issuer IR site; record the actual source and access constraints."
     }
   },
   "implementation_status": {
