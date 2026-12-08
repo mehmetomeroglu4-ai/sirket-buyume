@@ -1,4 +1,4 @@
-name: Build isolated ABD Şirket Listesi preview
+name: Build isolated ABD Şirket Listesi preview - contrast fix
 # Rebuild preview when the feature-branch history parser is corrected.
 
 on:
