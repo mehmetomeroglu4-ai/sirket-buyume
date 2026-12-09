@@ -1,0 +1,50 @@
+name: Build SEC-only US list preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Test icin sirket sayisi siniri (bos = hepsi)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout live repository (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Checkout SEC-only branch as source
+        uses: actions/checkout@v4
+        with:
+          ref: sec-only-liste
+          path: preview-source
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Unit tests
+        run: python preview-source/tests/test_sec_only.py
+      - name: Build SEC-only list
+        env:
+          SEC_USER_AGENT: "SirketBuyume/1.0 ${{ vars.SEC_CONTACT_EMAIL }}"
+          LIMIT: ${{ inputs.limit }}
+        run: |
+          python - <<'PY'
+          import os, sys
+          sys.path.insert(0, "preview-source")
+          import sec_only
+          lim = int(os.environ.get("LIMIT") or 0) or None
+          sec_only.main(out_dir="docs/preview-sec", template="preview-source/template_sec.html", limit=lim)
+          PY
+      - name: Commit preview-sec only (live homepage untouched)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/preview-sec/index.html docs/preview-sec/data.json
+          if git diff --cached --quiet; then echo "unchanged"; else git commit -m "Build SEC-only US list preview" && git push origin main; fi
