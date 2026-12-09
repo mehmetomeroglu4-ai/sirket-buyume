@@ -19,7 +19,7 @@ td a{color:var(--text);text-decoration:none;font-weight:600}td a:hover{color:var
 <main>
 <div class="bar"><input id="q" placeholder="Şirket ara…" size="28"><span id="count" class="sub"></span><button id="csv">CSV indir</button></div>
 <div class="wrap"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
-<p class="note">Kaynak: SEC EDGAR (şirketlerin resmî bildirimleri). Net kâr = son 12 ay (yıllık + yılbaşından bugüne − geçen yılın aynı dönemi). Sıralama net kâra göredir; piyasa değeri bu listede yoktur. Dolar cinsindendir.</p>
+<p class="note">Kaynak: SEC EDGAR (şirketlerin resmî bildirimleri). Net kâr = son 12 ay (yıllık + yılbaşından bugüne − geçen yılın aynı dönemi). Sıralama net kâra göredir; piyasa değeri bu listede yoktur. Dolar cinsindendir. * = daha yeni bir çeyrek bildirimi var, değer güncel olmayabilir. Liste, net kârı (kâr ya da zarar) mutlak olarak en büyük 3.510 şirketi içerir.</p>
 </main>
 <script>
 const DATA = /*__DATA__*/null;
@@ -38,7 +38,7 @@ const COLS = [
  {k:'prior',t:`Net kâr (${DATA.priorYear})`,v:r=>r.prior,h:r=>money(r.prior)},
  {k:'diff',t:'Fark',v:r=>r.diff,h:r=>`<span class="${r.diff==null?'':r.diff>=0?'good':'bad'}">${r.diff==null?'—':(r.diff>=0?'+':'')+money(r.diff)}</span>`},
  {k:'pct',t:'Değişim',v:r=>r.pct,h:r=>`<span class="${r.pct==null?'':r.pct>=0?'good':'bad'}">${pct(r.pct)}</span>`},
- {k:'ttmEnd',t:'Dönem sonu',v:r=>r.ttmEnd,h:r=>esc(r.ttmEnd||'—')},
+ {k:'ttmEnd',t:'Dönem sonu',v:r=>r.ttmEnd,h:r=>esc(r.ttmEnd||'—')+(r.stale?' <span title="Daha yeni çeyrek bildirimi var; son 12 ay değeri güncel olmayabilir">*</span>':'')},
 ];
 let sort={k:'rank',dir:1};
 function view(){ const q=$('#q').value.trim().toLowerCase(); const c=COLS.find(c=>c.k===sort.k);

@@ -50,7 +50,7 @@ def build_row(info, analysis):
     diff = ttm - prior if prior is not None else None
     pct = (diff / abs(prior) * 100) if prior not in (None, 0) else None
     return {
-        "name": analysis.get("company") or info["name"],
+        "name": pretty_name(analysis.get("company") or info["name"]),
         "ticker": info["ticker"], "cik": info["cik"], "country": "ABD",
         "ttm": ttm, "ttmEnd": analysis.get("ttm_end"),
         "ttmMethod": analysis.get("ttm_method"),
@@ -60,7 +60,41 @@ def build_row(info, analysis):
     }
 
 
-def collect(prior_year=2025, workers=4, limit=None, log=print):
+_KEEP_UPPER = {"LLC", "LP", "PLC", "USA", "US", "ETF", "REIT", "NV", "SA", "AG", "II", "III", "IV"}
+_LOWER = {"OF", "AND", "THE", "FOR"}
+_SUFFIX = {"INC": "Inc", "CORP": "Corp", "CO": "Co", "LTD": "Ltd", "INC.": "Inc.", "CORP.": "Corp.",
+           "CO.": "Co.", "LTD.": "Ltd.", "HOLDINGS": "Holdings"}
+
+
+def pretty_name(name):
+    """SEC adları BÜYÜK HARFLE gelir; yalnızca tamamı büyükse okunur hâle getir."""
+    if not name or not name.isupper():
+        return name
+    words = []
+    for w in name.split(" "):
+        if w in _SUFFIX:
+            words.append(_SUFFIX[w])
+        elif w in _KEEP_UPPER or ("&" in w and len(w) <= 5) or w.count(".") >= 2:
+            words.append(w)
+        elif w in _LOWER:
+            words.append(w.lower())
+        else:
+            words.append("-".join(p[:1] + p[1:].lower() for p in w.split("-")))
+    out = " ".join(words)
+    return out[:1].upper() + out[1:]
+
+
+def select_top(rows, top):
+    """Net kârın mutlak büyüklüğüne göre en büyük `top` şirket; sıra net kâra göre."""
+    if top and len(rows) > top:
+        rows = sorted(rows, key=lambda r: abs(r["ttm"]), reverse=True)[:top]
+    rows = sorted(rows, key=lambda r: r["ttm"], reverse=True)
+    for i, r in enumerate(rows, 1):
+        r["rank"] = i
+    return rows
+
+
+def collect(prior_year=2025, workers=4, limit=None, top=3510, log=print):
     tickers = sec.get_json(sec.TICKERS_URL)
     companies = unique_companies(tickers)
     if limit:
@@ -95,15 +129,14 @@ def collect(prior_year=2025, workers=4, limit=None, log=print):
                 rows.append(row)
             if n % 500 == 0:
                 log(f"  {n}/{len(companies)} (satır: {len(rows)})")
-    rows.sort(key=lambda r: r["ttm"], reverse=True)
-    for i, r in enumerate(rows, 1):
-        r["rank"] = i
+    stats["with_net_income"] = len(rows)
+    rows = select_top(rows, top)
     stats["rows"] = len(rows)
     return rows, stats
 
 
-def main(out_dir="docs/preview-sec", template="template_sec.html", prior_year=2025, limit=None):
-    rows, stats = collect(prior_year=prior_year, limit=limit)
+def main(out_dir="docs/preview-sec", template="template_sec.html", prior_year=2025, limit=None, top=3510):
+    rows, stats = collect(prior_year=prior_year, limit=limit, top=top)
     payload = {"updated": datetime.now(timezone.utc).isoformat(), "priorYear": prior_year,
                "stats": stats, "rows": rows}
     blob = json.dumps(payload, ensure_ascii=False)

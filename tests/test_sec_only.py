@@ -46,5 +46,21 @@ class BuildRow(unittest.TestCase):
         self.assertIsNone(so.build_row({"cik": "1", "ticker": "X", "name": "n"}, None))
 
 
+class Pretty(unittest.TestCase):
+    def test_names(self):
+        self.assertEqual(so.pretty_name("MICROSOFT CORP"), "Microsoft Corp")
+        self.assertEqual(so.pretty_name("AT&T INC."), "AT&T Inc.")
+        self.assertEqual(so.pretty_name("Apple Inc."), "Apple Inc.")
+        self.assertEqual(so.pretty_name("BANK OF AMERICA CORP"), "Bank of America Corp")
+
+
+class SelectTop(unittest.TestCase):
+    def test_top_by_abs_then_rank_by_ttm(self):
+        rows = [{"ttm": v} for v in (100, -300, 5, -1, 50)]
+        out = so.select_top(rows, 3)
+        self.assertEqual([r["ttm"] for r in out], [100, 50, -300])
+        self.assertEqual([r["rank"] for r in out], [1, 2, 3])
+
+
 if __name__ == "__main__":
     unittest.main()
