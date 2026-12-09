@@ -1,10 +1,10 @@
 {
   "mode": "auto",
-  "checked": 3054,
-  "matched": 3054,
-  "with_ttm": 2891,
-  "with_prior_year": 2864,
-  "no_match": 456,
+  "checked": 3055,
+  "matched": 3055,
+  "with_ttm": 2893,
+  "with_prior_year": 2866,
+  "no_match": 455,
   "errors": 5,
   "prior_year": 2025
 }
