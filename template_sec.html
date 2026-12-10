@@ -30,6 +30,36 @@ table{border-collapse:collapse;width:100%}th,td{padding:8px 12px;text-align:righ
 th{position:sticky;top:0;background:var(--card);cursor:pointer;color:var(--muted);font-weight:600;z-index:1}.l{text-align:left}
 td a{color:var(--text);text-decoration:none;font-weight:600}td a:hover{color:var(--accent);text-decoration:underline}
 .good{color:var(--good)}.bad{color:var(--bad)}.note{color:var(--muted);font-size:12px;margin-top:10px}.s{display:block;font-size:12px}.star{cursor:pointer;color:var(--muted);font-size:17px;user-select:none;text-align:center}.star.on{color:#e0a800}.empty{padding:28px;text-align:center;color:var(--muted)}.tr{font-weight:600}
+
+/* SEC preview full-width table fix v2 */
+body{width:100%;min-width:0}
+main{display:block!important;width:100vw!important;max-width:none!important;margin:0!important;padding:0 12px 20px!important}
+.tabs,.bar,.wrap{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
+body.page-scroll-table .wrap{height:auto!important;min-height:0!important;max-height:none!important;overflow-x:hidden!important;overflow-y:visible!important}
+body.page-scroll-table table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important}
+body.page-scroll-table th,body.page-scroll-table td{white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;padding:7px 5px!important;font-size:12px!important}
+body.page-scroll-table th{position:sticky;top:0}
+body.page-scroll-table td .s{font-size:10px!important}
+body.page-scroll-table[data-table-tab="quarterly"] th:nth-child(1),body.page-scroll-table[data-table-tab="quarterly"] td:nth-child(1){width:2%}
+body.page-scroll-table[data-table-tab="quarterly"] th:nth-child(2),body.page-scroll-table[data-table-tab="quarterly"] td:nth-child(2){width:15%}
+body.page-scroll-table[data-table-tab="quarterly"] th:nth-child(3),body.page-scroll-table[data-table-tab="quarterly"] td:nth-child(3){width:7%}
+body.page-scroll-table[data-table-tab="quarterly"] th:nth-child(4),body.page-scroll-table[data-table-tab="quarterly"] td:nth-child(4),
+body.page-scroll-table[data-table-tab="quarterly"] th:nth-child(5),body.page-scroll-table[data-table-tab="quarterly"] td:nth-child(5),
+body.page-scroll-table[data-table-tab="quarterly"] th:nth-child(6),body.page-scroll-table[data-table-tab="quarterly"] td:nth-child(6){width:9%}
+body.page-scroll-table[data-table-tab="quarterly"] th:nth-child(7),body.page-scroll-table[data-table-tab="quarterly"] td:nth-child(7){width:8%}
+body.page-scroll-table[data-table-tab="quarterly"] th:nth-child(n+8),body.page-scroll-table[data-table-tab="quarterly"] td:nth-child(n+8){width:10.25%}
+body.page-scroll-table[data-table-tab="fcf"] th:nth-child(1),body.page-scroll-table[data-table-tab="fcf"] td:nth-child(1){width:2%}
+body.page-scroll-table[data-table-tab="fcf"] th:nth-child(2),body.page-scroll-table[data-table-tab="fcf"] td:nth-child(2){width:4%}
+body.page-scroll-table[data-table-tab="fcf"] th:nth-child(3),body.page-scroll-table[data-table-tab="fcf"] td:nth-child(3){width:18%}
+body.page-scroll-table[data-table-tab="fcf"] th:nth-child(4),body.page-scroll-table[data-table-tab="fcf"] td:nth-child(4){width:13%}
+body.page-scroll-table[data-table-tab="fcf"] th:nth-child(5),body.page-scroll-table[data-table-tab="fcf"] td:nth-child(5){width:12%}
+body.page-scroll-table[data-table-tab="fcf"] th:nth-child(6),body.page-scroll-table[data-table-tab="fcf"] td:nth-child(6){width:13%}
+body.page-scroll-table[data-table-tab="fcf"] th:nth-child(7),body.page-scroll-table[data-table-tab="fcf"] td:nth-child(7),
+body.page-scroll-table[data-table-tab="fcf"] th:nth-child(8),body.page-scroll-table[data-table-tab="fcf"] td:nth-child(8){width:10%}
+body.page-scroll-table[data-table-tab="fcf"] th:nth-child(9),body.page-scroll-table[data-table-tab="fcf"] td:nth-child(9){width:8%}
+body.page-scroll-table[data-table-tab="fcf"] th:nth-child(10),body.page-scroll-table[data-table-tab="fcf"] td:nth-child(10){width:10%}
+@media(max-width:900px){body.page-scroll-table th,body.page-scroll-table td{font-size:10px!important;padding:4px 2px!important}}
+
 </style></head><body>
 <header><h1>ABD Şirket Listesi</h1><p class="sub" id="sub"></p></header>
 <main>
@@ -126,7 +156,7 @@ function view(){ const T=TABS[cur], sort=state[cur], q=$('#q').value.trim().toLo
    .sort((a,b)=>{const x=c.v(a),y=c.v(b); const nx=x==null,ny=y==null; if(nx&&ny)return 0; if(nx)return 1; if(ny)return -1;
      if(Array.isArray(x)&&Array.isArray(y)&&x[0]!==y[0]) return x[0]-y[0];  // gruplar her zaman aynı sırada
      return cmp(Array.isArray(x)?x[1]:x, Array.isArray(y)?y[1]:y)*sort.dir;}); }
-function render(){ document.body.classList.toggle('page-scroll-table',cur==='quarterly'||cur==='fcf'); const T=TABS[cur], sort=state[cur], rows=view();
+function render(){ document.body.classList.toggle('page-scroll-table',cur==='quarterly'||cur==='fcf'); document.body.dataset.tableTab=cur; const T=TABS[cur], sort=state[cur], rows=view();
   $('#head').innerHTML=T.cols.map(c=>`<th class="${c.cls||''}" data-k="${c.k}">${esc(c.t)}${sort.k===c.k?(sort.dir>0?' ▲':' ▼'):''}</th>`).join('');
   $('#body').innerHTML=rows.length?rows.map(r=>'<tr>'+T.cols.map(c=>`<td class="${c.cls||''}">${c.h(r)}</td>`).join('')+'</tr>').join(''):`<tr><td class="empty" colspan="${T.cols.length}">${cur==='fav'?'Henüz favori yok. Diğer sekmelerde şirket satırındaki ☆ işaretine tıklayın.':'Sonuç yok'}</td></tr>`;
   $('#count').textContent=rows.length.toLocaleString('tr-TR')+' şirket'; $('#note').textContent=T.note;
