@@ -2,8 +2,8 @@
 name: Sirket Verilerini Guncelle
 
 concurrency:
-  group: company-data-${{ github.ref }}
-  cancel-in-progress: true
+  group: repository-write-${{ github.ref }}
+  cancel-in-progress: false
 
 on:
   workflow_dispatch:
