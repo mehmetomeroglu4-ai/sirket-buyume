@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sec_edgar as sec  # noqa: E402
+import sec_quarterly as secq  # noqa: E402
 
 _lock = threading.Lock()
 _last = [0.0]
@@ -119,6 +120,12 @@ def collect(prior_year=2025, workers=4, limit=None, top=3510, log=print):
             stats["errors"] += 1
             log(f"  {info['ticker']}: {e}")
             return None
+        if row:
+            try:
+                row["q"] = secq.analyze_quarters(payload)
+            except Exception as e:  # noqa: BLE001
+                row["q"] = None
+                log(f"  {info['ticker']} çeyreklik: {e}")
         stats["ok" if row else "no_data"] += 1
         return row
 
@@ -132,6 +139,7 @@ def collect(prior_year=2025, workers=4, limit=None, top=3510, log=print):
     stats["with_net_income"] = len(rows)
     rows = select_top(rows, top)
     stats["rows"] = len(rows)
+    stats["with_quarters"] = sum(1 for r in rows if r.get("q"))
     return rows, stats
 
 

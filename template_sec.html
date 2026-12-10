@@ -6,20 +6,23 @@
 @media (prefers-color-scheme:dark){:root{--bg:#0f1216;--card:#171b21;--text:#e8eaed;--muted:#98a2b3;--line:#2a313a;--good:#4ade80;--bad:#ff8a80;--accent:#8ab4ff}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{padding:20px 24px 8px}h1{margin:0 0 4px;font-size:22px}.sub{color:var(--muted);margin:0}
-main{padding:0 24px 40px;max-width:1300px;margin:0 auto}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:14px 0}
+main{padding:0 24px 40px;max-width:1400px;margin:0 auto}
+.tabs{display:flex;gap:8px;margin:14px 0 0}.tab{padding:8px 14px;border:1px solid var(--line);border-radius:10px 10px 0 0;background:var(--bg);color:var(--muted);cursor:pointer;font-weight:600}
+.tab.on{background:var(--card);color:var(--text);border-bottom-color:var(--card)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:0 12px 0 0;padding:10px 12px;margin:-1px 0 0}
 input,button{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px}button{cursor:pointer}
-.wrap{overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.wrap{overflow:auto;background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;max-height:75vh}
 table{border-collapse:collapse;width:100%}th,td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
-th{position:sticky;top:0;background:var(--card);cursor:pointer;color:var(--muted);font-weight:600}.l{text-align:left}
+th{position:sticky;top:0;background:var(--card);cursor:pointer;color:var(--muted);font-weight:600;z-index:1}.l{text-align:left}
 td a{color:var(--text);text-decoration:none;font-weight:600}td a:hover{color:var(--accent);text-decoration:underline}
-.good{color:var(--good)}.bad{color:var(--bad)}.note{color:var(--muted);font-size:12px;margin-top:10px}
+.good{color:var(--good)}.bad{color:var(--bad)}.note{color:var(--muted);font-size:12px;margin-top:10px}.s{display:block;font-size:12px}
 </style></head><body>
 <header><h1>ABD Şirket Listesi</h1><p class="sub" id="sub"></p></header>
 <main>
+<div class="tabs"><div class="tab on" data-t="annual">Yıllık (son 12 ay)</div><div class="tab" data-t="quarterly">Çeyreklik büyüme</div></div>
 <div class="bar"><input id="q" placeholder="Şirket ara…" size="28"><span id="count" class="sub"></span><button id="csv">CSV indir</button></div>
 <div class="wrap"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
-<p class="note">Kaynak: SEC EDGAR (şirketlerin resmî bildirimleri). Net kâr = son 12 ay (yıllık + yılbaşından bugüne − geçen yılın aynı dönemi). Sıralama net kâra göredir; piyasa değeri bu listede yoktur. Dolar cinsindendir. * = daha yeni bir çeyrek bildirimi var, değer güncel olmayabilir. Liste, net kârı (kâr ya da zarar) mutlak olarak en büyük 3.510 şirketi içerir.</p>
+<p class="note" id="note"></p>
 </main>
 <script>
 const DATA = /*__DATA__*/null;
@@ -29,30 +32,60 @@ function money(n){ if(n==null) return '—'; const a=Math.abs(n), s=n<0?'-':'';
   const f=(v,u)=>s+'$'+v.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+u;
   return a>=1e12?f(a/1e12,'T'):a>=1e9?f(a/1e9,'B'):a>=1e6?f(a/1e6,'M'):s+'$'+a.toLocaleString('tr-TR'); }
 function pct(n){ return n==null?'—':(n>=0?'+':'')+n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%'; }
+const cls = n => n==null?'':n>=0?'good':'bad';
 const edgar = r => `https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${r.cik}&type=10-K`;
-const COLS = [
- {k:'rank',t:'#',cls:'',v:r=>r.rank,h:r=>r.rank},
- {k:'name',t:'Şirket',cls:'l',v:r=>r.name,h:r=>`<a href="${edgar(r)}" target="_blank" rel="noopener">${esc(r.name)}</a>`},
- {k:'country',t:'Ülke',cls:'l',v:r=>r.country,h:r=>esc(r.country)},
- {k:'ttm',t:'Net kâr (son 12 ay)',v:r=>r.ttm,h:r=>money(r.ttm)},
- {k:'prior',t:`Net kâr (${DATA.priorYear})`,v:r=>r.prior,h:r=>money(r.prior)},
- {k:'diff',t:'Fark',v:r=>r.diff,h:r=>`<span class="${r.diff==null?'':r.diff>=0?'good':'bad'}">${r.diff==null?'—':(r.diff>=0?'+':'')+money(r.diff)}</span>`},
- {k:'pct',t:'Değişim',v:r=>r.pct,h:r=>`<span class="${r.pct==null?'':r.pct>=0?'good':'bad'}">${pct(r.pct)}</span>`},
- {k:'ttmEnd',t:'Dönem sonu',v:r=>r.ttmEnd,h:r=>esc(r.ttmEnd||'—')+(r.stale?' <span title="Daha yeni çeyrek bildirimi var; son 12 ay değeri güncel olmayabilir">*</span>':'')},
-];
-let sort={k:'rank',dir:1};
-function view(){ const q=$('#q').value.trim().toLowerCase(); const c=COLS.find(c=>c.k===sort.k);
-  return DATA.rows.filter(r=>!q||(r.name+' '+r.ticker).toLowerCase().includes(q))
+const link = r => `<a href="${edgar(r)}" target="_blank" rel="noopener">${esc(r.name)}</a>`;
+const qcell = (r,k) => { const x=r.q&&r.q.quarters[k-1]; if(!x||x.val==null) return '—';
+  return `${money(x.val)}<span class="s ${cls(x.pct)}">${pct(x.pct)}</span>`; };
+const qv = (r,k) => { const x=r.q&&r.q.quarters[k-1]; return x?x.val:null; };
+const qp = (r,k) => { const x=r.q&&r.q.quarters[k-1]; return x?x.pct:null; };
+
+const TABS = {
+ annual: {
+  rows: () => DATA.rows,
+  note: `Kaynak: SEC EDGAR. Net kâr = son 12 ay (yıllık + yılbaşından bugüne − geçen yılın aynı dönemi). Sıralama net kâra göredir; piyasa değeri yoktur. Dolar cinsindendir. * = daha yeni bir çeyrek bildirimi var, değer güncel olmayabilir. Liste, net kârı mutlak olarak en büyük ${DATA.rows.length.toLocaleString('tr-TR')} şirketi içerir.`,
+  sort: {k:'rank',dir:1},
+  cols: [
+   {k:'rank',t:'#',v:r=>r.rank,h:r=>r.rank},
+   {k:'name',t:'Şirket',cls:'l',v:r=>r.name,h:link},
+   {k:'country',t:'Ülke',cls:'l',v:r=>r.country,h:r=>esc(r.country)},
+   {k:'ttm',t:'Net kâr (son 12 ay)',v:r=>r.ttm,h:r=>money(r.ttm)},
+   {k:'prior',t:`Net kâr (${DATA.priorYear})`,v:r=>r.prior,h:r=>money(r.prior)},
+   {k:'diff',t:'Fark',v:r=>r.diff,h:r=>`<span class="${cls(r.diff)}">${r.diff==null?'—':(r.diff>=0?'+':'')+money(r.diff)}</span>`},
+   {k:'pct',t:'Değişim',v:r=>r.pct,h:r=>`<span class="${cls(r.pct)}">${pct(r.pct)}</span>`},
+   {k:'ttmEnd',t:'Dönem sonu',v:r=>r.ttmEnd,h:r=>esc(r.ttmEnd||'—')+(r.stale?' <span title="Daha yeni çeyrek bildirimi var; son 12 ay değeri güncel olmayabilir">*</span>':'')},
+  ]},
+ quarterly: {
+  rows: () => DATA.rows.filter(r=>r.q),
+  note: 'Kaynak: SEC EDGAR. Her çeyrek, geçen yılın aynı çeyreğiyle karşılaştırılır (küçük yazı = değişim). Q1-Q3 şirketin 10-Q bildirimlerinden, Q4 ise yıllık değerden ilk 9 ayın çıkarılmasıyla hesaplanır. Çeyrekler şirketin kendi mali yılına göredir. Sıralama son bildirilen çeyreğin büyümesine göredir. Zarardan kâra geçişlerde yüzde yanıltıcı olabilir.',
+  sort: {k:'lastPct',dir:-1},
+  cols: [
+   {k:'name',t:'Şirket',cls:'l',v:r=>r.name,h:link},
+   {k:'lastQ',t:'Son çeyrek',cls:'l',v:r=>r.q.last.end,h:r=>`Q${r.q.last.q} · ${esc(r.q.last.end)}`},
+   {k:'lastVal',t:'Son çeyrek net kâr',v:r=>r.q.last.val,h:r=>money(r.q.last.val)},
+   {k:'lastPrior',t:'Geçen yıl aynı çeyrek',v:r=>r.q.last.prior,h:r=>money(r.q.last.prior)},
+   {k:'lastPct',t:'Büyüme',v:r=>r.q.last.pct,h:r=>`<span class="${cls(r.q.last.pct)}">${pct(r.q.last.pct)}</span>`},
+   ...[1,2,3,4].map(k=>({k:'q'+k,t:`${k}. çeyrek`,v:r=>qv(r,k),h:r=>qcell(r,k),pv:r=>qp(r,k)})),
+  ]},
+};
+let cur='annual';
+const state = {annual:{...TABS.annual.sort}, quarterly:{...TABS.quarterly.sort}};
+function view(){ const T=TABS[cur], sort=state[cur], q=$('#q').value.trim().toLowerCase(), c=T.cols.find(c=>c.k===sort.k)||T.cols[0];
+  return T.rows().filter(r=>!q||(r.name+' '+r.ticker).toLowerCase().includes(q))
     .sort((a,b)=>{const x=c.v(a),y=c.v(b); if(x==null&&y==null)return 0; if(x==null)return 1; if(y==null)return -1; return (x<y?-1:x>y?1:0)*sort.dir;}); }
-function render(){ const rows=view();
-  $('#head').innerHTML=COLS.map(c=>`<th class="${c.cls}" data-k="${c.k}">${esc(c.t)}${sort.k===c.k?(sort.dir>0?' ▲':' ▼'):''}</th>`).join('');
-  $('#body').innerHTML=rows.map(r=>'<tr>'+COLS.map(c=>`<td class="${c.cls}">${c.h(r)}</td>`).join('')+'</tr>').join('');
-  $('#count').textContent=rows.length.toLocaleString('tr-TR')+' şirket';
-  document.querySelectorAll('th').forEach(th=>th.onclick=()=>{sort=sort.k===th.dataset.k?{k:sort.k,dir:-sort.dir}:{k:th.dataset.k,dir:th.dataset.k==='name'||th.dataset.k==='country'?1:(th.dataset.k==='rank'?1:-1)};render();}); }
+function render(){ const T=TABS[cur], sort=state[cur], rows=view();
+  $('#head').innerHTML=T.cols.map(c=>`<th class="${c.cls||''}" data-k="${c.k}">${esc(c.t)}${sort.k===c.k?(sort.dir>0?' ▲':' ▼'):''}</th>`).join('');
+  $('#body').innerHTML=rows.map(r=>'<tr>'+T.cols.map(c=>`<td class="${c.cls||''}">${c.h(r)}</td>`).join('')+'</tr>').join('');
+  $('#count').textContent=rows.length.toLocaleString('tr-TR')+' şirket'; $('#note').textContent=T.note;
+  document.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k; state[cur]=sort.k===k?{k,dir:-sort.dir}:{k,dir:['name','lastQ','rank'].includes(k)?1:-1}; render();});
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.t===cur)); }
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{cur=t.dataset.t; render();});
 $('#sub').textContent=`SEC EDGAR verisi · güncelleme: ${new Date(DATA.updated).toLocaleString('tr-TR')}`;
 $('#q').oninput=render;
-$('#csv').onclick=()=>{const rows=view(); const line=a=>a.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',');
-  const csv=[line(COLS.map(c=>c.t))].concat(rows.map(r=>line(COLS.map(c=>c.v(r))))).join('\n');
-  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'})); a.download='abd-sirket-listesi.csv'; a.click();};
+$('#csv').onclick=()=>{const T=TABS[cur], rows=view(); const line=a=>a.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',');
+  const head=[], mk=r=>[]; T.cols.forEach(c=>{head.push(c.t); if(c.pv) head.push(c.t+' değişim %');});
+  const body=rows.map(r=>{const o=[]; T.cols.forEach(c=>{o.push(c.v(r)); if(c.pv) o.push(c.pv(r));}); return line(o);});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+[line(head)].concat(body).join('\n')],{type:'text/csv;charset=utf-8'}));
+  a.download=cur==='annual'?'abd-sirket-listesi.csv':'abd-ceyreklik-buyume.csv'; a.click();};
 render();
 </script></body></html>
