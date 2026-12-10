@@ -57,6 +57,12 @@
   td.l,th.l{text-align:left}
   tbody tr:hover{background:var(--accent-bg)}
   .code{color:var(--muted);font-size:12px;margin-left:6px}
+  .wrap table tbody td.l a,
+  .wrap table tbody td.l a:link,
+  .wrap table tbody td.l a:visited,
+  .wrap table tbody td.l a:hover,
+  .wrap table tbody td.l a:active{color:var(--text) !important;text-decoration:none}
+  .wrap table tbody td.l a:hover{text-decoration:underline}
   .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600}
   .b-good{background:var(--good-bg);color:var(--good)}
   .b-bad{background:var(--bad-bg);color:var(--bad)}
@@ -82,6 +88,7 @@
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="tab-marketcap" aria-selected="true" data-tab="marketcap">Market Cap</button>
     <button class="tab" role="tab" id="tab-earnings" aria-selected="false" data-tab="earnings">Earnings</button>
+    <button class="tab" role="tab" id="tab-allcompanies" aria-selected="false" data-tab="allcompanies">ABD Şirket Listesi</button>
   </div>
 
   <div class="bar">
@@ -122,6 +129,12 @@
 <script>
 'use strict';
 const BASE = 'https://companiesmarketcap.com';
+// SEC kodu (CIK) olan şirketler SEC EDGAR'a, diğerleri çalışan CompaniesMarketCap sayfasına gider.
+function companyUrl(r){
+  const cik = r.secCIK ? String(r.secCIK).replace(/\D/g,'') : '';
+  if (cik) return `https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${cik}&type=10-K`;
+  return `${BASE}/${encodeURIComponent(r.slug)}/marketcap/`;
+}
 const TABS = {
   marketcap: {
     label: 'Market Cap',
@@ -134,7 +147,8 @@ const TABS = {
     list: p => p === 1 ? `${BASE}/most-profitable-companies/` : `${BASE}/most-profitable-companies/page/${p}/`,
     hist: slug => `${BASE}/${slug}/earnings/`,
     cur: 'Güncel kâr (TTM)', prev: yr => `${yr} yıllık kâr`
-  }
+  },
+  allcompanies: { label: 'ABD Şirket Listesi' }
 };
 const SKIP_SLUGS = new Set(['page','time-machine','total-marketcap','de','fr','eur','inr','gbp','cad','aud','nzd','hkd','sgd']);
 
@@ -175,7 +189,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const state = {
   tab: 'marketcap',
   data: {},
-  sort: { marketcap: { key: 'rank', dir: 1 }, earnings: { key: 'rank', dir: 1 } },
+  sort: { marketcap: { key: 'rank', dir: 1 }, earnings: { key: 'rank', dir: 1 }, allcompanies: { key: 'rank', dir: 1 } },
   preferred: 0,
   running: null,
   lang: (localStorage.getItem('company-growth-language') || ((navigator.language || 'tr').toLowerCase().startsWith('en') ? 'en' : 'tr'))
@@ -223,6 +237,15 @@ const median = a => { if (!a.length) return null; const s = [...a].sort((x, y) =
 
 /* ---------- Arayüz ---------- */
 function columns(tab) {
+  if (tab === 'allcompanies') return [
+    ['rank', '#', ''], ['name', 'Şirket', 'l'], ['country', 'Ülke', 'l'],
+    ['marketCap', 'Güncel piyasa değeri', ''], ['marketCapPrior', 'Önceki yıl piyasa değeri', ''],
+    ['marketCapDiff', 'Piyasa değeri farkı', ''], ['marketCapChange', 'Piyasa değeri değişim %', ''],
+    ['earnings', 'Güncel kâr/zarar (TTM)', ''], ['earningsPrior', 'Önceki yıl kâr/zarar', ''],
+    ['earningsDiff', 'Kâr/zarar farkı', ''], ['earningsChange', 'Kâr/zarar değişim %', ''], ['sign', 'Kâr/Zarar', 'l'],
+    ['secEarningsTTM', 'SEC net kâr (TTM)', ''], ['secEarningsPrior', 'SEC net kâr (2025)', ''],
+    ['secTicker', 'SEC sembolü', 'l'], ['secStatus', 'SEC durumu', 'l']
+  ];
   const cols = [
     ['rank', '#', ''], ['name', 'Şirket', 'l'], ['country', 'Ülke', 'l'],
     ['value', TABS[tab].cur, ''], ['prior', TABS[tab].prev(new Date().getFullYear() - 1), ''],
@@ -237,6 +260,11 @@ function sortVal(r, k, tab) {
     case 'status': return r.diff;
     case 'sign': return r.value;
     case 'source': return r.source === 'sec' ? 1 : 0;
+    case 'sign': return r.earnings;
+    case 'marketCapDiff': return r.marketCap != null && r.marketCapPrior != null ? r.marketCap-r.marketCapPrior : null;
+    case 'marketCapChange': return r.marketCap != null && r.marketCapPrior != null && r.marketCapPrior !== 0 ? (r.marketCap-r.marketCapPrior)/Math.abs(r.marketCapPrior) : null;
+    case 'earningsDiff': return r.earnings != null && r.earningsPrior != null ? r.earnings-r.earningsPrior : null;
+    case 'earningsChange': return r.earnings != null && r.earningsPrior != null && r.earningsPrior !== 0 ? (r.earnings-r.earningsPrior)/Math.abs(r.earningsPrior) : null;
     case 'edge': return r.edge === 'entered' ? 1 : r.edge === 'left' ? -1 : 0;
     case 'name': case 'country': return (r[k] || '').toLowerCase();
     default: return r[k];
@@ -267,8 +295,50 @@ function visibleRows(d, tab) {
   });
   return rows;
 }
+function renderAllCompanies(d) {
+  const cols = columns('allcompanies');
+  const s = state.sort.allcompanies;
+  $('#tbl thead').innerHTML = '<tr>' + cols.map(([k,t,c]) =>
+    `<th class="${c} ${k === s.key ? 'sorted' + (s.dir < 0 ? ' desc' : '') : ''}" data-k="${k}">${esc(t)}</th>`).join('') + '</tr>';
+  if (!d) { $('#tbl tbody').innerHTML = ''; $('#cards').innerHTML = ''; $('#foot').textContent = ''; return; }
+  const q = $('#q').value.trim().toLowerCase();
+  let rows = d.rows.filter(r => !q || `${r.name} ${r.code} ${r.country}`.toLowerCase().includes(q));
+  rows.sort((a,b) => {
+    const x=sortVal(a,s.key,'allcompanies'), y=sortVal(b,s.key,'allcompanies');
+    if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+    return (x < y ? -1 : x > y ? 1 : 0) * s.dir;
+  });
+  const withCap=d.rows.filter(r=>r.marketCap!=null).length;
+  const withProfit=d.rows.filter(r=>r.earnings!=null).length;
+  const profitable=d.rows.filter(r=>r.earnings>0).length;
+  const loss=d.rows.filter(r=>r.earnings<0).length;
+  const card=(k,v,sub='',cls='')=>`<div class="stat"><div class="k">${esc(k)}</div><div class="v ${cls}">${v}</div><div class="s">${sub}</div></div>`;
+  $('#cards').innerHTML=card('Toplam şirket',d.rows.length,'iki listenin birleşimi')+
+    card('Piyasa değeri bulunan',withCap,'şirket')+
+    card('Kâr verisi bulunan',withProfit,'şirket')+
+    card('Kâr eden',profitable,'güncel TTM','good')+
+    card('Zarar eden',loss,'güncel TTM',loss?'bad':'');
+  $('#tbl tbody').innerHTML=rows.map(r=>{
+    const mcDiff=r.marketCap!=null&&r.marketCapPrior!=null?r.marketCap-r.marketCapPrior:null;
+    const mcPct=mcDiff!=null&&r.marketCapPrior!==0?mcDiff/Math.abs(r.marketCapPrior):null;
+    const eDiff=r.earnings!=null&&r.earningsPrior!=null?r.earnings-r.earningsPrior:null;
+    const ePct=eDiff!=null&&r.earningsPrior!==0?eDiff/Math.abs(r.earningsPrior):null;
+    const sign=r.earnings==null?'Veri yok':r.earnings>0?'Kâr':r.earnings<0?'Zarar':'Başabaş';
+    const signClass=r.earnings==null?'b-na':r.earnings>0?'b-good':r.earnings<0?'b-bad':'b-na';
+    return `<tr><td>${r.rank??''}</td><td class="l"><a href="${companyUrl(r)}" target="_blank" rel="noopener">${esc(r.name)}</a></td>
+      <td class="l">${esc(r.country)}</td><td>${money(r.marketCap)}</td><td>${money(r.marketCapPrior)}</td>
+      <td class="${mcDiff==null?'':mcDiff>=0?'good':'bad'}">${mcDiff==null?'—':(mcDiff>=0?'+':'')+money(mcDiff)}</td><td>${pct(mcPct)}</td>
+      <td>${money(r.earnings)}</td><td>${money(r.earningsPrior)}</td>
+      <td class="${eDiff==null?'':eDiff>=0?'good':'bad'}">${eDiff==null?'—':(eDiff>=0?'+':'')+money(eDiff)}</td><td class="${eDiff==null?'':eDiff>=0?'good':'bad'}">${pct(ePct)}</td>
+      <td class="l"><span class="badge ${signClass}">${sign}</span></td>
+      <td>${money(r.secEarningsTTM)}</td><td>${money(r.secEarningsPrior)}</td>
+      <td class="l">${esc(r.secTicker || "—")}</td><td class="l" title="${esc(r.secNote || "")}">${esc(r.secStatus === "ok" ? "Veri var" : r.secStatus === "not_configured" ? "Bağlantı yok" : r.secStatus === "no_sec_name_match" || r.secStatus === "no_sec_match" ? "Eşleşme yok" : r.secStatus === "request_error" ? "İstek hatası" : r.secStatus || "—")}</td></tr>`;
+  }).join('');
+  $('#foot').textContent='Kaynak: CompaniesMarketCap piyasa değeri ve vergi öncesi kâr/zarar; SEC sütunları EDGAR XBRL bildirimlerinden alınan net kârı gösterir. SEC TTM ve 2025 mali yıl verileri ayrı sunulur; SEC kaydı veya karşılaştırılabilir veri bulunmayan şirketlerde — gösterilir. Tüm parasal değerler USD.';
+}
 function render() {
   const tab = state.tab, d = state.data[tab];
+  if (tab === 'allcompanies') { renderAllCompanies(d); return; }
   document.querySelectorAll('#filter option[data-earn]').forEach(o => { o.hidden = o.disabled = tab !== 'earnings'; });
   if (tab !== 'earnings' && ['sec', 'nosec'].includes($('#filter').value)) $('#filter').value = 'top500';
   const cols = columns(tab);
@@ -312,7 +382,7 @@ function render() {
     }
     return `<tr>
       <td>${r.rank ?? ''}</td>
-      <td class="l"><a href="${BASE}/${esc(r.slug)}/${tab}/" target="_blank" rel="noopener">${esc(r.name)}</a><span class="code">${esc(r.code)}</span></td>
+      <td class="l"><a href="${BASE}/${esc(r.slug)}/${tab}/" target="_blank" rel="noopener">${esc(r.name)}</a></td>
       <td class="l">${esc(r.country)}</td>
       <td>${money(r.value)}</td>
       <td>${r.priorState === 'pending' ? '…' : r.priorState === 'error' ? 'hata' : money(r.prior)}</td>
@@ -338,6 +408,25 @@ function setStatus(msg, err = false) { const s = $('#status'); s.textContent = m
 
 function toCsv() {
   const tab = state.tab, d = state.data[tab]; if (!d) return;
+  if (tab === 'allcompanies') {
+    const q=$('#q').value.trim().toLowerCase();
+    const s=state.sort.allcompanies;
+    const rows=d.rows.filter(r=>!q||`${r.name} ${r.code} ${r.country}`.toLowerCase().includes(q));
+    rows.sort((a,b)=>{const x=sortVal(a,s.key,tab),y=sortVal(b,s.key,tab);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return(x<y?-1:x>y?1:0)*s.dir;});
+    const head=['Sıra','Şirket','Sembol','Ülke','Piyasa değeri USD','Önceki yıl piyasa değeri USD','Piyasa değeri farkı USD','Piyasa değeri değişim %','Kâr/zarar TTM USD','Önceki yıl kâr/zarar USD','Kâr/zarar farkı USD','Kâr/zarar değişim %','SEC net kâr TTM USD','SEC net kâr 2025 USD','SEC sembolü','SEC durumu'];
+    const line=a=>a.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(';');
+    const body=rows.map(r=>{
+      const md=r.marketCap!=null&&r.marketCapPrior!=null?r.marketCap-r.marketCapPrior:null;
+      const ed=r.earnings!=null&&r.earningsPrior!=null?r.earnings-r.earningsPrior:null;
+      return line([r.rank,r.name,r.code,r.country,r.marketCap,r.marketCapPrior,md,
+        md!=null&&r.marketCapPrior!==0?(md/Math.abs(r.marketCapPrior)*100).toFixed(2).replace('.',','):'',
+        r.earnings,r.earningsPrior,ed,
+        ed!=null&&r.earningsPrior!==0?(ed/Math.abs(r.earningsPrior)*100).toFixed(2).replace('.',','):'',
+        r.secEarningsTTM,r.secEarningsPrior,r.secTicker,r.secStatus]);
+    });
+    const blob=new Blob(['﻿'+[line(head),...body].join('\\n')],{type:'text/csv;charset=utf-8'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`tum-sirketler-${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return;
+  }
   const rows = visibleRows(d, tab);
   const earn = tab === 'earnings';
   const head = ['Sıra','Şirket','Sembol','Ülke','Güncel değer (USD)',`${d.year - 1} değeri (USD)`,'Fark (USD)','Değişim %','Durum','Geçen yıl sıra (tahmini)','Sıra değişimi','İlk 500'].concat(earn ? ['Kaynak', 'SEC sembolü', 'TTM dönem sonu', 'Not'] : []);
@@ -355,6 +444,8 @@ function toCsv() {
 /* ---------- Olaylar ---------- */
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
   state.tab = b.dataset.tab;
+  if (state.tab === 'allcompanies') $('#filter').value = 'all';
+  else if ($('#filter').value === 'all') $('#filter').value = 'top500';
   document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x === b));
   showStatus(); render();
 }));
@@ -383,6 +474,7 @@ if (DATA) {
     t.rows.forEach(r => { r.priorState = r.priorState || 'error'; });
     state.data[tab] = { rows: t.rows, year: DATA.year, sec: t.sec || null, errors: t.rows.filter(r => r.priorState === 'error').length };
   }
+  if (DATA.tabs.allcompanies) state.data.allcompanies = { rows: DATA.tabs.allcompanies.rows, year: DATA.year };
 }
 if (!state.data.marketcap && state.data.earnings) {
   state.tab = 'earnings';

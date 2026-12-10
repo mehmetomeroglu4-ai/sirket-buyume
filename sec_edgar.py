@@ -288,11 +288,14 @@ def match_company(row, by_ticker, by_name):
     if override:
         ticker, cik = _lookup_ticker(override, by_ticker)
         return (ticker, cik) if cik else (None, cik or "override_ticker_not_in_sec")
-    ticker, cik = _lookup_ticker(row.get("code"), by_ticker)
-    if ticker:
-        return ticker, cik
-    if cik == "ambiguous_ticker":
-        return None, cik
+    raw_code = (row.get("code") or "").strip()
+    # CMC bazen ticker yerine sıra numarası döndürebilir; sayısal kodu ticker sanma.
+    if raw_code and not raw_code.isdigit():
+        ticker, cik = _lookup_ticker(raw_code, by_ticker)
+        if ticker:
+            return ticker, cik
+        if cik == "ambiguous_ticker":
+            return None, cik
     key = norm_name(row.get("name"))
     if key in by_name:
         hit = by_name[key]

@@ -1,0 +1,38 @@
+name: Validate all-companies tab
+
+on:
+  pull_request:
+  push:
+    branches:
+      - tum-sirketler-sekmesi
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check Python syntax
+        run: python -m py_compile update_data.py sec_edgar.py
+      - name: Check embedded JavaScript syntax
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("template.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+          if len(scripts) != 1:
+              raise SystemExit("Expected exactly one inline script")
+          Path("/tmp/template.js").write_text(scripts[0], encoding="utf-8")
+          PY
+          node --check /tmp/template.js
+      - name: Check all-companies tab wiring
+        run: |
+          grep -q 'data-tab="allcompanies"' template.html
+          grep -q 'result\["tabs"\]\["allcompanies"\]' update_data.py
+          grep -q 'def collect_usa_all' update_data.py

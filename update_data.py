@@ -133,16 +133,63 @@ def parse_list(page):
     return out
 
 
-def parse_history(page):
+def parse_history(page, metric):
+    """Yıllık geçmişte değeri sabit sütun numarasıyla değil başlığıyla bulur.
+
+    CompaniesMarketCap bazı şirketlerde Earnings | Change, bazılarında
+    Period end | Pretax income | Change düzenini kullanabiliyor.
+    """
     out = {}
+    value_index = 1
     for _, cells in rows_of(page):
-        if len(cells) < 2:
+        if not cells:
+            continue
+        headers = [text(cell[1]).lower() for cell in cells]
+        first = headers[0] if headers else ""
+        if "year" in first:
+            if metric == "marketCap":
+                candidates = [
+                    i for i, h in enumerate(headers)
+                    if ("marketcap" in h or "market cap" in h or "market capitalization" in h)
+                    and "change" not in h
+                ]
+            else:
+                candidates = [
+                    i for i, h in enumerate(headers)
+                    if ("earnings" in h or "pretax income" in h or "pre-tax income" in h
+                        or "income before tax" in h)
+                    and "change" not in h
+                ]
+            if candidates:
+                value_index = candidates[0]
+            elif metric == "earnings" and any("period end" in h for h in headers):
+                value_index = 2
+            else:
+                value_index = 1
+            continue
+        if len(cells) <= value_index:
             continue
         y = re.match(r"^(\d{4})\b", text(cells[0][1]))
-        v = money(text(cells[1][1]))
+        raw = text(cells[value_index][1])
+        # Seçilen hücre para değilse (örn. "31 Dec" gibi dönem sonu tarihi) değeri,
+        # "$" içeren ve yüzde olmayan ilk hücreden al.
+        if "$" not in raw:
+            for _, inner in cells[1:]:
+                t = text(inner)
+                if "$" in t and "%" not in t:
+                    raw = t
+                    break
+        v = money(raw)
         if y and v is not None and y.group(1) not in out:
             out[y.group(1)] = v
     return out
+
+
+def suspicious_prior(r):
+    """Önceki yıl değeri güncel değere göre imkânsız küçükse (tarih gibi) True."""
+    v, p = r.get("value"), r.get("priorVal")
+    return r.get("priorState") == "ok" and v is not None and p is not None \
+        and abs(p) < 1000 and abs(v) >= 1e7
 
 
 # ---------------------------------------------------------------- SEC EDGAR
@@ -250,6 +297,182 @@ def print_sec_summary(rows, report, summary):
               f"önceki {('%.1f' % (r['priorVal']/1e9)) if r.get('priorVal') is not None else '-':>7}  dönem sonu {r.get('ttmEnd', '-')}")
 
 
+# ---------------------------------------------------------------- ABD birleşik şirket havuzu
+def collect_usa_all(prior_year=2025, workers=4):
+    """ABD piyasa değeri ve kârlılık listelerinin birleşimini, iki metrikle toplar."""
+    sources = {
+        "marketCap": "https://companiesmarketcap.com/usa/largest-companies-in-the-usa-by-market-cap/",
+        "earnings": "https://companiesmarketcap.com/usa/most-profitable-american-companies/",
+    }
+    collected = {"marketCap": {}, "earnings": {}}
+    for metric, base_url in sources.items():
+        print(f"[allcompanies] {metric} ABD listesi sayfaları çekiliyor…", flush=True)
+        found_any = False
+        for page_no in range(1, 101):
+            url = base_url if page_no == 1 else base_url.rstrip("/") + f"?page={page_no}"
+            try:
+                parsed = parse_list(get(url))
+            except Exception as exc:  # noqa: BLE001
+                if page_no > 1 and "HTTP 404" in str(exc):
+                    break  # Sayfalamanın doğal sonu
+                if page_no == 1:
+                    raise RuntimeError(f"ABD {metric} listesi alınamadı: {exc}") from exc
+                raise RuntimeError(
+                    f"ABD {metric} listesinin {page_no}. sayfası alınamadı; "
+                    "eksik liste yayımlanmaması için işlem durduruldu: " + str(exc)
+                ) from exc
+            if not parsed:
+                break
+            new_rows = [row for row in parsed if row["slug"] not in collected[metric]]
+            if not new_rows:
+                break  # Site son sayfayı tekrar döndürüyorsa döngüyü bitir
+            found_any = True
+            for row in new_rows:
+                collected[metric][row["slug"]] = row
+            time.sleep(0.35)
+        else:
+            raise RuntimeError(f"ABD {metric} listesi 100 sayfada sona ermedi; güvenlik sınırı aşıldı.")
+        if not found_any:
+            raise RuntimeError(f"ABD {metric} listesinde şirket bulunamadı.")
+
+    merged = {}
+    for metric in ("marketCap", "earnings"):
+        for slug, row in collected[metric].items():
+            item = merged.setdefault(slug, {
+                "slug": slug, "name": row["name"], "code": row.get("code", ""),
+                "country": row.get("country", "USA"),
+                "marketCap": None, "marketCapPrior": None, "marketCapPriorState": "not_listed",
+                "earnings": None, "earningsPrior": None, "earningsPriorState": "not_listed",
+                "marketCapRank": None, "earningsRank": None,
+            })
+            item["name"] = row["name"] or item["name"]
+            item["code"] = row.get("code") or item["code"]
+            item["country"] = row.get("country") or item["country"]
+            item[metric] = row["value"]
+            item[metric + "Rank"] = row.get("rank")
+
+    rows = list(merged.values())
+    rows.sort(key=lambda r: (
+        r["marketCapRank"] is None,
+        r["marketCapRank"] if r["marketCapRank"] is not None else
+        (r["earningsRank"] if r["earningsRank"] is not None else 10**9),
+        r["name"].lower()
+    ))
+    for i, row in enumerate(rows, 1):
+        row["rank"] = i
+
+    def history_job(item):
+        slug, metric = item
+        try:
+            suffix = "marketcap" if metric == "marketCap" else "earnings"
+            history = parse_history(get(f"{BASE}/{slug}/{suffix}/"), metric)
+            value = history.get(str(prior_year))
+            return slug, metric, value, "ok" if value is not None else "missing"
+        except Exception as exc:  # noqa: BLE001
+            return slug, metric, None, "error"
+
+    jobs = []
+    for row in rows:
+        if row["marketCap"] is not None:
+            jobs.append((row["slug"], "marketCap"))
+        if row["earnings"] is not None:
+            jobs.append((row["slug"], "earnings"))
+    print(f"[allcompanies] {len(rows)} benzersiz şirket, {len(jobs)} geçmiş değer isteği…", flush=True)
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for n, (slug, metric, value, status) in enumerate(pool.map(history_job, jobs), 1):
+            row = merged[slug]
+            row[metric + "Prior"] = value
+            row[metric + "PriorState"] = status
+            if n % 100 == 0:
+                print(f"  [allcompanies] geçmiş veri {n}/{len(jobs)}", flush=True)
+    errors = sum(r["marketCapPriorState"] == "error" or r["earningsPriorState"] == "error" for r in rows)
+    print(f"[allcompanies] tamamlandı: {len(rows)} şirket; geçmiş veri isteği hatası bulunan şirket: {errors}", flush=True)
+    return rows
+
+
+
+
+# ---------------------------------------------------------------- SEC zenginleştirmesi: tüm şirket havuzu
+def enrich_all_companies_with_sec(rows, prior_year=2025, mode="auto"):
+    """Tüm Şirketler havuzuna SEC net kârı ekler; CompaniesMarketCap değerlerini değiştirmez."""
+    summary = {
+        "mode": mode, "checked": 0, "matched": 0, "with_ttm": 0,
+        "with_prior_year": 0, "no_match": 0, "errors": 0,
+        "prior_year": prior_year,
+    }
+    for r in rows:
+        r.update({
+            "secEarningsTTM": None, "secEarningsPrior": None,
+            "secTicker": None, "secCIK": None, "secTTMEnd": None,
+            "secTTMMethod": None, "secTTMStale": None,
+            "secGrowthPct": None, "secStatus": "not_checked",
+            "secNote": None,
+        })
+    if mode == "off":
+        for r in rows:
+            r["secStatus"] = "disabled"
+            r["secNote"] = "SEC entegrasyonu kapalı"
+        return summary
+    try:
+        sec.user_agent()
+        tickers = sec.get_json(sec.TICKERS_URL)
+    except Exception as exc:  # noqa: BLE001
+        if mode == "on":
+            raise RuntimeError(f"SEC bağlantısı kurulamadı: {exc}") from exc
+        for r in rows:
+            r["secStatus"] = "not_configured"
+            r["secNote"] = "SEC iletişim e-postası ayarlanmamış veya SEC erişilemiyor"
+        summary["skipped"] = str(exc)
+        return summary
+
+    by_ticker, by_name = sec.build_ticker_index(tickers)
+    for n, r in enumerate(rows, 1):
+        ticker, cik = sec.match_company(r, by_ticker, by_name)
+        if not ticker:
+            r["secStatus"] = cik or "no_sec_match"
+            r["secNote"] = "SEC şirket kaydıyla güvenilir eşleşme bulunamadı"
+            summary["no_match"] += 1
+            continue
+        r["secTicker"], r["secCIK"] = ticker, str(cik).zfill(10)
+        summary["matched"] += 1
+        try:
+            payload = sec.get_json(f"{sec.BASE}/api/xbrl/companyfacts/CIK{cik}.json")
+            a = sec.analyze_company(ticker, cik, payload, prior_year=prior_year)
+            r["secStatus"] = a.get("status", "unknown")
+            r["secEarningsTTM"] = a.get("ttm")
+            prior = a.get("prior_fy")
+            r["secEarningsPrior"] = prior.get("value") if prior else None
+            r["secTTMEnd"] = a.get("ttm_end")
+            r["secTTMMethod"] = a.get("ttm_method")
+            r["secTTMStale"] = a.get("ttm_may_be_stale")
+            r["secGrowthPct"] = a.get("growth_pct")
+            if a.get("status") == "ok" and a.get("ttm") is not None:
+                summary["with_ttm"] += 1
+            if r["secEarningsPrior"] is not None:
+                summary["with_prior_year"] += 1
+            if a.get("status") != "ok":
+                r["secNote"] = "SEC kaydı bulundu; net kâr verisi dönem veya kapsam açısından yetersiz"
+            elif a.get("ttm_may_be_stale"):
+                r["secNote"] = "SEC TTM verisi son yayımlanan ara dönemden eski olabilir"
+        except Exception as exc:  # noqa: BLE001
+            r["secStatus"] = "request_error"
+            r["secNote"] = "SEC finansal verisi alınamadı"
+            summary["errors"] += 1
+            print(f"  SEC hata {r['name']} ({ticker}): {exc}", file=sys.stderr)
+        summary["checked"] += 1
+        if summary["checked"] % 50 == 0:
+            print(f"  [SEC tüm şirketler] {summary['checked']} eşleşen şirket kontrol edildi", flush=True)
+        # SEC fair-access sınırı altında kal: saniyede yaklaşık 6-7 istek.
+        time.sleep(0.15)
+    print(
+        "[SEC tüm şirketler] "
+        f"{summary['matched']} eşleşme; {summary['with_ttm']} TTM net kâr; "
+        f"{summary['with_prior_year']} {prior_year} mali yıl verisi; "
+        f"{summary['no_match']} eşleşme yok; {summary['errors']} istek hatası",
+        flush=True,
+    )
+    return summary
+
 # ---------------------------------------------------------------- ana akış
 def main():
     ap = argparse.ArgumentParser()
@@ -308,12 +531,15 @@ def main():
                 r["priorState"], r["priorVal"] = "ok", c["v"]
                 return
             try:
-                h = parse_history(get(TABS[tab]["hist"](r["slug"])))
+                h = parse_history(get(TABS[tab]["hist"](r["slug"])), "marketCap" if tab == "marketcap" else "earnings")
                 if not h:
                     raise RuntimeError("yıllık tablo yok")
                 if str(year - 1) in h:
                     r["priorState"], r["priorVal"] = "ok", h[str(year - 1)]
-                    if use_cache:
+                    if suspicious_prior(r):
+                        r["priorState"], r["priorVal"] = "error", None
+                        print(f"  {r['slug']}: önceki yıl değeri şüpheli, atlandı", file=sys.stderr)
+                    elif use_cache:
                         cache[key] = {"s": "ok", "v": h[str(year - 1)]}
                 else:
                     r["priorState"], r["priorVal"] = "missing", None
@@ -340,6 +566,9 @@ def main():
                       ensure_ascii=False, indent=1)
         if tab != "earnings":
             json.dump(cache, open(cache_path, "w", encoding="utf-8"))
+
+    print("[allcompanies] ABD iki CompaniesMarketCap listesi birleştiriliyor…", flush=True)
+    result["tabs"]["allcompanies"] = {"rows": collect_usa_all(year, workers=a.workers)}
 
     tpl = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
     blob = json.dumps(result, ensure_ascii=False).replace("</", "<\\/")
