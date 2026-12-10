@@ -217,6 +217,12 @@ function applyLanguage(){
  const en=state.lang==="en", dict=en?translations:reverseTranslations;
  document.documentElement.lang=state.lang;
  document.title=en?"Company Growth Tracker – Market Cap & Earnings":"Şirket Büyüme Takibi – Market Cap & Earnings";
+ if (typeof HISTORY_METRICS !== "undefined") {
+   document.querySelectorAll("#historyMetric option").forEach(opt=>{
+     const pair=HISTORY_METRICS[opt.value];
+     if(pair)opt.textContent=en?pair[1]:pair[0];
+   });
+ }
  const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
  let n;while(n=walk.nextNode()){
    if(!originalText.has(n))originalText.set(n,n.nodeValue);
