@@ -202,6 +202,17 @@ Object.assign(translations, {
 "Kaynak: SEC EDGAR CompanyFacts. Yıllar mali yıl bitiş tarihine göre gösterilir. Eksik veya SEC'te bulunmayan değerler boş bırakılır; tahmin edilmez.":"Source: SEC EDGAR CompanyFacts. Years are labeled by fiscal year-end date. Missing SEC values are left blank, never estimated."
 });
 Object.assign(reverseTranslations, Object.fromEntries(Object.entries(translations).map(([a,b])=>[b,a])));
+Object.assign(translations, {
+"Sıra":"Rank","Sembol":"Ticker","Güncel değer (USD)":"Current value (USD)",
+"değeri (USD)":"value (USD)","Fark (USD)":"Difference (USD)",
+"Geçen yıl sıra (tahmini)":"Previous-year rank (estimated)","SEC sembolü":"SEC ticker","Not":"Note",
+"sonu piyasa değeri":"year-end market cap","yıllık kâr":"annual profit",
+"Güncel değer: sitenin anlık listesi. Önceki yıl: şirketin yıllık tablosundaki":"Current value: live website list. Previous year: the annual table value for",
+"bitis yılı":"fiscal year ending","değerlerine göre tahmin edilir; havuz dışına düşmüş şirketler hesaba katılmadığı için “yeni girdi” sayısı biraz fazla çıkabilir. Havuzu büyütmek doğruluğu artırır.":"values are estimated from the pool; companies outside the pool are excluded, so the number of new entrants may be overstated. A larger pool improves accuracy.",
+"şirketin önceki yıl verisi alınamadı":"companies could not retrieve previous-year data",
+"update_data.py'yi tekrar çalıştırın; başarılı olanlar önbellekten gelir.":"Run update_data.py again; successful results are cached."
+});
+Object.assign(reverseTranslations, Object.fromEntries(Object.entries(translations).map(([a,b])=>[b,a])));
 function applyLanguage(){
  const en=state.lang==="en", dict=en?translations:reverseTranslations;
  document.documentElement.lang=state.lang;
@@ -502,11 +513,11 @@ function toCsv() {
   const tab = state.tab, d = state.data[tab]; if (!d) return;
   const rows = visibleRows(d, tab);
   const earn = tab === 'earnings';
-  const head = ['Sıra','Şirket','Sembol','Ülke','Güncel değer (USD)',`${d.year - 1} değeri (USD)`,'Fark (USD)','Değişim %','Durum','Geçen yıl sıra (tahmini)','Sıra değişimi','İlk 500'].concat(earn ? ['Kaynak', 'SEC sembolü', 'TTM dönem sonu', 'Not'] : []);
+  const head = state.lang === 'en' ? ['Rank','Company','Ticker','Country','Current value (USD)',`${d.year - 1} value (USD)`,'Difference (USD)','Change %','Status','Previous-year rank (estimated)','Rank change','Top 500'].concat(earn ? ['Source','SEC ticker','TTM period end','Note'] : []) : ['Sıra','Şirket','Sembol','Ülke','Güncel değer (USD)',`${d.year - 1} değeri (USD)`,'Fark (USD)','Değişim %','Durum','Geçen yıl sıra (tahmini)','Sıra değişimi','İlk 500'].concat(earn ? ['Kaynak', 'SEC sembolü', 'TTM dönem sonu', 'Not'] : []);
   const line = a => a.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';');
   const body = rows.map(r => line([r.rank, r.name, r.code, r.country, r.value, r.prior, r.diff,
-    r.change == null ? '' : (r.change * 100).toFixed(2).replace('.', ','), statusOf(r, tab).t.replace(/^[▲▼] /, ''),
-    r.priorRank, r.rankDelta, r.edge === 'entered' ? 'Yeni girdi' : r.edge === 'left' ? 'Çıktı' : ''].concat(
+    r.change == null ? '' : (r.change * 100).toFixed(2).replace('.', state.lang === 'en' ? '.' : ','), (state.lang === 'en' ? (translations[statusOf(r, tab).t.replace(/^[▲▼] /, '')] || statusOf(r, tab).t.replace(/^[▲▼] /, '')) : statusOf(r, tab).t.replace(/^[▲▼] /, '')),
+    r.priorRank, r.rankDelta, r.edge === 'entered' ? (state.lang === 'en' ? 'Entered' : 'Yeni girdi') : r.edge === 'left' ? (state.lang === 'en' ? 'Exited' : 'Çıktı') : ''].concat(
     earn ? [r.source === 'sec' ? 'SEC' : 'Site', r.secTicker || '', r.ttmEnd || '', r.secNote || ''] : [])));
   const blob = new Blob(['﻿' + [line(head), ...body].join('\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
