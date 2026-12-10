@@ -44,6 +44,8 @@ def _d(iso):
 def _pct(cur, prior):
     if cur is None or prior in (None, 0):
         return None
+    if abs(prior) < 0.01 * abs(cur):  # çok küçük tabandan yüzde anlamsız (örn. +80.000%)
+        return None
     return (cur - prior) / abs(prior) * 100
 
 

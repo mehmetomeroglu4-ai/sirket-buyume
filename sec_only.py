@@ -5,6 +5,7 @@ Piyasa değeri SEC'te olmadığı için sıralama net kâra göredir.
 """
 import json
 import os
+import re
 import sys
 import threading
 import time
@@ -49,7 +50,7 @@ def build_row(info, analysis):
     pf = analysis.get("prior_fy")
     prior = float(pf["value"]) if pf and pf.get("value") is not None else None
     diff = ttm - prior if prior is not None else None
-    pct = (diff / abs(prior) * 100) if prior not in (None, 0) else None
+    pct = (diff / abs(prior) * 100) if prior not in (None, 0) and abs(prior) >= 0.01 * abs(ttm) else None
     return {
         "name": pretty_name(analysis.get("company") or info["name"]),
         "ticker": info["ticker"], "cik": info["cik"], "country": "ABD",
@@ -83,6 +84,17 @@ def pretty_name(name):
             words.append("-".join(p[:1] + p[1:].lower() for p in w.split("-")))
     out = " ".join(words)
     return out[:1].upper() + out[1:]
+
+
+_FUND_RE = re.compile(
+    r"\bETF\b|Gold Trust|Silver Trust|Platinum|Palladium|Physical|Bitcoin|\bEther(eum)?\b|Zcash|Solana|"
+    r"\bXRP\b|Litecoin|Dogecoin|Commodity|Index Tracking|Oil Fund|Gasoline Fund|Natural Gas Fund|"
+    r"Currency ?Shares|Treasury Fund|\bBrent\b", re.I)
+
+
+def is_fund_like(name):
+    """Emtia/kripto fonu ve ETF gibi işletme olmayan kayıtlar (net 'kâr' = değer artışı)."""
+    return bool(_FUND_RE.search(name or ""))
 
 
 def select_top(rows, top):
@@ -137,7 +149,14 @@ def collect(prior_year=2025, workers=4, limit=None, top=3510, log=print):
             if n % 500 == 0:
                 log(f"  {n}/{len(companies)} (satır: {len(rows)})")
     stats["with_net_income"] = len(rows)
-    rows = select_top(rows, top)
+    kept = [r for r in rows if not is_fund_like(r["name"])]
+    stats["excluded_funds"] = len(rows) - len(kept)
+    rows = select_top(kept, top)
+    from datetime import date as _date
+    for r in rows:  # çeyreklik veri yıllıktan çok eskiyse (yarıyıllık raporlayanlar) gösterme
+        q = r.get("q")
+        if q and (_date.fromisoformat(r["ttmEnd"]) - _date.fromisoformat(q["last"]["end"])).days > 120:
+            r["q"] = None
     stats["rows"] = len(rows)
     stats["with_quarters"] = sum(1 for r in rows if r.get("q"))
     return rows, stats

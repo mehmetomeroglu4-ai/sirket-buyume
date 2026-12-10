@@ -62,5 +62,26 @@ class SelectTop(unittest.TestCase):
         self.assertEqual([r["rank"] for r in out], [1, 2, 3])
 
 
+class Funds(unittest.TestCase):
+    def test_fund_filter(self):
+        for n in ("Spdr Gold Trust", "iShares Bitcoin Trust ETF", "United States Oil Fund, LP", "Sprott Physical Silver Trust"):
+            self.assertTrue(so.is_fund_like(n), n)
+        for n in ("Digital Realty Trust, Inc.", "Northern Trust Corp", "Goldman Sachs Group, Inc.", "Energy Transfer LP", "Netflix, Inc."):
+            self.assertFalse(so.is_fund_like(n), n)
+
+    def test_tiny_base_pct_is_none(self):
+        a = {"status": "ok", "ttm": 838e6, "prior_fy": {"value": -0.5e6, "end": "2025-03-31"}, "company": "X"}
+        row = so.build_row({"cik": "1", "ticker": "X", "name": "x"}, a)
+        self.assertIsNone(row["pct"])
+        self.assertIsNotNone(row["diff"])
+
+
+class FiscalLabel(unittest.TestCase):
+    def test_week_52_53(self):
+        self.assertEqual(sec.fiscal_label("2026-01-03"), 2025)
+        self.assertEqual(sec.fiscal_label("2025-12-31"), 2025)
+        self.assertEqual(sec.fiscal_label("2025-09-27"), 2025)
+
+
 if __name__ == "__main__":
     unittest.main()

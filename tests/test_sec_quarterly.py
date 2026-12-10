@@ -59,5 +59,11 @@ class Quarters(unittest.TestCase):
         self.assertIsNone(sq.analyze_quarters({"facts": {}}))
 
 
+class TinyBase(unittest.TestCase):
+    def test_tiny_prior_has_no_pct(self):
+        self.assertIsNone(sq._pct(6.4e6, 8000))
+        self.assertAlmostEqual(sq._pct(60, 20), 200.0)
+
+
 if __name__ == "__main__":
     unittest.main()

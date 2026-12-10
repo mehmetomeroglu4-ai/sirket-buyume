@@ -70,6 +70,11 @@ def get_json(url, tries=3):
 
 
 # ------------------------------------------------------------ tarih yardımcıları
+def fiscal_label(end_iso):
+    """Mali yıl etiketi: bitişten 15 gün önceki tarihin yılı (3 Ocak 2026'da biten yıl = 2025)."""
+    return (date.fromisoformat(end_iso) - timedelta(days=15)).year
+
+
 def shift_year(iso):
     return (date.fromisoformat(iso) - timedelta(days=365)).isoformat()
 
@@ -175,7 +180,7 @@ def analyze_company(ticker, cik, payload, prior_year=None, today=None):
             prior_annual = f
     prior_fy = None
     if prior_year is not None:
-        same_year = [f for f in annuals if int(f["end"][:4]) == prior_year]
+        same_year = [f for f in annuals if fiscal_label(f["end"]) == prior_year]
         prior_fy = same_year[-1] if same_year else None
 
     interim = [f for f in periods
