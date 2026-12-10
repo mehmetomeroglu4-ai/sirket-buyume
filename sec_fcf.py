@@ -13,7 +13,8 @@ OCF_TAGS = ["NetCashProvidedByUsedInOperatingActivities",
 CAPEX_TAGS = ["PaymentsToAcquirePropertyPlantAndEquipment",
               "PaymentsToAcquireProductiveAssets",
               "PaymentsForCapitalImprovements",
-              "PaymentsToAcquireOtherPropertyPlantAndEquipment"]
+              "PaymentsToAcquireOtherPropertyPlantAndEquipment",
+              "PaymentsToAcquireOtherProductiveAssets"]
 
 _FIN_RE = re.compile(r"Bancorp|Bancshares|\bBanc\b|\bBank|Insurance|Assurance|Mortgage|Savings|Lending|Financial", re.I)
 

@@ -38,6 +38,11 @@ class Fcf(unittest.TestCase):
         r = sf.analyze_fcf(payload(OCF, cap, "PaymentsToAcquireProductiveAssets"), prior_year=2025, today=date(2026, 2, 1))
         self.assertEqual(r["fcf"], 60.0)
 
+    def test_other_productive_assets_tag(self):
+        r = sf.analyze_fcf(payload(OCF, CAP, "PaymentsToAcquireOtherProductiveAssets"), prior_year=2025, today=date(2026, 2, 1))
+        self.assertEqual(r["fcf"], 60.0)
+        self.assertEqual(r["tags"][1], "PaymentsToAcquireOtherProductiveAssets")
+
     def test_missing_capex_or_period_mismatch(self):
         p = {"facts": {"us-gaap": {"NetCashProvidedByUsedInOperatingActivities": {"units": {"USD": OCF}}}}}
         self.assertIsNone(sf.analyze_fcf(p, today=date(2026, 2, 1)))
