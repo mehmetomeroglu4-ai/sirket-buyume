@@ -1,0 +1,20 @@
+name: FCF capex tag diagnostic (read-only)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: sec-only-liste
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Diagnose
+        env:
+          SEC_USER_AGENT: "SirketBuyume/1.0 ${{ vars.SEC_CONTACT_EMAIL }}"
+        run: python scripts/fcf_diag.py
