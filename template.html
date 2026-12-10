@@ -371,6 +371,112 @@ function render() {
     (d.errors ? `<br><b class="bad">${d.errors} şirketin önceki yıl verisi alınamadı</b> (tabloda “hata”). update_data.py'yi tekrar çalıştırın; başarılı olanlar önbellekten gelir.` : '');
   applyLanguage();
 }
+
+const HISTORY_METRICS = {
+  revenue:["Ciro","Revenue"], net_income:["Net kâr","Net income"],
+  free_cash_flow:["Serbest nakit akışı","Free cash flow"],
+  gross_margin:["Brüt kâr marjı","Gross margin"],
+  operating_margin:["Faaliyet kâr marjı","Operating margin"],
+  net_margin:["Net kâr marjı","Net margin"],
+  total_assets:["Toplam varlıklar","Total assets"], total_debt:["Toplam borç","Total debt"],
+  equity:["Özkaynak","Equity"], cash:["Nakit","Cash"]
+};
+const HISTORY_COLORS=["#2563eb","#dc7a24","#15966b","#9b59b6"];
+function historyCompaniesList(){
+  return (state.data.earnings?.rows||[]).filter(r=>r.source==="sec" && r.historyAvailable).sort((a,b)=>a.name.localeCompare(b.name));
+}
+function historyLabel(key){
+  const pair=HISTORY_METRICS[key]||[key,key];
+  return state.lang==="en"?pair[1]:pair[0];
+}
+function historyNumber(value,key){
+  if(value==null||!Number.isFinite(value))return "—";
+  if(key.endsWith("_margin"))return (value*100).toLocaleString(state.lang==="en"?"en-US":"tr-TR",{maximumFractionDigits:1})+"%";
+  return money(value);
+}
+function renderHistory(){
+  const list=historyCompaniesList(), selected=state.historyCompanies;
+  $("#historyCompanyList").innerHTML=list.map(r=>'<option value="'+esc(r.name)+' ('+esc(r.secTicker||r.code)+')"></option>').join("");
+  $("#historySelected").innerHTML=selected.map((c,i)=>'<span class="history-chip">'+esc(c.name)+' ('+esc(c.secTicker||c.code)+') <button type="button" data-remove-history="'+i+'" aria-label="Remove">×</button></span>').join("");
+  $("#historySelected").querySelectorAll("[data-remove-history]").forEach(b=>b.addEventListener("click",()=>{state.historyCompanies.splice(Number(b.dataset.removeHistory),1);renderHistory();}));
+  const metric=$("#historyMetric").value, years=Number($("#historyYears").value), indexed=$("#historyIndexed").checked;
+  $("#historyChartTitle").textContent=historyLabel(metric)+" · "+years+(state.lang==="en"?" years":" yıl");
+  if(!selected.length){
+    $("#historyStatus").textContent=state.lang==="en"?"Choose a company to begin. You can compare up to 4 companies.":"Şirket seçerek başlayın. En fazla 4 şirket karşılaştırabilirsiniz.";
+    $("#historyChart").innerHTML="";$("#historyLegend").innerHTML="";$("#historyTable thead").innerHTML="";$("#historyTable tbody").innerHTML="";
+    return;
+  }
+  const pending=selected.filter(c=>!state.historyData[c.slug]);
+  if(pending.length){
+    $("#historyStatus").textContent=state.lang==="en"?"Loading SEC history…":"SEC geçmiş verileri yükleniyor…";
+    Promise.all(pending.map(async c=>{
+      const response=await fetch("history/"+encodeURIComponent(c.slug)+".json");
+      if(!response.ok)throw new Error(c.name+": HTTP "+response.status);
+      state.historyData[c.slug]=await response.json();
+    })).then(()=>renderHistory()).catch(err=>{
+      $("#historyStatus").textContent=(state.lang==="en"?"History data could not be loaded: ":"Geçmiş verisi yüklenemedi: ")+err.message;
+    });
+    return;
+  }
+  const cutoff=new Date().getFullYear()-years;
+  const series=selected.map(c=>{
+    const file=state.historyData[c.slug];
+    const points=(file.periods||[]).filter(p=>p.fiscal_year>=cutoff && p[metric]!=null).sort((a,b)=>a.period_end.localeCompare(b.period_end));
+    const base=points.length?points[0][metric]:null;
+    return {company:c,points:points.map(p=>({...p,plot:indexed&&base!==0?100*p[metric]/base:p[metric]}))};
+  });
+  const values=series.flatMap(x=>x.points.map(p=>p.plot)).filter(Number.isFinite);
+  if(!values.length){
+    $("#historyStatus").textContent=state.lang==="en"?"No SEC values were found for this metric and period.":"Bu gösterge ve dönem için SEC'te veri bulunamadı.";
+    $("#historyChart").innerHTML="";$("#historyLegend").innerHTML="";$("#historyTable tbody").innerHTML="";return;
+  }
+  $("#historyStatus").textContent=state.lang==="en"?"Source: SEC EDGAR annual filings. Fiscal year-end dates can differ by company.":"Kaynak: SEC EDGAR yıllık bildirimleri. Şirketlerin mali yıl bitiş tarihleri farklı olabilir.";
+  const min=Math.min(0,...values),max=Math.max(0,...values),span=max-min||1,W=900,H=320,L=70,R=24,T=18,B=42;
+  const yearsSet=[...new Set(series.flatMap(x=>x.points.map(p=>p.fiscal_year)))].sort((a,b)=>a-b);
+  const x=y=>L+(yearsSet.length<2?0:yearsSet.indexOf(y)/(yearsSet.length-1))*(W-L-R);
+  const yPos=v=>T+(max-v)/span*(H-T-B);
+  let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(historyLabel(metric))+' historical chart">';
+  for(let i=0;i<=4;i++){
+    const v=min+span*i/4, yy=yPos(v), label=indexed?Math.round(v):Math.round(v/1e9*10)/10+"B";
+    svg+='<line x1="'+L+'" y1="'+yy+'" x2="'+(W-R)+'" y2="'+yy+'" stroke="var(--line)"/><text x="'+(L-8)+'" y="'+(yy+4)+'" text-anchor="end" fill="var(--muted)" font-size="11">'+label+'</text>';
+  }
+  yearsSet.forEach((yr,i)=>{
+    if(i%Math.max(1,Math.ceil(yearsSet.length/10))===0||i===yearsSet.length-1)
+      svg+='<text x="'+x(yr)+'" y="'+(H-12)+'" text-anchor="middle" fill="var(--muted)" font-size="11">'+yr+'</text>';
+  });
+  series.forEach((item,i)=>{
+    const points=item.points.map(p=>x(p.fiscal_year)+","+yPos(p.plot)).join(" ");
+    if(points)svg+='<polyline fill="none" stroke="'+HISTORY_COLORS[i]+'" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="'+points+'"/>';
+    item.points.forEach(p=>{
+      svg+='<circle cx="'+x(p.fiscal_year)+'" cy="'+yPos(p.plot)+'" r="3.5" fill="'+HISTORY_COLORS[i]+'"><title>'+esc(item.company.name)+' · '+p.fiscal_year+': '+historyNumber(p[metric],metric)+'</title></circle>';
+    });
+  });
+  svg+='</svg>';$("#historyChart").innerHTML=svg;
+  $("#historyLegend").innerHTML=series.map((item,i)=>'<span><i style="background:'+HISTORY_COLORS[i]+'"></i>'+esc(item.company.name)+'</span>').join("");
+  $("#historyTable thead").innerHTML='<tr><th class="l">'+(state.lang==="en"?"Fiscal year":"Mali yıl")+'</th>'+series.map(item=>'<th>'+esc(item.company.name)+'</th>').join("")+'</tr>';
+  $("#historyTable tbody").innerHTML=yearsSet.slice().reverse().map(yr=>{
+    return '<tr><td class="l">'+yr+'</td>'+series.map(item=>{
+      const point=item.points.find(p=>p.fiscal_year===yr);
+      return '<td>'+(point?historyNumber(point[metric],metric):"—")+(point?'<div class="note">'+esc(point.period_end)+'</div>':"")+'</td>';
+    }).join("")+'</tr>';
+  }).join("");
+}
+$("#historyAdd").addEventListener("click",()=>{
+  const raw=$("#historyCompany").value.trim().toLowerCase();
+  const company=historyCompaniesList().find(r=>(r.name+" ("+(r.secTicker||r.code)+")").toLowerCase()===raw||r.name.toLowerCase()===raw||(r.secTicker||r.code).toLowerCase()===raw);
+  if(!company){
+    $("#historyStatus").textContent=state.lang==="en"?"Choose a company with available SEC history.":"SEC geçmiş verisi bulunan bir şirket seçin.";
+    return;
+  }
+  if(state.historyCompanies.some(r=>r.slug===company.slug))return;
+  if(state.historyCompanies.length>=4){
+    $("#historyStatus").textContent=state.lang==="en"?"You can compare up to 4 companies.":"En fazla 4 şirket karşılaştırabilirsiniz.";
+    return;
+  }
+  state.historyCompanies.push(company);$("#historyCompany").value="";renderHistory();
+});
+["historyYears","historyMetric","historyIndexed"].forEach(id=>$("#"+id).addEventListener("change",renderHistory));
+
 function setStatus(msg, err = false) { const s = $('#status'); s.textContent = msg; s.className = err ? 'err' : ''; }
 
 
