@@ -248,7 +248,7 @@ async function forumRender(root){
    f.innerHTML=`<div class="community-card community-form" style="max-width:none;margin:14px 0"><form id="fNewForm"><label>Kategori</label><select>${CATS.map(c=>`<option>${esc(c)}</option>`).join('')}</select><label>Başlık</label><input required minlength="5" maxlength="140"><label>Mesaj</label><textarea required maxlength="5000"></textarea><button class="community-primary" type="submit" style="margin-top:14px">Yayınla</button> <span class="community-muted" id="fErr"></span></form></div>`;
    f.querySelector('#fNewForm').onsubmit=async e=>{e.preventDefault(); const el=e.target, btn=el.querySelector('button'); btn.disabled=true;
     const {error}=await sb.from('topics').insert({category:el.querySelector('select').value,title:el.querySelector('input').value.trim(),body:el.querySelector('textarea').value.trim()});
-    if(error){ f.querySelector('#fErr').textContent='Konu açılamadı. Başlık en az 5 karakter olmalı.'; btn.disabled=false; return; } fMsg='Konu yayınlandı.'; communityRender(); }; };
+    if(error){ f.querySelector('#fErr').textContent='Konu açılamadı. '+(el.querySelector('input').value.trim().length<5?'Başlık en az 5 karakter olmalı. ':'')+'Teknik ayrıntı: '+(error.code||'')+' '+(error.message||''); btn.disabled=false; return; } fMsg='Konu yayınlandı.'; communityRender(); }; };
  }catch(e){ console.warn(e); root.innerHTML='<div class="community-shell"><div class="community-notice">Forum yüklenemedi. Forum tabloları henüz kurulmamış olabilir.<br><br>Teknik ayrıntı: '+esc((e&&(e.code||''))+' '+(e&&(e.message||e))+' '+(e&&e.hint||''))+'</div></div>'; } }
 async function topicView(root){
  const [{data:t,error:e1},{data:cs,error:e2},{data:ls,error:e3}]=await Promise.all([
