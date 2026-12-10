@@ -482,11 +482,17 @@ function renderHistory(){
   });
   svg+='</svg>';$("#historyChart").innerHTML=svg;
   $("#historyLegend").innerHTML=series.map((item,i)=>'<span><i style="background:'+HISTORY_COLORS[i]+'"></i>'+esc(item.company.name)+'</span>').join("");
-  $("#historyTable thead").innerHTML='<tr><th class="l">'+(state.lang==="en"?"Fiscal year":"Mali yıl")+'</th>'+series.map(item=>'<th>'+esc(item.company.name)+'</th>').join("")+'</tr>';
+  $("#historyTable thead").innerHTML='<tr><th class="l" rowspan="2">'+(state.lang==="en"?"Fiscal year":"Mali yıl")+'</th>'+series.map(item=>'<th colspan="2">'+esc(item.company.name)+'</th>').join("")+'</tr><tr>'+series.map(()=>'<th>'+(state.lang==="en"?"Value":"Değer")+'</th><th>'+(state.lang==="en"?"YoY change":"Yıllık değişim")+'</th>').join("")+'</tr>';
   $("#historyTable tbody").innerHTML=yearsSet.slice().reverse().map(yr=>{
     return '<tr><td class="l">'+yr+'</td>'+series.map(item=>{
       const point=item.points.find(p=>p.fiscal_year===yr);
-      return '<td>'+(point?historyNumber(point[metric],metric):"—")+(point?'<div class="note">'+esc(point.period_end)+'</div>':"")+'</td>';
+      const previous=item.points.find(p=>p.fiscal_year===yr-1);
+      let change="—";
+      if(point&&previous&&previous[metric]!==0){
+        const delta=metric.endsWith("_margin")?(point[metric]-previous[metric])*100:((point[metric]-previous[metric])/Math.abs(previous[metric]))*100;
+        change=(delta>0?"+":"")+delta.toLocaleString(state.lang==="en"?"en-US":"tr-TR",{maximumFractionDigits:1})+(metric.endsWith("_margin")?" pp":"%");
+      }
+      return '<td>'+(point?historyNumber(point[metric],metric):"—")+(point?'<div class="note">'+esc(point.period_end)+'</div>':"")+'</td><td>'+change+'</td>';
     }).join("")+'</tr>';
   }).join("");
 }
