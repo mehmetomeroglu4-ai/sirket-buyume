@@ -231,6 +231,108 @@ def analyze_company(ticker, cik, payload, prior_year=None, today=None):
     }
 
 
+# ------------------------------------------------------------ 20 yıllık finansal geçmiş
+HISTORY_TAGS = {
+    "revenue": [("us-gaap", "RevenueFromContractWithCustomerExcludingAssessedTax"),
+                ("us-gaap", "Revenues"), ("us-gaap", "SalesRevenueNet"),
+                ("us-gaap", "RevenueFromContractWithCustomerIncludingAssessedTax"),
+                ("ifrs-full", "Revenue")],
+    "gross_profit": [("us-gaap", "GrossProfit")],
+    "operating_income": [("us-gaap", "OperatingIncomeLoss")],
+    "net_income": CONCEPTS,
+    "operating_cash_flow": [("us-gaap", "NetCashProvidedByUsedInOperatingActivities"),
+                            ("us-gaap", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations")],
+    "capital_expenditures": [("us-gaap", "PaymentsToAcquirePropertyPlantAndEquipment")],
+    "total_assets": [("us-gaap", "Assets")],
+    "total_liabilities": [("us-gaap", "Liabilities")],
+    "equity": [("us-gaap", "StockholdersEquity"),
+               ("us-gaap", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest")],
+    "cash": [("us-gaap", "CashAndCashEquivalentsAtCarryingValue"),
+             ("us-gaap", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents")],
+    "long_term_debt_current": [("us-gaap", "LongTermDebtCurrent")],
+    "long_term_debt_noncurrent": [("us-gaap", "LongTermDebtNoncurrent")],
+    "short_term_borrowings": [("us-gaap", "ShortTermBorrowings")],
+}
+
+
+def extract_historical_financials(payload, ticker, cik, years=20, today=None):
+    """Extract up to 20 years of annual USD facts from SEC companyfacts.
+
+    Flow metrics use annual 10-K/20-F/40-F durations; balance-sheet metrics
+    use instant facts from those annual filings. Missing concepts remain null.
+    """
+    today = today or date.today()
+    root = payload.get("facts", {})
+    selected = {}
+
+    for metric, concepts in HISTORY_TAGS.items():
+        best = []
+        best_freshness = ("0000-00-00", "")
+        for taxonomy, tag in concepts:
+            concept = root.get(taxonomy, {}).get(tag)
+            if not concept:
+                continue
+            facts = []
+            for unit, entries in concept.get("units", {}).items():
+                if unit != "USD":
+                    continue
+                for fact in entries:
+                    if fact.get("form") not in ANNUAL_FORMS:
+                        continue
+                    end = fact.get("end")
+                    if not end:
+                        continue
+                    days = duration_days(fact)
+                    if metric in ("total_assets", "total_liabilities", "equity", "cash",
+                                  "long_term_debt_current", "long_term_debt_noncurrent",
+                                  "short_term_borrowings"):
+                        if fact.get("start") or days is not None:
+                            continue
+                    elif days is None or not 330 <= days <= 400:
+                        continue
+                    facts.append(fact)
+            if not facts:
+                continue
+            latest = max(facts, key=lambda x: (x.get("end", ""), x.get("filed", "")))
+            freshness = (latest.get("end", ""), latest.get("filed", ""))
+            if freshness > best_freshness:
+                best, best_freshness = facts, freshness
+        by_end = {}
+        for fact in best:
+            end = fact["end"]
+            old = by_end.get(end)
+            if old is None or fact.get("filed", "") > old.get("filed", ""):
+                by_end[end] = fact
+        selected[metric] = {end: float(fact["val"]) for end, fact in by_end.items()
+                            if fact.get("val") is not None}
+
+    all_ends = sorted({end for values in selected.values() for end in values})
+    cutoff = today.year - years
+    periods = []
+    for end in all_ends:
+        if int(end[:4]) < cutoff:
+            continue
+        row = {"fiscal_year": int(end[:4]), "period_end": end}
+        for metric, values in selected.items():
+            row[metric] = values.get(end)
+        ocf, capex = row.get("operating_cash_flow"), row.get("capital_expenditures")
+        row["free_cash_flow"] = (ocf - abs(capex)) if ocf is not None and capex is not None else None
+        revenue, gross, operating, net = (row.get("revenue"), row.get("gross_profit"),
+                                          row.get("operating_income"), row.get("net_income"))
+        row["gross_margin"] = gross / revenue if gross is not None and revenue else None
+        row["operating_margin"] = operating / revenue if operating is not None and revenue else None
+        row["net_margin"] = net / revenue if net is not None and revenue else None
+        debt_parts = [row.get("long_term_debt_current"),
+                      row.get("long_term_debt_noncurrent"), row.get("short_term_borrowings")]
+        row["total_debt"] = (row["long_term_debt_current"] + row["long_term_debt_noncurrent"] + (row["short_term_borrowings"] or 0)) if row["long_term_debt_current"] is not None and row["long_term_debt_noncurrent"] is not None else None
+        periods.append(row)
+
+    return {"ticker": ticker, "cik": str(cik).zfill(10),
+            "company": payload.get("entityName"), "source": "SEC EDGAR companyfacts",
+            "period_type": "annual_fiscal_year", "years_requested": years,
+            "periods": periods}
+
+
 # ------------------------------------------------------------ eşleştirme
 _SUFFIX = {"inc", "incorporated", "corp", "corporation", "co", "company", "ltd",
            "limited", "plc", "sa", "nv", "ag", "llc", "lp", "the", "holdings",
