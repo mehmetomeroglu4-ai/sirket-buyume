@@ -4,6 +4,13 @@ name: Sirket Verilerini Guncelle
 on:
   workflow_dispatch:
 
+  push:
+    branches:
+      - sec-edgar-gelistirme
+    paths-ignore:
+      - "docs/**"
+      - "prior_cache.json"
+
   schedule:
     - cron: "0 3 * * *"
 
