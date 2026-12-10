@@ -70,6 +70,22 @@
   summary{cursor:pointer;font-weight:600}
   pre{background:var(--bg);border:1px solid var(--line);padding:10px;border-radius:8px;overflow:auto;font-size:12px}
   .note{color:var(--muted);font-size:12.5px;margin-top:10px}
+  .history-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+  .history-toolbar label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:12px}
+  .history-toolbar input[list]{min-width:210px}
+  .history-check{flex-direction:row!important;align-items:center;padding:8px 0}
+  .history-selected{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .history-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;background:var(--accent-bg);border-radius:99px;font-weight:600}
+  .history-chip button{padding:1px 6px;border:0;background:transparent}
+  .history-chart-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+  .history-chart{width:100%;min-height:300px;overflow:auto}
+  .history-chart svg{width:100%;min-width:600px;height:320px;display:block}
+  .history-legend{display:flex;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:12px;margin-top:8px}
+  .history-legend span{display:inline-flex;align-items:center;gap:5px}
+  .history-legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .history-table-wrap{max-height:60vh}
+  #historyTable{min-width:700px}
+  [hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -82,6 +98,7 @@
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="tab-marketcap" aria-selected="true" data-tab="marketcap">Market Cap</button>
     <button class="tab" role="tab" id="tab-earnings" aria-selected="false" data-tab="earnings">Earnings</button>
+    <button class="tab" role="tab" id="tab-history" aria-selected="false" data-tab="history">Finansal Geçmiş &amp; Karşılaştırma</button>
   </div>
 
   <div class="bar">
@@ -115,8 +132,26 @@
   </div>
 
   <p class="note" id="foot"></p>
-
-  
+  <section id="historyPanel" hidden>
+    <div class="history-toolbar">
+      <label>Şirket ekle<input id="historyCompany" list="historyCompanyList" placeholder="Şirket adı veya sembol" autocomplete="off"><datalist id="historyCompanyList"></datalist></label>
+      <button id="historyAdd" class="primary">Karşılaştırmaya ekle</button>
+      <label>Gösterilecek dönem<select id="historyYears"><option value="10">10 yıl</option><option value="15">15 yıl</option><option value="20" selected>20 yıl</option></select></label>
+      <label>Finansal gösterge<select id="historyMetric">
+        <option value="revenue">Ciro / Revenue</option><option value="net_income">Net kâr / Net income</option>
+        <option value="free_cash_flow">Serbest nakit akışı / Free cash flow</option>
+        <option value="gross_margin">Brüt kâr marjı / Gross margin</option><option value="operating_margin">Faaliyet kâr marjı / Operating margin</option>
+        <option value="net_margin">Net kâr marjı / Net margin</option><option value="total_assets">Toplam varlıklar / Total assets</option>
+        <option value="total_debt">Toplam borç / Total debt</option><option value="equity">Özkaynak / Equity</option><option value="cash">Nakit / Cash</option>
+      </select></label>
+      <label class="history-check"><input id="historyIndexed" type="checkbox"> İlk yıl = 100 (büyüme karşılaştırması)</label>
+    </div>
+    <div class="history-selected" id="historySelected"></div>
+    <p class="note" id="historyStatus" aria-live="polite">Şirket seçerek başlayın. En fazla 4 şirket karşılaştırabilirsiniz.</p>
+    <div class="history-chart-card"><strong id="historyChartTitle">20 yıllık finansal performans</strong><div id="historyLegend" class="history-legend"></div><div id="historyChart" class="history-chart"></div></div>
+    <div class="wrap history-table-wrap"><table id="historyTable"><thead></thead><tbody></tbody></table></div>
+    <p class="note">Kaynak: SEC EDGAR CompanyFacts. Yıllar mali yıl bitiş tarihine göre gösterilir. Eksik veya SEC'te bulunmayan değerler boş bırakılır; tahmin edilmez.</p>
+  </section>
 </main>
 
 <script>
