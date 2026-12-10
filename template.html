@@ -184,6 +184,24 @@ const translations = {
 "Yalnızca SEC kaynaklı":"SEC data only","SEC dışı (site verisi)":"Non-SEC (website data)"
 };
 const reverseTranslations = Object.fromEntries(Object.entries(translations).map(([a,b])=>[b,a]));
+Object.assign(translations, {
+"Finansal Geçmiş & Karşılaştırma":"Financial History & Comparison",
+"Şirket ekle":"Add company","Şirket adı veya sembol":"Company name or ticker",
+"Karşılaştırmaya ekle":"Add to comparison","Gösterilecek dönem":"Period",
+"10 yıl":"10 years","15 yıl":"15 years","20 yıl":"20 years",
+"Finansal gösterge":"Financial metric",
+"İlk yıl = 100 (büyüme karşılaştırması)":"First year = 100 (indexed performance)",
+"20 yıllık finansal performans":"20-year financial performance",
+"Şirket seçerek başlayın. En fazla 4 şirket karşılaştırabilirsiniz.":"Choose a company to begin. You can compare up to 4 companies.",
+"SEC geçmiş verileri yükleniyor…":"Loading SEC history…",
+"Bu gösterge ve dönem için SEC'te veri bulunamadı.":"No SEC values were found for this metric and period.",
+"Kaynak: SEC EDGAR yıllık bildirimleri. Şirketlerin mali yıl bitiş tarihleri farklı olabilir.":"Source: SEC EDGAR annual filings. Fiscal year-end dates can differ by company.",
+"SEC geçmiş verisi bulunan bir şirket seçin.":"Choose a company with available SEC history.",
+"En fazla 4 şirket karşılaştırabilirsiniz.":"You can compare up to 4 companies.",
+"Mali yıl":"Fiscal year",
+"Kaynak: SEC EDGAR CompanyFacts. Yıllar mali yıl bitiş tarihine göre gösterilir. Eksik veya SEC'te bulunmayan değerler boş bırakılır; tahmin edilmez.":"Source: SEC EDGAR CompanyFacts. Years are labeled by fiscal year-end date. Missing SEC values are left blank, never estimated."
+});
+Object.assign(reverseTranslations, Object.fromEntries(Object.entries(translations).map(([a,b])=>[b,a])));
 function applyLanguage(){
  const en=state.lang==="en", dict=en?translations:reverseTranslations;
  document.documentElement.lang=state.lang;
@@ -246,7 +264,7 @@ function statusOf(r, tab) {
 }
 
 /* ---------- Biçimlendirme ---------- */
-const nf = (v, d = 2) => v.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const nf = (v, d = 2) => v.toLocaleString(state.lang === 'en' ? 'en-US' : 'tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
 function money(v) {
   if (v == null) return '—';
   const a = Math.abs(v), s = v < 0 ? '-' : '';
