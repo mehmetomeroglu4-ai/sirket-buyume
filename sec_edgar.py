@@ -320,7 +320,7 @@ def extract_historical_financials(payload, ticker, cik, years=20, today=None):
         row["net_margin"] = net / revenue if net is not None and revenue else None
         debt_parts = [row.get("long_term_debt_current"),
                       row.get("long_term_debt_noncurrent"), row.get("short_term_borrowings")]
-        row["total_debt"] = sum(debt_parts) if any(x is not None for x in debt_parts) else None
+        row["total_debt"] = sum(x for x in debt_parts if x is not None) if any(x is not None for x in debt_parts) else None
         periods.append(row)
 
     return {"ticker": ticker, "cik": str(cik).zfill(10),
