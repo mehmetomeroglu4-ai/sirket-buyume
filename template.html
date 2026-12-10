@@ -425,13 +425,14 @@ function historyNumber(value,key){
 }
 function renderHistory(){
   const list=historyCompaniesList(), selected=state.historyCompanies;
+  $("#historyCompany").disabled=list.length===0; $("#historyAdd").disabled=list.length===0;
   $("#historyCompanyList").innerHTML=list.map(r=>'<option value="'+esc(r.name)+' ('+esc(r.secTicker||r.code)+')"></option>').join("");
   $("#historySelected").innerHTML=selected.map((c,i)=>'<span class="history-chip">'+esc(c.name)+' ('+esc(c.secTicker||c.code)+') <button type="button" data-remove-history="'+i+'" aria-label="Remove">×</button></span>').join("");
   $("#historySelected").querySelectorAll("[data-remove-history]").forEach(b=>b.addEventListener("click",()=>{state.historyCompanies.splice(Number(b.dataset.removeHistory),1);renderHistory();}));
   const metric=$("#historyMetric").value, years=Number($("#historyYears").value), indexed=$("#historyIndexed").checked;
   $("#historyChartTitle").textContent=historyLabel(metric)+" · "+years+(state.lang==="en"?" years":" yıl");
   if(!selected.length){
-    $("#historyStatus").textContent=state.lang==="en"?"Choose a company to begin. You can compare up to 4 companies.":"Şirket seçerek başlayın. En fazla 4 şirket karşılaştırabilirsiniz.";
+    $("#historyStatus").textContent=list.length===0?(state.lang==="en"?"No SEC historical datasets are available yet. The data build must finish first.":"Henüz SEC geçmiş veri dosyası bulunmuyor. Önce veri oluşturma işleminin tamamlanması gerekiyor."):(state.lang==="en"?"Choose a company to begin. You can compare up to 4 companies.":"Şirket seçerek başlayın. En fazla 4 şirket karşılaştırabilirsiniz.");
     $("#historyChart").innerHTML="";$("#historyLegend").innerHTML="";$("#historyTable thead").innerHTML="";$("#historyTable tbody").innerHTML="";
     return;
   }
