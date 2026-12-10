@@ -20,6 +20,9 @@
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   header{padding:20px 24px 8px}
+  .header-main{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1500px;margin:0 auto}
+  .language-switch{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:600}
+  @media(max-width:600px){.header-main{align-items:flex-start;flex-direction:column}main{padding:0 12px 28px}.tabs{overflow:auto}.tab{white-space:nowrap}}
   h1{margin:0 0 4px;font-size:22px}
   .sub{color:var(--muted);margin:0}
   main{padding:0 24px 40px;max-width:1500px;margin:0 auto}
@@ -71,7 +74,7 @@
 </head>
 <body>
 <header>
-  <h1>Şirket Büyüme Takibi</h1>
+  <div class="header-main"><h1>Şirket Büyüme Takibi</h1><label class="language-switch"><span>Dil / Language</span><select id="language" aria-label="Language"><option value="tr">Türkçe</option><option value="en">English</option></select></label></div>
   <p class="sub">Veri kaynağı: companiesmarketcap.com (Earnings sekmesi: mümkün olan şirketlerde SEC EDGAR resmî verisi) · Karşılaştırma: güncel değer ↔ bir önceki yılın sonu</p>
 </header>
 
@@ -136,6 +139,36 @@ const TABS = {
 const SKIP_SLUGS = new Set(['page','time-machine','total-marketcap','de','fr','eur','inr','gbp','cad','aud','nzd','hkd','sgd']);
 
 const $ = s => document.querySelector(s);
+const originalText = new WeakMap();
+const translations = {
+"Şirket Büyüme Takibi":"Company Growth Tracker","Veri kaynağı:":"Data source:","(Earnings sekmesi: mümkün olan şirketlerde SEC EDGAR resmî verisi)":"(Earnings tab: official SEC EDGAR data where available)","Karşılaştırma: güncel değer ↔ bir önceki yılın sonu":"Comparison: current value ↔ previous year-end",
+"Göster":"Show","İlk 500":"Top 500","Tüm havuz":"All companies","Artanlar":"Gainers","Düşenler":"Decliners","İlk 500'e girenler":"Entered Top 500","İlk 500'den çıkanlar":"Left Top 500","Zarar edenler (güncel)":"Currently loss-making","Yalnızca SEC kaynaklı":"SEC data only","SEC dışı (site verisi)":"Non-SEC (website data)","Şirket / sembol / ülke ara…":"Search company / ticker / country…","CSV indir":"Download CSV","Yükleniyor…":"Loading…",
+"Şirket":"Company","Ülke":"Country","Güncel piyasa değeri":"Current market cap","Güncel kâr (TTM)":"Current profit (TTM)","Fark":"Difference","Değişim %":"Change %","Durum":"Status","Kâr/Zarar":"Profit/Loss","Kaynak":"Source","Geçen yıl sıra*":"Previous-year rank*","Sıra değişimi":"Rank change","Değer kazanan":"Gainers","Kârı artan":"Profit increased","Değer kaybeden":"Decliners","Kârı azalan":"Profit decreased","Toplam değişim":"Total change","Medyan değişim":"Median change","şirket başına":"per company","Zarar eden (güncel)":"Currently loss-making","SEC kaynaklı":"SEC sourced","şirket hesaplandı":"companies calculated","ilk 500 içinde":"within Top 500","Yeni girdi":"Entered","Çıktı":"Exited","Yeni":"New","hata":"error","Kâr":"Profit","Zarar":"Loss","Veri yok. update_data.py çalıştırılmamış.":"No data. update_data.py has not been run.",
+"Değer kazandı":"Value increased","Değer kaybetti":"Value decreased","Zarardan kâra":"Turned profitable","Zarara geçti":"Became loss-making","Zarar azaldı":"Loss narrowed","Zarar arttı":"Loss increased","Kâr arttı":"Profit increased","Kâr azaldı":"Profit decreased","Site":"Website","veri tarihi":"data date","şirket":"companies",
+"geçen yıl sonunda 500 dışındaydı / verisi yoktu":"outside the Top 500 / no data at previous year-end","geçen yıl ilk 500'deydi, şimdi dışında":"was in the Top 500 last year, now outside","önceki yıl dönem sonu":"previous-year period end","TTM dönem sonu":"TTM period end","Resmî SEC verisi kullanılamadı; companiesmarketcap.com değeri":"Official SEC data unavailable; companiesmarketcap.com value shown",
+"Yalnızca SEC kaynaklı":"SEC data only","SEC dışı (site verisi)":"Non-SEC (website data)"
+};
+const reverseTranslations = Object.fromEntries(Object.entries(translations).map(([a,b])=>[b,a]));
+function applyLanguage(){
+ const en=state.lang==="en", dict=en?translations:reverseTranslations;
+ document.documentElement.lang=state.lang;
+ document.title=en?"Company Growth Tracker – Market Cap & Earnings":"Şirket Büyüme Takibi – Market Cap & Earnings";
+ const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ let n;while(n=walk.nextNode()){
+   if(!originalText.has(n))originalText.set(n,n.nodeValue);
+   let v=originalText.get(n);
+   for(const [a,b] of Object.entries(dict)) v=v.split(a).join(b);
+   n.nodeValue=v;
+ }
+ document.querySelectorAll("input[placeholder]").forEach(el=>{
+   if(!el.dataset.originalPlaceholder)el.dataset.originalPlaceholder=el.placeholder;
+   const p=el.dataset.originalPlaceholder;el.placeholder=en?(translations[p]||p):(reverseTranslations[p]||p);
+ });
+ document.querySelectorAll("option").forEach(el=>{
+   if(!el.dataset.originalLabel)el.dataset.originalLabel=el.textContent;
+   const p=el.dataset.originalLabel;el.textContent=en?(translations[p]||p):(reverseTranslations[p]||p);
+ });
+}
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -144,7 +177,8 @@ const state = {
   data: {},
   sort: { marketcap: { key: 'rank', dir: 1 }, earnings: { key: 'rank', dir: 1 } },
   preferred: 0,
-  running: null
+  running: null,
+  lang: (localStorage.getItem('company-growth-language') || ((navigator.language || 'tr').toLowerCase().startsWith('en') ? 'en' : 'tr'))
 };
 
 /* ---------- Hesaplama ---------- */
@@ -297,6 +331,7 @@ function render() {
       : `Güncel değer: sitenin anlık listesi. Önceki yıl: şirketin yıllık tablosundaki <b>${yr - 1}</b> satırı. `) +
     `<br>*Geçen yıl sırası, çekilen havuz (${d.rows.length} şirket) içindeki ${yr - 1} değerlerine göre tahmin edilir; havuz dışına düşmüş şirketler hesaba katılmadığı için “yeni girdi” sayısı biraz fazla çıkabilir. Havuzu büyütmek doğruluğu artırır.` +
     (d.errors ? `<br><b class="bad">${d.errors} şirketin önceki yıl verisi alınamadı</b> (tabloda “hata”). update_data.py'yi tekrar çalıştırın; başarılı olanlar önbellekten gelir.` : '');
+  applyLanguage();
 }
 function setStatus(msg, err = false) { const s = $('#status'); s.textContent = msg; s.className = err ? 'err' : ''; }
 
@@ -324,6 +359,8 @@ document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () =>
   showStatus(); render();
 }));
 $('#btnCsv').addEventListener('click', toCsv);
+$('#language').value=state.lang;
+$('#language').addEventListener('change',e=>{state.lang=e.target.value;localStorage.setItem('company-growth-language',state.lang);applyLanguage();render();showStatus();});
 $('#filter').addEventListener('change', render);
 $('#q').addEventListener('input', render);
 $('#tbl thead').addEventListener('click', e => {
@@ -351,6 +388,7 @@ if (!state.data.marketcap && state.data.earnings) {
   state.tab = 'earnings';
   document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x.dataset.tab === 'earnings'));
 }
+applyLanguage();
 showStatus();
 render();
 </script>
