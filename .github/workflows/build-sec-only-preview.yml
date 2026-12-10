@@ -1,6 +1,9 @@
 name: Build SEC-only US list preview
 
 on:
+  push:
+    paths:
+      - ".github/workflows/build-sec-only-preview.yml"
   workflow_dispatch:
     inputs:
       limit:
