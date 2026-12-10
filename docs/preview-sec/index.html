@@ -241,7 +241,7 @@ async function forumRender(root){
    f.querySelector('#fNewForm').onsubmit=async e=>{e.preventDefault(); const el=e.target, btn=el.querySelector('button'); btn.disabled=true;
     const {error}=await sb.from('topics').insert({category:el.querySelector('select').value,title:el.querySelector('input').value.trim(),body:el.querySelector('textarea').value.trim()});
     if(error){ f.querySelector('#fErr').textContent='Konu açılamadı. Başlık en az 5 karakter olmalı.'; btn.disabled=false; return; } fMsg='Konu yayınlandı.'; communityRender(); }; };
- }catch(e){ console.warn(e); root.innerHTML='<div class="community-shell"><div class="community-notice">Forum yüklenemedi. Forum tabloları henüz kurulmamış olabilir.</div></div>'; } }
+ }catch(e){ console.warn(e); root.innerHTML='<div class="community-shell"><div class="community-notice">Forum yüklenemedi. Forum tabloları henüz kurulmamış olabilir.<br><br>Teknik ayrıntı: '+esc((e&&(e.code||''))+' '+(e&&(e.message||e))+' '+(e&&e.hint||''))+'</div></div>'; } }
 async function topicView(root){
  const [{data:t,error:e1},{data:cs,error:e2},{data:ls,error:e3}]=await Promise.all([
   sb.from('topics').select('id,user_id,username,category,title,body,created_at').eq('id',fTopic).single(),
