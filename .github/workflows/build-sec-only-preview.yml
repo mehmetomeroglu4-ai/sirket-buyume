@@ -24,7 +24,7 @@ jobs:
       - name: Checkout SEC-only branch as source
         uses: actions/checkout@v4
         with:
-          ref: sec-only-liste
+          ref: preview-sec-financial-history
           path: preview-source
       - uses: actions/setup-python@v5
         with:
@@ -47,7 +47,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/preview-sec/index.html docs/preview-sec/data.json
+          git add docs/preview-sec/
           if git diff --cached --quiet; then
             echo "unchanged"
           else
