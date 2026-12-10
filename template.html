@@ -213,6 +213,8 @@ const state = {
   sort: { marketcap: { key: 'rank', dir: 1 }, earnings: { key: 'rank', dir: 1 } },
   preferred: 0,
   running: null,
+  historyCompanies: [],
+  historyData: {},
   lang: (localStorage.getItem('company-growth-language') || ((navigator.language || 'tr').toLowerCase().startsWith('en') ? 'en' : 'tr'))
 };
 
@@ -304,6 +306,7 @@ function visibleRows(d, tab) {
 }
 function render() {
   const tab = state.tab, d = state.data[tab];
+  if (tab === 'history') return;
   document.querySelectorAll('#filter option[data-earn]').forEach(o => { o.hidden = o.disabled = tab !== 'earnings'; });
   if (tab !== 'earnings' && ['sec', 'nosec'].includes($('#filter').value)) $('#filter').value = 'top500';
   const cols = columns(tab);
@@ -391,11 +394,14 @@ function toCsv() {
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
   state.tab = b.dataset.tab;
   document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x === b));
-  showStatus(); render();
+  const history = state.tab === 'history';
+  ['.bar', '#status', '#cards', '.wrap', '#foot'].forEach(sel => { const el = $(sel); if (el) el.hidden = history; });
+  $('#historyPanel').hidden = !history;
+  if (history) renderHistory(); else { showStatus(); render(); }
 }));
 $('#btnCsv').addEventListener('click', toCsv);
 $('#language').value=state.lang;
-$('#language').addEventListener('change',e=>{state.lang=e.target.value;localStorage.setItem('company-growth-language',state.lang);applyLanguage();render();showStatus();});
+$('#language').addEventListener('change',e=>{state.lang=e.target.value;localStorage.setItem('company-growth-language',state.lang);applyLanguage();if(state.tab==='history')renderHistory();else{showStatus();render();}});
 $('#filter').addEventListener('change', render);
 $('#q').addEventListener('input', render);
 $('#tbl thead').addEventListener('click', e => {
