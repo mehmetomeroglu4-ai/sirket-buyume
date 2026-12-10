@@ -201,6 +201,16 @@ Object.assign(translations, {
 "Mali yıl":"Fiscal year",
 "Kaynak: SEC EDGAR CompanyFacts. Yıllar mali yıl bitiş tarihine göre gösterilir. Eksik veya SEC'te bulunmayan değerler boş bırakılır; tahmin edilmez.":"Source: SEC EDGAR CompanyFacts. Years are labeled by fiscal year-end date. Missing SEC values are left blank, never estimated."
 });
+Object.assign(translations, {
+"SEC kaynaklı satırlarda güncel kâr, SEC EDGAR'daki GAAP net kârdan hesaplanan son 12 ay":"For SEC-sourced rows, current profit is the trailing twelve months calculated from SEC EDGAR GAAP net income",
+"son yıllık + yılbaşından bugüne − geçen yılın aynı dönemi":"latest annual + current year-to-date − prior-year comparable period",
+"önceki yıl, bitiş yılı":"previous year is the fiscal year ending",
+"olan mali yılın yıllık net kârıdır.":"annual net income for that fiscal year.",
+"Site kaynaklı satırlar (çoğunlukla ABD dışı şirketler) resmî SEC verisi olmadığı için companiesmarketcap.com değerini gösterir.":"Website-sourced rows (mostly non-US companies) show companiesmarketcap.com values because official SEC data is unavailable.",
+"Kullanılan kalem, SEC'teki GAAP net kârdır (öncelik: ana şirkete ait net kâr).":"The metric is SEC GAAP net income (prioritizing income attributable to the parent).",
+"satırı.":"row.","*Geçen yıl sırası, çekilen havuz":"*Previous-year rank is estimated from the retrieved pool of",
+"içindeki":"for","değerlerine göre tahmin edilir; havuz dışına düşmüş şirketler hesaba katılmadığı için “yeni girdi” sayısı biraz fazla çıkabilir. Havuzu büyütmek doğruluğu artırır.":"values are estimated; companies outside the pool are excluded, so the number of new entrants may be overstated. A larger pool improves accuracy."
+});
 Object.assign(reverseTranslations, Object.fromEntries(Object.entries(translations).map(([a,b])=>[b,a])));
 Object.assign(translations, {
 "Sıra":"Rank","Sembol":"Ticker","Güncel değer (USD)":"Current value (USD)",
@@ -227,7 +237,7 @@ function applyLanguage(){
  let n;while(n=walk.nextNode()){
    if(!originalText.has(n))originalText.set(n,n.nodeValue);
    let v=originalText.get(n);
-   for(const [a,b] of Object.entries(dict)) v=v.split(a).join(b);
+   for(const [a,b] of Object.entries(dict).sort((x,y)=>y[0].length-x[0].length)) v=v.split(a).join(b);
    n.nodeValue=v;
  }
  document.querySelectorAll("input[placeholder]").forEach(el=>{
