@@ -146,7 +146,7 @@ def parse_history(page):
 
 
 # ---------------------------------------------------------------- SEC EDGAR
-def apply_sec(rows, year, mode):
+def apply_sec(rows, year, mode, history_dir=None):
     """Earnings satırlarını SEC EDGAR net kârıyla (TTM) değiştirir.
 
     Eşleşen ve site değeriyle uyumlu çıkan şirketlerde value = SEC TTM,
@@ -156,6 +156,8 @@ def apply_sec(rows, year, mode):
     for r in rows:
         r["source"] = "site"
     report, summary = [], {"mode": mode, "sec": 0, "site": 0, "mismatch": 0}
+    if history_dir:
+        os.makedirs(history_dir, exist_ok=True)
     if mode == "off":
         summary["site"] = len(rows)
         return report, summary
@@ -184,6 +186,18 @@ def apply_sec(rows, year, mode):
         try:
             payload = sec.get_json(f"{sec.BASE}/api/xbrl/companyfacts/CIK{cik}.json")
             a = sec.analyze_company(ticker, cik, payload, prior_year=year - 1)
+            if history_dir:
+                try:
+                    history = sec.extract_historical_financials(payload, ticker, cik, years=20)
+                    history["company"] = r["name"]
+                    history["slug"] = r["slug"]
+                    with open(os.path.join(history_dir, r["slug"] + ".json"), "w", encoding="utf-8") as hf:
+                        json.dump(history, hf, ensure_ascii=False, separators=(",", ":"))
+                    r["historyAvailable"] = bool(history.get("periods"))
+                    r["secCik"] = str(cik).zfill(10)
+                except Exception as history_error:  # noqa: BLE001
+                    r["historyAvailable"] = False
+                    print(f"  geçmiş verisi {r['slug']}: {history_error}", file=sys.stderr)
         except Exception as e:  # noqa: BLE001
             entry["status"] = "request_or_parse_error"
             entry["error"] = str(e)
@@ -292,7 +306,7 @@ def main():
         sec_report, sec_summary = [], None
         if tab == "earnings":
             print(f"[{tab}] SEC EDGAR net kârı çekiliyor…", flush=True)
-            sec_report, sec_summary = apply_sec(rows, year, a.sec)
+            sec_report, sec_summary = apply_sec(rows, year, a.sec, history_dir=os.path.join(a.out, "history"))
             print_sec_summary(rows, sec_report, sec_summary)
         print(f"[{tab}] {len(rows)} şirket; önceki yıl ({year - 1}) verileri çekiliyor…", flush=True)
 
