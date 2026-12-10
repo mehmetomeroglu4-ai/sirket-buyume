@@ -238,7 +238,8 @@ function applyLanguage(){
  let n;while(n=walk.nextNode()){
    if(!originalText.has(n))originalText.set(n,n.nodeValue);
    let v=originalText.get(n);
-   for(const [a,b] of Object.entries(dict).sort((x,y)=>y[0].length-x[0].length)) v=v.split(a).join(b);
+   if(Object.prototype.hasOwnProperty.call(dict,v)) v=dict[v];
+   else for(const [a,b] of Object.entries(dict).filter(x=>x[0].length>=5).sort((x,y)=>y[0].length-x[0].length)) v=v.split(a).join(b);
    n.nodeValue=v;
  }
  document.querySelectorAll("input[placeholder]").forEach(el=>{
