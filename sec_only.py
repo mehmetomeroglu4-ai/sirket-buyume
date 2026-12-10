@@ -213,6 +213,12 @@ def main(out_dir="docs/preview-sec", template="template_sec.html", prior_year=20
     blob = json.dumps(payload, ensure_ascii=False)
     os.makedirs(out_dir, exist_ok=True)
     tpl = open(template, encoding="utf-8").read()
+    history_template = os.path.join(os.path.dirname(template), "financial_history.html")
+    if os.path.isfile(history_template):
+        with open(history_template, encoding="utf-8") as hf:
+            history_page = hf.read()
+        with open(os.path.join(out_dir, "financial-history.html"), "w", encoding="utf-8") as outf:
+            outf.write(history_page)
     if "/*__DATA__*/null" not in tpl:
         raise SystemExit("Şablonda veri yer tutucusu yok")
     open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8").write(
