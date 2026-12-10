@@ -32,6 +32,54 @@ class TickerMatchingTests(unittest.TestCase):
             ("BRK-B", "0001067983"))
 
 
+
+class HistoricalExtractionTests(unittest.TestCase):
+    def test_extracts_annual_financial_history_and_free_cash_flow(self):
+        def annual(start, end, value):
+            return {"start": start, "end": end, "val": value,
+                    "form": "10-K", "filed": end[:4] + "-02-15"}
+        def instant(end, value):
+            return {"end": end, "val": value, "form": "10-K",
+                    "filed": end[:4] + "-02-15"}
+
+        facts = {
+            "RevenueFromContractWithCustomerExcludingAssessedTax": {
+                "units": {"USD": [
+                    annual("2024-01-01", "2024-12-31", 100),
+                    annual("2025-01-01", "2025-12-31", 120)]}},
+            "NetIncomeLoss": {"units": {"USD": [
+                annual("2024-01-01", "2024-12-31", 20),
+                annual("2025-01-01", "2025-12-31", 25)]}},
+            "NetCashProvidedByUsedInOperatingActivities": {"units": {"USD": [
+                annual("2024-01-01", "2024-12-31", 30),
+                annual("2025-01-01", "2025-12-31", 35)]}},
+            "PaymentsToAcquirePropertyPlantAndEquipment": {"units": {"USD": [
+                annual("2024-01-01", "2024-12-31", 5),
+                annual("2025-01-01", "2025-12-31", 6)]}},
+            "Assets": {"units": {"USD": [
+                instant("2024-12-31", 200), instant("2025-12-31", 250)]}},
+            "Liabilities": {"units": {"USD": [
+                instant("2024-12-31", 80), instant("2025-12-31", 90)]}},
+            "StockholdersEquity": {"units": {"USD": [
+                instant("2024-12-31", 120), instant("2025-12-31", 160)]}},
+            "CashAndCashEquivalentsAtCarryingValue": {"units": {"USD": [
+                instant("2024-12-31", 20), instant("2025-12-31", 30)]}},
+            "LongTermDebtCurrent": {"units": {"USD": [
+                instant("2024-12-31", 10), instant("2025-12-31", 12)]}},
+            "LongTermDebtNoncurrent": {"units": {"USD": [
+                instant("2024-12-31", 40), instant("2025-12-31", 50)]}},
+        }
+        payload = {"entityName": "Example Corp", "facts": {"us-gaap": facts}}
+        result = sec_edgar.extract_historical_financials(
+            payload, "EXM", "123", years=20, today=date(2026, 6, 1))
+        self.assertEqual(len(result["periods"]), 2)
+        self.assertEqual(result["periods"][-1]["revenue"], 120.0)
+        self.assertEqual(result["periods"][-1]["net_income"], 25.0)
+        self.assertEqual(result["periods"][-1]["free_cash_flow"], 29.0)
+        self.assertEqual(result["periods"][-1]["total_debt"], 62.0)
+        self.assertEqual(result["periods"][-1]["total_assets"], 250.0)
+
+
 class ConceptFreshnessTests(unittest.TestCase):
     @staticmethod
     def fact(start, end, value, form, filed):
