@@ -19,7 +19,7 @@ td a{color:var(--text);text-decoration:none;font-weight:600}td a:hover{color:var
 </style></head><body>
 <header><h1>ABD Şirket Listesi</h1><p class="sub" id="sub"></p></header>
 <main>
-<div class="tabs"><div class="tab on" data-t="annual">Yıllık (son 12 ay)</div><div class="tab" data-t="quarterly">Çeyreklik büyüme</div><div class="tab" data-t="fav">★ Favorilerim <span id="favn"></span></div></div>
+<div class="tabs"><div class="tab on" data-t="annual">Yıllık (son 12 ay)</div><div class="tab" data-t="quarterly">Çeyreklik büyüme</div><div class="tab" data-t="fcf">Serbest nakit akışı</div><div class="tab" data-t="fav">★ Favorilerim <span id="favn"></span></div></div>
 <div class="bar"><input id="q" placeholder="Şirket ara…" size="28"><span id="count" class="sub"></span><button id="csv">CSV indir</button></div>
 <div class="wrap"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
 <p class="note" id="note"></p>
@@ -74,6 +74,17 @@ const colQuarter = [
  ...[1,2,3,4].map(k=>({k:'q'+k,t:`${k}. çeyrek`,v:r=>{const x=Q(r,k);return x?x.val:null},h:r=>qcell(r,k),
     c2:r=>{const x=Q(r,k);return x?gtxt(x.pct,x.trend):''}})),
 ];
+const colFcf = [
+ {k:'frank',t:'#',v:r=>r.fcf.rank,h:r=>r.fcf.rank},
+ {k:'name',t:'Şirket',cls:'l',v:r=>r.name,h:link},
+ {k:'fcf',t:'Serbest nakit akışı (son 12 ay)',v:r=>r.fcf.fcf,h:r=>`<span class="${cls(r.fcf.fcf)}">${money(r.fcf.fcf)}</span>`},
+ {k:'ocf',t:'Faaliyet nakit akışı',v:r=>r.fcf.ocf,h:r=>money(r.fcf.ocf)},
+ {k:'capex',t:'Yatırım harcaması (CapEx)',v:r=>r.fcf.capex,h:r=>money(r.fcf.capex)},
+ {k:'fprior',t:`FCF (${DATA.priorYear})`,v:r=>r.fcf.prior,h:r=>money(r.fcf.prior)},
+ {k:'fdiff',t:'Fark',v:r=>r.fcf.diff,h:r=>`<span class="${cls(r.fcf.diff)}">${r.fcf.diff==null?'—':(r.fcf.diff>=0?'+':'')+money(r.fcf.diff)}</span>`},
+ {k:'fpct',t:'Değişim',v:r=>gkey(r.fcf.pct,r.fcf.trend,r.fcf.diff),h:r=>growth(r.fcf.pct,r.fcf.trend),c:r=>gtxt(r.fcf.pct,r.fcf.trend)},
+ {k:'fend',t:'Dönem sonu',v:r=>r.fcf.end,h:r=>esc(r.fcf.end)+(r.fcf.stale?' <span title="Daha yeni çeyrek bildirimi var; değer güncel olmayabilir">*</span>':'')},
+];
 const colFav = [
  {k:'name',t:'Şirket',cls:'l',v:r=>r.name,h:link},
  {k:'ttm',t:'Net kâr (son 12 ay)',v:r=>r.ttm,h:r=>money(r.ttm)},
@@ -88,11 +99,13 @@ const TABS = {
   note:`Kaynak: SEC EDGAR. Net kâr = son 12 ay (yıllık + yılbaşından bugüne − geçen yılın aynı dönemi). Sıralama net kâra göredir; piyasa değeri yoktur. Dolar cinsindendir. * = daha yeni bir çeyrek bildirimi var, değer güncel olmayabilir. Zarardan kâra (veya tersi) geçişlerde yüzde yerine etiket gösterilir; çok küçük tabandan hesaplanan yüzde de gösterilmez. Liste, net kârı mutlak olarak en büyük ${DATA.rows.length.toLocaleString('tr-TR')} şirketi içerir.` },
  quarterly: { cols:[STAR,...colQuarter], rows:()=>DATA.rows.filter(r=>r.q), sort:{k:'lastPct',dir:-1},
   note:'Kaynak: SEC EDGAR. Her çeyrek geçen yılın aynı çeyreğiyle karşılaştırılır (küçük yazı = değişim). Q1-Q3 10-Q bildirimlerinden, Q4 yıllık değerden ilk 9 ayın çıkarılmasıyla hesaplanır; çeyrekler şirketin kendi mali yılına göredir. Büyüme sıralaması: önce yüzdesi olanlar, sonra zarardan kâra/kârdan zarara geçenler (fark tutarına göre).' },
+ fcf: { cols:[STAR,...colFcf], rows:()=>DATA.rows.filter(r=>r.fcf), sort:{k:'frank',dir:1},
+  note:'Kaynak: SEC EDGAR. Serbest nakit akışı (FCF) = faaliyetlerden nakit akışı − yatırım harcamaları (maddi duran varlık alımı). Son 12 ay, net kârdaki yöntemle hesaplanır. SEC\'te hazır FCF kalemi yoktur, bu bizim hesabımızdır; başka sitelerdeki rakamlardan (kiralama, yazılım geliştirme harcamaları gibi kalemlerde) farklı olabilir. Yatırım harcaması bulunamayan şirketlerde FCF tahmin edilmez; banka, sigorta ve kredi şirketleri anlamlı olmadığı için dahil değildir. * = değer güncel olmayabilir.' },
  fav: { cols:[STAR,...colFav], rows:()=>DATA.rows.filter(r=>FAV.has(r.cik)), sort:{k:'name',dir:1},
   note:'Favorileriniz bu tarayıcıda saklanır (başka cihaz veya tarayıcıda görünmez). Yıldıza tıklayarak ekleyip çıkarabilirsiniz.' },
 };
 let cur='annual';
-const state={annual:{...TABS.annual.sort},quarterly:{...TABS.quarterly.sort},fav:{...TABS.fav.sort}};
+const state={annual:{...TABS.annual.sort},quarterly:{...TABS.quarterly.sort},fcf:{...TABS.fcf.sort},fav:{...TABS.fav.sort}};
 function cmp(x,y){ if(Array.isArray(x)||Array.isArray(y)){ x=x||[3,0]; y=y||[3,0]; return x[0]-y[0]||x[1]-y[1]; } return x<y?-1:x>y?1:0; }
 function view(){ const T=TABS[cur], sort=state[cur], q=$('#q').value.trim().toLowerCase(), c=T.cols.find(c=>c.k===sort.k)||T.cols[1];
   return T.rows().filter(r=>!q||(r.name+' '+r.ticker).toLowerCase().includes(q))
@@ -103,7 +116,7 @@ function render(){ const T=TABS[cur], sort=state[cur], rows=view();
   $('#head').innerHTML=T.cols.map(c=>`<th class="${c.cls||''}" data-k="${c.k}">${esc(c.t)}${sort.k===c.k?(sort.dir>0?' ▲':' ▼'):''}</th>`).join('');
   $('#body').innerHTML=rows.length?rows.map(r=>'<tr>'+T.cols.map(c=>`<td class="${c.cls||''}">${c.h(r)}</td>`).join('')+'</tr>').join(''):`<tr><td class="empty" colspan="${T.cols.length}">${cur==='fav'?'Henüz favori yok. Diğer sekmelerde şirket satırındaki ☆ işaretine tıklayın.':'Sonuç yok'}</td></tr>`;
   $('#count').textContent=rows.length.toLocaleString('tr-TR')+' şirket'; $('#note').textContent=T.note;
-  document.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k; state[cur]=sort.k===k?{k,dir:-sort.dir}:{k,dir:['name','lastQ','rank'].includes(k)?1:-1}; render();});
+  document.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k; state[cur]=sort.k===k?{k,dir:-sort.dir}:{k,dir:['name','lastQ','rank','frank'].includes(k)?1:-1}; render();});
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.t===cur)); }
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{cur=t.dataset.t; render();});
 $('#body').onclick=e=>{ const st=e.target.closest('.star'); if(!st) return; const cik=st.dataset.cik;
@@ -116,6 +129,6 @@ $('#csv').onclick=()=>{const T=TABS[cur], rows=view(); const line=a=>a.map(v=>`"
   const val=(c,r)=>{ if(c.c) return c.c(r); const x=c.v(r); return Array.isArray(x)?x[1]:x; };
   const body=rows.map(r=>{const o=[]; cols.forEach(c=>{o.push(val(c,r)); if(c.c2) o.push(c.c2(r));}); return line(o);});
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+[line(head)].concat(body).join('\n')],{type:'text/csv;charset=utf-8'}));
-  a.download={annual:'abd-sirket-listesi.csv',quarterly:'abd-ceyreklik-buyume.csv',fav:'favorilerim.csv'}[cur]; a.click();};
+  a.download={annual:'abd-sirket-listesi.csv',quarterly:'abd-ceyreklik-buyume.csv',fcf:'abd-serbest-nakit-akisi.csv',fav:'favorilerim.csv'}[cur]; a.click();};
 render();
 </script></body></html>

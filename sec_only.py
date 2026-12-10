@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sec_edgar as sec  # noqa: E402
 import sec_quarterly as secq  # noqa: E402
+import sec_fcf as secf  # noqa: E402
 
 _lock = threading.Lock()
 _last = [0.0]
@@ -139,6 +140,13 @@ def collect(prior_year=2025, workers=4, limit=None, top=3510, log=print):
             except Exception as e:  # noqa: BLE001
                 row["q"] = None
                 log(f"  {info['ticker']} çeyreklik: {e}")
+        if row:
+            row["fcf"] = None
+            if not secf.is_financial_like(row["name"]):
+                try:
+                    row["fcf"] = secf.analyze_fcf(payload, prior_year=prior_year)
+                except Exception as e:  # noqa: BLE001
+                    log(f"  {info['ticker']} fcf: {e}")
         stats["ok" if row else "no_data"] += 1
         return row
 
@@ -160,6 +168,11 @@ def collect(prior_year=2025, workers=4, limit=None, top=3510, log=print):
             r["q"] = None
     stats["rows"] = len(rows)
     stats["with_quarters"] = sum(1 for r in rows if r.get("q"))
+    withf = sorted((r for r in rows if r.get("fcf")), key=lambda r: r["fcf"]["fcf"], reverse=True)
+    for i, r in enumerate(withf, 1):
+        r["fcf"]["rank"] = i
+    stats["with_fcf"] = len(withf)
+    stats["financial_skipped"] = sum(1 for r in rows if secf.is_financial_like(r["name"]))
     return rows, stats
 
 
