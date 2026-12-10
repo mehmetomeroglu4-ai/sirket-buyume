@@ -1,5 +1,9 @@
 name: SEC EDGAR Pilot Validation
 
+concurrency:
+  group: sec-validation-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches:
