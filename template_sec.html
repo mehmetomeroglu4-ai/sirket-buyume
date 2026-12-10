@@ -60,13 +60,42 @@ body.page-scroll-table[data-table-tab="fcf"] th:nth-child(9),body.page-scroll-ta
 body.page-scroll-table[data-table-tab="fcf"] th:nth-child(10),body.page-scroll-table[data-table-tab="fcf"] td:nth-child(10){width:10%}
 @media(max-width:900px){body.page-scroll-table th,body.page-scroll-table td{font-size:10px!important;padding:4px 2px!important}}
 
+
+/* Topluluk alanı - SEC preview UI prototype */
+#community{width:100%;padding:22px 0 40px;color:var(--text)}
+.community-shell{max-width:1180px;margin:0 auto}
+.community-hero{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:26px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,var(--card),var(--bg))}
+.community-hero h2{font-size:26px;margin:0 0 6px}.community-hero p{margin:0;color:var(--muted)}
+.community-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:18px;margin-top:18px}
+.community-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.community-card h3{margin:0 0 12px;font-size:17px}
+.community-muted{color:var(--muted);font-size:13px}
+.community-form{max-width:460px;margin:26px auto}
+.community-form label{display:block;margin:12px 0 5px;color:var(--muted);font-size:13px}
+.community-form input,.community-form textarea,.community-form select{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
+.community-form textarea{min-height:100px;resize:vertical}
+.community-primary{background:var(--accent);color:white;border:0;padding:10px 16px;border-radius:8px;font-weight:600}
+.community-link{border:0;background:transparent;color:var(--accent);padding:8px}
+.community-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.community-post{border-bottom:1px solid var(--line);padding:14px 0}
+.community-post:last-child{border-bottom:0}
+.community-tag{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:4px 9px;font-size:11px;color:var(--muted);margin:0 5px 5px 0}
+.community-stat{font-size:12px;color:var(--muted);margin-top:8px}
+.community-topic{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.community-topic strong{display:block;margin-bottom:4px}
+.community-notice{background:var(--bg);border:1px dashed var(--line);padding:12px;border-radius:9px;color:var(--muted);font-size:12px}
+body.community-mode .bar,body.community-mode .wrap,body.community-mode #note{display:none!important}
+body.community-mode #community{display:block!important}
+@media(max-width:800px){.community-grid{grid-template-columns:1fr}.community-hero{align-items:flex-start;flex-direction:column}.community-hero h2{font-size:22px}}
+
 </style></head><body>
 <header><h1>ABD Şirket Listesi</h1><p class="sub" id="sub"></p></header>
 <main>
-<div class="tabs"><div class="tab on" data-t="annual">Yıllık (son 12 ay)</div><div class="tab" data-t="quarterly">Çeyreklik büyüme</div><div class="tab" data-t="fcf">Serbest nakit akışı</div><div class="tab" data-t="fav">★ Favorilerim <span id="favn"></span></div></div>
+<div class="tabs"><div class="tab on" data-t="annual">Yıllık (son 12 ay)</div><div class="tab" data-t="quarterly">Çeyreklik büyüme</div><div class="tab" data-t="fcf">Serbest nakit akışı</div><div class="tab" data-t="fav">★ Favorilerim <span id="favn"></span></div><div class="tab" data-t="community">Topluluk</div></div>
 <div class="bar"><input id="q" placeholder="Şirket ara…" size="28"><span id="count" class="sub"></span><button id="csv">CSV indir</button></div>
 <div class="wrap"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
 <p class="note" id="note"></p>
+<section id="community" style="display:none"></section>
 </main>
 <script>
 const DATA = /*__DATA__*/null;
@@ -156,7 +185,40 @@ function view(){ const T=TABS[cur], sort=state[cur], q=$('#q').value.trim().toLo
    .sort((a,b)=>{const x=c.v(a),y=c.v(b); const nx=x==null,ny=y==null; if(nx&&ny)return 0; if(nx)return 1; if(ny)return -1;
      if(Array.isArray(x)&&Array.isArray(y)&&x[0]!==y[0]) return x[0]-y[0];  // gruplar her zaman aynı sırada
      return cmp(Array.isArray(x)?x[1]:x, Array.isArray(y)?y[1]:y)*sort.dir;}); }
-function render(){ document.body.classList.toggle('page-scroll-table',cur==='quarterly'||cur==='fcf'); document.body.dataset.tableTab=cur; const T=TABS[cur], sort=state[cur], rows=view();
+
+let communityMode='login';
+function communityRender(){
+ const root=$('#community');
+ if(communityMode==='preview'){
+ root.innerHTML=`<div class="community-shell">
+ <div class="community-hero"><div><h2>Şirket Büyüme Topluluğu</h2><p>Şirketleri, finansal sonuçları ve yatırım fikirlerini birlikte tartışın.</p></div><button id="communityBack">Giriş ekranına dön</button></div>
+ <div class="community-grid"><div class="community-card">
+ <div class="community-row"><span class="community-tag">Genel</span><span class="community-tag">Şirket analizi</span><span class="community-tag">Teknoloji</span><span class="community-tag">Finansal sonuçlar</span></div>
+ <h3>Topluluk akışı</h3><div class="community-notice">Bu alan örnek içeriklerle gösterilen tasarım önizlemesidir. Gerçek üyelik ve gönderi sistemi henüz bağlı değildir.</div>
+ <div class="community-post"><div class="community-topic"><div><strong>Yapay zekâ şirketlerinin büyüme ivmesi sizce sürdürülebilir mi?</strong><span class="community-muted">Teknoloji · Örnek kullanıcı</span></div><span class="community-tag">12 yorum</span></div><p>Son çeyrek sonuçlarında gelir ve kârlılık artışlarını birlikte değerlendirmek gerekiyor. Siz hangi göstergelere öncelik veriyorsunuz?</p><div class="community-stat">♡ 18 beğeni · 12 yorum · 2 saat önce</div></div>
+ <div class="community-post"><div class="community-topic"><div><strong>Apple'ın son 12 aylık kâr büyümesi</strong><span class="community-muted">Şirket analizi · Örnek kullanıcı</span></div><span class="community-tag">8 yorum</span></div><p>TTM büyümesini değerlendirirken geçen yılın aynı dönemiyle karşılaştırma yapmak daha anlamlı olabilir.</p><div class="community-stat">♡ 9 beğeni · 8 yorum · 5 saat önce</div></div>
+ <div class="community-post"><div class="community-topic"><div><strong>Serbest nakit akışı mı, net kâr mı?</strong><span class="community-muted">Finansal sonuçlar · Örnek kullanıcı</span></div><span class="community-tag">21 yorum</span></div><p>Şirket değerlemesinde hangi metriği daha fazla önemsiyorsunuz? Sektöre göre değişiyor mu?</p><div class="community-stat">♡ 25 beğeni · 21 yorum · dün</div></div>
+ </div><aside class="community-card"><h3>Forum kategorileri</h3><div class="community-post"><strong>Şirket analizleri</strong><div class="community-muted">Şirket bazlı finansal değerlendirmeler</div></div><div class="community-post"><strong>Çeyreklik sonuçlar</strong><div class="community-muted">Yeni açıklanan bilançolar</div></div><div class="community-post"><strong>Yatırım fikirleri</strong><div class="community-muted">Uzun vadeli görüşler ve tezler</div></div><div class="community-post"><strong>Genel sohbet</strong><div class="community-muted">Piyasa ve ekonomi gündemi</div></div><button id="communityNewTopic" class="community-primary" style="width:100%;margin-top:14px">+ Yeni konu oluştur</button><p id="communityMsg" class="community-muted"></p></aside></div></div>`;
+ root.querySelector('#communityBack').onclick=()=>{communityMode='login';communityRender()};
+ root.querySelector('#communityNewTopic').onclick=()=>{root.querySelector('#communityMsg').textContent='Konu oluşturma, gerçek üyelik altyapısı bağlandığında etkinleştirilecek.'};
+ return;
+ }
+ const registering=communityMode==='register';
+ root.innerHTML=`<div class="community-shell"><div class="community-hero"><div><h2>Şirket Büyüme Topluluğu</h2><p>Yalnızca üyelerin katılabildiği forum ve sosyal tartışma alanı.</p></div><span class="community-tag">Üyelere özel</span></div>
+ <div class="community-card community-form"><h3>${registering?'Topluluğa katıl':'Üye girişi'}</h3><p class="community-muted">${registering?'Bir hesap oluşturarak tartışmalara katılın.':'Devam etmek için hesabınıza giriş yapın.'}</p>
+ <form id="communityAuth"><label>${registering?'Kullanıcı adı':'Kullanıcı adı veya e-posta'}</label><input autocomplete="username" required placeholder="${registering?'Kullanıcı adınız':'Kullanıcı adınız veya e-posta'}">${registering?'<label>E-posta</label><input type="email" autocomplete="email" required placeholder="ornek@eposta.com">':''}<label>Şifre</label><input type="password" autocomplete="${registering?'new-password':'current-password'}" required placeholder="Şifreniz" minlength="8">${registering?'<label>Şifre tekrar</label><input type="password" autocomplete="new-password" required placeholder="Şifrenizi tekrar girin" minlength="8">':''}
+ <button class="community-primary" type="submit" style="width:100%;margin-top:18px">${registering?'Hesap oluştur':'Giriş yap'}</button><p id="communityMsg" class="community-muted" aria-live="polite"></p></form>
+ <div class="community-row" style="justify-content:center"><span class="community-muted">${registering?'Zaten üye misiniz?':'Henüz hesabınız yok mu?'}</span><button id="communitySwitch" class="community-link">${registering?'Giriş yap':'Kayıt ol'}</button></div>
+ <div class="community-notice" style="margin-top:18px">Tasarım önizlemesi: gerçek hesap açma, şifre doğrulama ve üyeye özel içerik için güvenli sunucu/veritabanı bağlantısı henüz kurulmadı. Bu form şu anda şifre göndermez veya saklamaz.</div>
+ <button id="communityPreview" class="community-link" style="display:block;margin:12px auto 0">Örnek topluluk ekranını görüntüle</button>
+ </div></div>`;
+ root.querySelector('#communitySwitch').onclick=()=>{communityMode=registering?'login':'register';communityRender()};
+ root.querySelector('#communityPreview').onclick=()=>{communityMode='preview';communityRender()};
+ root.querySelector('#communityAuth').onsubmit=e=>{e.preventDefault();root.querySelector('#communityMsg').textContent='Üyelik altyapısı henüz bağlanmadı. Bu önizlemede hesap oluşturulmaz ve giriş yapılmaz.'};
+}
+function render(){ document.body.classList.toggle('page-scroll-table',cur==='quarterly'||cur==='fcf'); document.body.classList.toggle('community-mode',cur==='community'); document.body.dataset.tableTab=cur;
+ if(cur==='community'){communityRender();document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.t===cur));return;}
+ const T=TABS[cur], sort=state[cur], rows=view();
   $('#head').innerHTML=T.cols.map(c=>`<th class="${c.cls||''}" data-k="${c.k}">${esc(c.t)}${sort.k===c.k?(sort.dir>0?' ▲':' ▼'):''}</th>`).join('');
   $('#body').innerHTML=rows.length?rows.map(r=>'<tr>'+T.cols.map(c=>`<td class="${c.cls||''}">${c.h(r)}</td>`).join('')+'</tr>').join(''):`<tr><td class="empty" colspan="${T.cols.length}">${cur==='fav'?'Henüz favori yok. Diğer sekmelerde şirket satırındaki ☆ işaretine tıklayın.':'Sonuç yok'}</td></tr>`;
   $('#count').textContent=rows.length.toLocaleString('tr-TR')+' şirket'; $('#note').textContent=T.note;
