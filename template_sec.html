@@ -89,7 +89,7 @@ body.community-mode #community{display:block!important}
 @media(max-width:800px){.community-grid{grid-template-columns:1fr}.community-hero{align-items:flex-start;flex-direction:column}.community-hero h2{font-size:22px}}
 
 </style></head><body>
-<header><h1>ABD Şirket Listesi</h1><p class="sub" id="sub"></p></header>
+<header><button id="acct" class="community-link" style="float:right" title="Hesap">Giriş yap</button><h1>ABD Şirket Listesi</h1><p class="sub" id="sub"></p></header>
 <main>
 <div class="tabs"><div class="tab on" data-t="annual">Yıllık (son 12 ay)</div><div class="tab" data-t="quarterly">Çeyreklik büyüme</div><div class="tab" data-t="fcf">Serbest nakit akışı</div><div class="tab" data-t="fav">★ Favorilerim <span id="favn"></span></div><div class="tab" data-t="community">Topluluk</div></div>
 <div class="bar"><input id="q" placeholder="Şirket ara…" size="28"><span id="count" class="sub"></span><button id="csv">CSV indir</button></div>
@@ -97,6 +97,7 @@ body.community-mode #community{display:block!important}
 <p class="note" id="note"></p>
 <section id="community" style="display:none"></section>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const DATA = /*__DATA__*/null;
 const $ = s => document.querySelector(s);
@@ -114,7 +115,31 @@ const gtxt = (p,t) => p!=null?p:(t?TREND[t]:'');
 // Sıralama anahtarı: önce yüzdesi olanlar, sonra işaret değişimleri (fark tutarına göre), sonra boşlar
 const gkey = (p,t,d) => p!=null?[0,p]:(t?[1,d??0]:[2,0]);
 
-// Favoriler (bu tarayıcıda saklanır)
+// ---- Üyelik (Supabase). Bu iki değer herkese açıktır; gizli anahtar buraya yazılmaz. ----
+const SB_URL='https://hqiiirazqmqvromdahre.supabase.co', SB_KEY='sb_publishable_XqaKBaUFDSk3kxHG3pT6Yw_QzXu6_4M';
+let sb=null, USER=null;
+try{ if(window.supabase) sb=window.supabase.createClient(SB_URL,SB_KEY); }catch(e){ sb=null; }
+function authError(e){ const m=String((e&&e.message)||e||'');
+  if(/Invalid login/i.test(m)) return 'E-posta veya şifre hatalı.';
+  if(/Email not confirmed/i.test(m)) return 'E-postanı henüz doğrulamadın. Gelen kutundaki bağlantıya tıkla.';
+  if(/already registered|already been registered/i.test(m)) return 'Bu e-posta zaten kayıtlı. Giriş yapmayı dene.';
+  if(/Database error saving new user/i.test(m)) return 'Bu kullanıcı adı alınmış ya da geçersiz (3-20 karakter: harf, rakam, _).';
+  if(/rate limit/i.test(m)) return 'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.';
+  if(/Password/i.test(m)) return 'Şifre en az 8 karakter olmalı.';
+  return 'İşlem başarısız oldu. Biraz sonra tekrar dene.'; }
+async function syncFavsAfterLogin(){ if(!sb||!USER) return;
+  try{ const {data,error}=await sb.from('favorites').select('cik'); if(error) throw error;
+    const server=new Set((data||[]).map(x=>x.cik)); const missing=[...FAV].filter(c=>!server.has(c));
+    if(missing.length){ const {error:e2}=await sb.from('favorites').upsert(missing.map(cik=>({user_id:USER.id,cik}))); if(e2) throw e2; }
+    server.forEach(c=>FAV.add(c)); saveFav(); render(); }catch(e){ console.warn('favori senkronu başarısız',e); } }
+async function pushFav(cik,on){ if(!sb||!USER) return;
+  try{ if(on) await sb.from('favorites').upsert({user_id:USER.id,cik}); else await sb.from('favorites').delete().eq('user_id',USER.id).eq('cik',cik); }
+  catch(e){ console.warn('favori kaydı başarısız',e); } }
+function setUser(u){ USER=u||null; const a=$('#acct'); if(a) a.textContent=USER?('👤 '+(USER.user_metadata&&USER.user_metadata.username||USER.email)):'Giriş yap';
+  if(USER) syncFavsAfterLogin(); else if(cur==='community') render(); else render(); }
+if(sb){ sb.auth.getSession().then(({data})=>setUser(data.session&&data.session.user)); sb.auth.onAuthStateChange((ev,sess)=>{ const u=sess&&sess.user; if((u&&u.id)!==(USER&&USER.id)) setUser(u); }); }
+
+// Favoriler (bu tarayıcıda saklanır; giriş yapılınca hesaba da kaydedilir)
 const FKEY='sirket-favoriler';
 let FAV=new Set(); try{ FAV=new Set(JSON.parse(localStorage.getItem(FKEY)||'[]')); }catch(e){}
 function saveFav(){ try{ localStorage.setItem(FKEY, JSON.stringify([...FAV])); }catch(e){} $('#favn').textContent=FAV.size?`(${FAV.size})`:''; }
@@ -189,6 +214,9 @@ function view(){ const T=TABS[cur], sort=state[cur], q=$('#q').value.trim().toLo
 let communityMode='login';
 function communityRender(){
  const root=$('#community');
+ if(USER && communityMode!=='preview'){ root.innerHTML=`<div class="community-shell"><div class="community-card community-form"><h3>Hesabım</h3><p class="community-muted">${esc(USER.user_metadata&&USER.user_metadata.username||'')}<br>${esc(USER.email)}</p><p class="community-muted">Favorilerin hesabına kaydediliyor ve her cihazda aynı görünüyor.</p><button id="logoutBtn" class="community-primary" style="width:100%">Çıkış yap</button><button id="communityPreview" class="community-link" style="display:block;margin:12px auto 0">Örnek topluluk ekranını görüntüle</button></div></div>`;
+  root.querySelector('#logoutBtn').onclick=async()=>{ await sb.auth.signOut(); };
+  root.querySelector('#communityPreview').onclick=()=>{communityMode='preview';communityRender()}; return; }
  if(communityMode==='preview'){
  root.innerHTML=`<div class="community-shell">
  <div class="community-hero"><div><h2>Şirket Büyüme Topluluğu</h2><p>Şirketleri, finansal sonuçları ve yatırım fikirlerini birlikte tartışın.</p></div><button id="communityBack">Giriş ekranına dön</button></div>
@@ -206,15 +234,26 @@ function communityRender(){
  const registering=communityMode==='register';
  root.innerHTML=`<div class="community-shell"><div class="community-hero"><div><h2>Şirket Büyüme Topluluğu</h2><p>Yalnızca üyelerin katılabildiği forum ve sosyal tartışma alanı.</p></div><span class="community-tag">Üyelere özel</span></div>
  <div class="community-card community-form"><h3>${registering?'Topluluğa katıl':'Üye girişi'}</h3><p class="community-muted">${registering?'Bir hesap oluşturarak tartışmalara katılın.':'Devam etmek için hesabınıza giriş yapın.'}</p>
- <form id="communityAuth"><label>${registering?'Kullanıcı adı':'Kullanıcı adı veya e-posta'}</label><input autocomplete="username" required placeholder="${registering?'Kullanıcı adınız':'Kullanıcı adınız veya e-posta'}">${registering?'<label>E-posta</label><input type="email" autocomplete="email" required placeholder="ornek@eposta.com">':''}<label>Şifre</label><input type="password" autocomplete="${registering?'new-password':'current-password'}" required placeholder="Şifreniz" minlength="8">${registering?'<label>Şifre tekrar</label><input type="password" autocomplete="new-password" required placeholder="Şifrenizi tekrar girin" minlength="8">':''}
+ <form id="communityAuth"><label>${registering?'Kullanıcı adı':'E-posta'}</label><input type="${registering?'text':'email'}" autocomplete="${registering?'username':'email'}" required placeholder="${registering?'Kullanıcı adınız':'ornek@eposta.com'}">${registering?'<label>E-posta</label><input type="email" autocomplete="email" required placeholder="ornek@eposta.com">':''}<label>Şifre</label><input type="password" autocomplete="${registering?'new-password':'current-password'}" required placeholder="Şifreniz" minlength="8">${registering?'<label>Şifre tekrar</label><input type="password" autocomplete="new-password" required placeholder="Şifrenizi tekrar girin" minlength="8">':''}
  <button class="community-primary" type="submit" style="width:100%;margin-top:18px">${registering?'Hesap oluştur':'Giriş yap'}</button><p id="communityMsg" class="community-muted" aria-live="polite"></p></form>
  <div class="community-row" style="justify-content:center"><span class="community-muted">${registering?'Zaten üye misiniz?':'Henüz hesabınız yok mu?'}</span><button id="communitySwitch" class="community-link">${registering?'Giriş yap':'Kayıt ol'}</button></div>
- <div class="community-notice" style="margin-top:18px">Tasarım önizlemesi: gerçek hesap açma, şifre doğrulama ve üyeye özel içerik için güvenli sunucu/veritabanı bağlantısı henüz kurulmadı. Bu form şu anda şifre göndermez veya saklamaz.</div>
+ <div class="community-notice" style="margin-top:18px">Hesabınla favorilerin tüm cihazlarında aynı kalır. Şifren sunucuda şifrelenmiş saklanır, bu sayfada tutulmaz.</div>
  <button id="communityPreview" class="community-link" style="display:block;margin:12px auto 0">Örnek topluluk ekranını görüntüle</button>
  </div></div>`;
  root.querySelector('#communitySwitch').onclick=()=>{communityMode=registering?'login':'register';communityRender()};
  root.querySelector('#communityPreview').onclick=()=>{communityMode='preview';communityRender()};
- root.querySelector('#communityAuth').onsubmit=e=>{e.preventDefault();root.querySelector('#communityMsg').textContent='Üyelik altyapısı henüz bağlanmadı. Bu önizlemede hesap oluşturulmaz ve giriş yapılmaz.'};
+ root.querySelector('#communityAuth').onsubmit=async e=>{e.preventDefault(); const msg=root.querySelector('#communityMsg'), f=e.target, v=[...f.querySelectorAll('input')].map(i=>i.value.trim());
+  if(!sb){ msg.textContent='Üyelik servisine ulaşılamadı. Sayfayı yenileyip tekrar dene.'; return; }
+  const btn=f.querySelector('button[type=submit]'); btn.disabled=true; msg.textContent='Bekleyin…';
+  try{
+    if(registering){ const [username,email,pw,pw2]=v;
+      if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){ msg.textContent='Kullanıcı adı 3-20 karakter olmalı (harf, rakam, _).'; return; }
+      if(pw!==pw2){ msg.textContent='Şifreler aynı değil.'; return; }
+      const {data,error}=await sb.auth.signUp({email,password:pw,options:{data:{username},emailRedirectTo:location.origin+location.pathname}});
+      if(error) throw error;
+      msg.textContent=data.session?'Hesabın oluşturuldu.':'Kayıt alındı. E-postana gelen doğrulama bağlantısına tıkla, sonra giriş yap.';
+    } else { const [email,pw]=v; const {error}=await sb.auth.signInWithPassword({email,password:pw}); if(error) throw error; }
+  }catch(err){ msg.textContent=authError(err); } finally{ btn.disabled=false; } };
 }
 function render(){ document.body.classList.toggle('page-scroll-table',cur==='quarterly'||cur==='fcf'); document.body.classList.toggle('community-mode',cur==='community'); document.body.dataset.tableTab=cur;
  if(cur==='community'){communityRender();document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.t===cur));return;}
@@ -225,8 +264,9 @@ function render(){ document.body.classList.toggle('page-scroll-table',cur==='qua
   document.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k; state[cur]=sort.k===k?{k,dir:-sort.dir}:{k,dir:['name','lastQ','rank','frank'].includes(k)?1:-1}; render();});
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.t===cur)); }
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{cur=t.dataset.t; render();});
+$('#acct').onclick=()=>{cur='community'; communityMode='login'; render();};
 $('#body').onclick=e=>{ const st=e.target.closest('.star'); if(!st) return; const cik=st.dataset.cik;
-  if(FAV.has(cik)) FAV.delete(cik); else FAV.add(cik); saveFav();
+  if(FAV.has(cik)) FAV.delete(cik); else FAV.add(cik); saveFav(); pushFav(cik,FAV.has(cik));
   if(cur==='fav') render(); else { st.classList.toggle('on',FAV.has(cik)); st.textContent=FAV.has(cik)?'★':'☆'; } };
 $('#sub').textContent=`SEC EDGAR verisi · güncelleme: ${new Date(DATA.updated).toLocaleString('tr-TR')}`;
 $('#q').oninput=render; saveFav();
