@@ -110,12 +110,14 @@ def select_top(rows, top):
     return rows
 
 
-def collect(prior_year=2025, workers=4, limit=None, top=3510, log=print):
+def collect(prior_year=2025, workers=4, limit=None, top=3510, log=print, history_dir=None):
     tickers = sec.get_json(sec.TICKERS_URL)
     companies = unique_companies(tickers)
     if limit:
         companies = companies[:limit]
     log(f"{len(companies)} benzersiz SEC şirketi (CIK) işlenecek")
+    if history_dir:
+        os.makedirs(history_dir, exist_ok=True)
     stats = {"total": len(companies), "ok": 0, "no_data": 0, "errors": 0}
 
     def work(info):
@@ -155,6 +157,21 @@ def collect(prior_year=2025, workers=4, limit=None, top=3510, log=print):
                     "ttm": row["ttm"], "end": row["ttmEnd"], "prior": row.get("prior"), "priorEnd": row.get("priorEnd")})
             except Exception as e:  # noqa: BLE001
                 log(f"  {info['ticker']} gelir: {e}")
+        if row and history_dir:
+            try:
+                history = sec.extract_historical_financials(payload, info["ticker"], info["cik"], years=20)
+                history["company"] = row["name"]
+                history["ticker"] = info["ticker"]
+                history["cik"] = info["cik"]
+                history_path = os.path.join(history_dir, info["cik"] + ".json")
+                with open(history_path, "w", encoding="utf-8") as hf:
+                    json.dump(history, hf, ensure_ascii=False, separators=(",", ":"))
+                row["historyAvailable"] = bool(history.get("periods"))
+                row["historyKey"] = info["cik"] if row["historyAvailable"] else None
+            except Exception as e:  # noqa: BLE001
+                row["historyAvailable"] = False
+                row["historyKey"] = None
+                log(f"  {info['ticker']} geçmiş verisi: {e}")
         stats["ok" if row else "no_data"] += 1
         return row
 
@@ -190,7 +207,7 @@ def collect(prior_year=2025, workers=4, limit=None, top=3510, log=print):
 
 
 def main(out_dir="docs/preview-sec", template="template_sec.html", prior_year=2025, limit=None, top=3510):
-    rows, stats = collect(prior_year=prior_year, limit=limit, top=top)
+    rows, stats = collect(prior_year=prior_year, limit=limit, top=top, history_dir=os.path.join(out_dir, 'history'))
     payload = {"updated": datetime.now(timezone.utc).isoformat(), "priorYear": prior_year,
                "stats": stats, "rows": rows}
     blob = json.dumps(payload, ensure_ascii=False)
