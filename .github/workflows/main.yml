@@ -1,6 +1,10 @@
 
 name: Sirket Verilerini Guncelle
 
+concurrency:
+  group: company-data-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
 
