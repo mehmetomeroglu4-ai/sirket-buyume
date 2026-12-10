@@ -135,7 +135,7 @@ async function syncFavsAfterLogin(){ if(!sb||!USER) return;
 async function pushFav(cik,on){ if(!sb||!USER) return;
   try{ if(on) await sb.from('favorites').upsert({user_id:USER.id,cik}); else await sb.from('favorites').delete().eq('user_id',USER.id).eq('cik',cik); }
   catch(e){ console.warn('favori kaydı başarısız',e); } }
-function setUser(u){ USER=u||null; const a=$('#acct'); if(a) a.textContent=USER?('👤 '+(USER.user_metadata&&USER.user_metadata.username||USER.email)):'Giriş yap';
+function setUser(u){ USER=u||null; if(communityMode==='login'||communityMode==='register'||communityMode==='account') communityMode='forum'; const a=$('#acct'); if(a) a.textContent=USER?('👤 '+(USER.user_metadata&&USER.user_metadata.username||USER.email)):'Giriş yap';
   if(USER) syncFavsAfterLogin(); else if(cur==='community') render(); else render(); }
 if(sb){ sb.auth.getSession().then(({data})=>setUser(data.session&&data.session.user)); sb.auth.onAuthStateChange((ev,sess)=>{ const u=sess&&sess.user; if((u&&u.id)!==(USER&&USER.id)) setUser(u); }); }
 
@@ -211,12 +211,60 @@ function view(){ const T=TABS[cur], sort=state[cur], q=$('#q').value.trim().toLo
      if(Array.isArray(x)&&Array.isArray(y)&&x[0]!==y[0]) return x[0]-y[0];  // gruplar her zaman aynı sırada
      return cmp(Array.isArray(x)?x[1]:x, Array.isArray(y)?y[1]:y)*sort.dir;}); }
 
-let communityMode='login';
+let communityMode='forum';
+// ---- Forum ----
+const CATS=['Şirket analizleri','Çeyreklik sonuçlar','Yatırım fikirleri','Genel sohbet'];
+let fCat='', fTopic=null, fMsg='';
+const ago=d=>{const m=Math.max(0,Math.round((Date.now()-new Date(d))/6e4)); return m<1?'şimdi':m<60?m+' dk önce':m<1440?Math.round(m/60)+' sa önce':Math.round(m/1440)+' gün önce';};
+const needLogin=()=>{ communityMode='login'; communityRender(); };
+async function forumRender(root){
+ if(communityMode==='account'){
+  root.innerHTML=`<div class="community-shell"><div class="community-card community-form"><h3>Hesabım</h3><p class="community-muted">${esc(USER.user_metadata&&USER.user_metadata.username||'')}<br>${esc(USER.email)}</p><p class="community-muted">Favorilerin hesabına kaydediliyor ve her cihazda aynı görünüyor.</p><button id="logoutBtn" class="community-primary" style="width:100%">Çıkış yap</button><button id="fBack" class="community-link" style="display:block;margin:12px auto 0">← Foruma dön</button></div></div>`;
+  root.querySelector('#logoutBtn').onclick=async()=>{ await sb.auth.signOut(); communityMode='forum'; };
+  root.querySelector('#fBack').onclick=()=>{communityMode='forum';communityRender();}; return; }
+ if(!sb){ root.innerHTML='<div class="community-shell"><div class="community-notice">Forum servisine ulaşılamadı. Sayfayı yenile.</div></div>'; return; }
+ root.innerHTML='<div class="community-shell"><p class="community-muted">Yükleniyor…</p></div>';
+ try{
+  if(communityMode==='topic'){ await topicView(root); return; }
+  let q=sb.from('topics').select('id,username,category,title,body,created_at,user_id,comments(count),likes(count)').order('created_at',{ascending:false}).limit(60);
+  if(fCat) q=q.eq('category',fCat);
+  const {data,error}=await q; if(error) throw error;
+  root.innerHTML=`<div class="community-shell"><div class="community-hero"><div><h2>Şirket Büyüme Topluluğu</h2><p>Şirketleri, finansal sonuçları ve yatırım fikirlerini tartışın. Okumak herkese açık, yazmak için üye olmak gerekir.</p></div><button id="fNew" class="community-primary">+ Yeni konu</button></div>
+  <div class="community-row" style="margin-top:14px"><button class="community-tag fcat" data-c="" style="${fCat===''?'color:var(--accent)':''}">Tümü</button>${CATS.map(c=>`<button class="community-tag fcat" data-c="${esc(c)}" style="${fCat===c?'color:var(--accent)':''}">${esc(c)}</button>`).join('')}</div>
+  <div id="fForm"></div><p class="community-muted" id="fMsg">${esc(fMsg)}</p>
+  <div class="community-card" style="margin-top:14px">${data.length?data.map(t=>`<div class="community-post"><div class="community-topic"><div><a href="#" class="ftopic" data-id="${t.id}"><strong>${esc(t.title)}</strong></a><span class="community-muted">${esc(t.category)} · ${esc(t.username)} · ${ago(t.created_at)}</span></div></div><div class="community-stat">♡ ${t.likes[0].count} · 💬 ${t.comments[0].count}</div></div>`).join(''):'<div class="community-notice">Henüz konu yok. İlk konuyu sen aç.</div>'}</div></div>`;
+  fMsg='';
+  root.querySelectorAll('.fcat').forEach(b=>b.onclick=()=>{fCat=b.dataset.c;communityRender();});
+  root.querySelectorAll('.ftopic').forEach(a=>a.onclick=e=>{e.preventDefault();fTopic=+a.dataset.id;communityMode='topic';communityRender();});
+  root.querySelector('#fNew').onclick=()=>{ if(!USER) return needLogin(); const f=root.querySelector('#fForm');
+   f.innerHTML=`<div class="community-card community-form" style="max-width:none;margin:14px 0"><form id="fNewForm"><label>Kategori</label><select>${CATS.map(c=>`<option>${esc(c)}</option>`).join('')}</select><label>Başlık</label><input required minlength="5" maxlength="140"><label>Mesaj</label><textarea required maxlength="5000"></textarea><button class="community-primary" type="submit" style="margin-top:14px">Yayınla</button> <span class="community-muted" id="fErr"></span></form></div>`;
+   f.querySelector('#fNewForm').onsubmit=async e=>{e.preventDefault(); const el=e.target, btn=el.querySelector('button'); btn.disabled=true;
+    const {error}=await sb.from('topics').insert({category:el.querySelector('select').value,title:el.querySelector('input').value.trim(),body:el.querySelector('textarea').value.trim()});
+    if(error){ f.querySelector('#fErr').textContent='Konu açılamadı. Başlık en az 5 karakter olmalı.'; btn.disabled=false; return; } fMsg='Konu yayınlandı.'; communityRender(); }; };
+ }catch(e){ console.warn(e); root.innerHTML='<div class="community-shell"><div class="community-notice">Forum yüklenemedi. Forum tabloları henüz kurulmamış olabilir.</div></div>'; } }
+async function topicView(root){
+ const [{data:t,error:e1},{data:cs,error:e2},{data:ls,error:e3}]=await Promise.all([
+  sb.from('topics').select('id,user_id,username,category,title,body,created_at').eq('id',fTopic).single(),
+  sb.from('comments').select('id,user_id,username,body,created_at').eq('topic_id',fTopic).order('created_at',{ascending:true}),
+  sb.from('likes').select('user_id').eq('topic_id',fTopic)]);
+ if(e1||e2||e3) throw (e1||e2||e3);
+ const liked=!!(USER&&ls.some(l=>l.user_id===USER.id)), mine=x=>USER&&x.user_id===USER.id;
+ root.innerHTML=`<div class="community-shell"><button id="fBack" class="community-link">← Konulara dön</button><div class="community-card"><span class="community-tag">${esc(t.category)}</span><h3>${esc(t.title)}</h3><p class="community-muted">${esc(t.username)} · ${ago(t.created_at)}</p><p style="white-space:pre-wrap">${esc(t.body)}</p><div class="community-row"><button id="fLike">${liked?'♥':'♡'} ${ls.length}</button><button id="fRep" class="community-link">Bildir</button>${mine(t)?'<button id="fDel" class="community-link">Sil</button>':''}<span id="fMsg2" class="community-muted"></span></div></div>
+ <div class="community-card" style="margin-top:14px"><h3>Yorumlar (${cs.length})</h3>${cs.map(c=>`<div class="community-post"><span class="community-muted">${esc(c.username)} · ${ago(c.created_at)}</span><p style="white-space:pre-wrap;margin:6px 0">${esc(c.body)}</p>${mine(c)?`<button class="community-link cdel" data-id="${c.id}">Sil</button>`:`<button class="community-link crep" data-id="${c.id}">Bildir</button>`}</div>`).join('')||'<p class="community-muted">Henüz yorum yok.</p>'}
+ <form id="cForm" class="community-form" style="max-width:none;margin:14px 0 0"><textarea required maxlength="2000" placeholder="${USER?'Yorumunu yaz…':'Yorum yazmak için giriş yap'}"></textarea><button class="community-primary" type="submit" style="margin-top:10px">Yorum yap</button></form></div></div>`;
+ const msg=x=>root.querySelector('#fMsg2').textContent=x;
+ root.querySelector('#fBack').onclick=()=>{communityMode='forum';communityRender();};
+ root.querySelector('#fLike').onclick=async()=>{ if(!USER) return needLogin(); const r=liked?await sb.from('likes').delete().eq('topic_id',fTopic).eq('user_id',USER.id):await sb.from('likes').insert({topic_id:fTopic}); if(r.error) return msg('Beğeni kaydedilemedi.'); communityRender(); };
+ root.querySelector('#fRep').onclick=async()=>{ if(!USER) return needLogin(); const r=await sb.from('reports').insert({topic_id:fTopic}); msg(r.error?'Bildirilemedi.':'Bildirdin, teşekkürler.'); };
+ const del=root.querySelector('#fDel'); if(del) del.onclick=async()=>{ if(!confirm('Konu silinsin mi?')) return; const r=await sb.from('topics').delete().eq('id',fTopic); if(r.error) return msg('Silinemedi.'); fMsg='Konu silindi.'; communityMode='forum'; communityRender(); };
+ root.querySelectorAll('.cdel').forEach(b=>b.onclick=async()=>{ const r=await sb.from('comments').delete().eq('id',+b.dataset.id); if(r.error) return msg('Silinemedi.'); communityRender(); });
+ root.querySelectorAll('.crep').forEach(b=>b.onclick=async()=>{ if(!USER) return needLogin(); const r=await sb.from('reports').insert({comment_id:+b.dataset.id}); msg(r.error?'Bildirilemedi.':'Bildirdin, teşekkürler.'); });
+ root.querySelector('#cForm').onsubmit=async e=>{ e.preventDefault(); if(!USER) return needLogin(); const ta=e.target.querySelector('textarea'); const r=await sb.from('comments').insert({topic_id:fTopic,body:ta.value.trim()}); if(r.error) return msg('Yorum gönderilemedi.'); communityRender(); };
+}
+
 function communityRender(){
  const root=$('#community');
- if(USER && communityMode!=='preview'){ root.innerHTML=`<div class="community-shell"><div class="community-card community-form"><h3>Hesabım</h3><p class="community-muted">${esc(USER.user_metadata&&USER.user_metadata.username||'')}<br>${esc(USER.email)}</p><p class="community-muted">Favorilerin hesabına kaydediliyor ve her cihazda aynı görünüyor.</p><button id="logoutBtn" class="community-primary" style="width:100%">Çıkış yap</button><button id="communityPreview" class="community-link" style="display:block;margin:12px auto 0">Örnek topluluk ekranını görüntüle</button></div></div>`;
-  root.querySelector('#logoutBtn').onclick=async()=>{ await sb.auth.signOut(); };
-  root.querySelector('#communityPreview').onclick=()=>{communityMode='preview';communityRender()}; return; }
+ if(communityMode==='forum'||communityMode==='topic'||communityMode==='account'){ forumRender(root); return; }
  if(communityMode==='preview'){
  root.innerHTML=`<div class="community-shell">
  <div class="community-hero"><div><h2>Şirket Büyüme Topluluğu</h2><p>Şirketleri, finansal sonuçları ve yatırım fikirlerini birlikte tartışın.</p></div><button id="communityBack">Giriş ekranına dön</button></div>
@@ -238,10 +286,9 @@ function communityRender(){
  <button class="community-primary" type="submit" style="width:100%;margin-top:18px">${registering?'Hesap oluştur':'Giriş yap'}</button><p id="communityMsg" class="community-muted" aria-live="polite"></p></form>
  <div class="community-row" style="justify-content:center"><span class="community-muted">${registering?'Zaten üye misiniz?':'Henüz hesabınız yok mu?'}</span><button id="communitySwitch" class="community-link">${registering?'Giriş yap':'Kayıt ol'}</button></div>
  <div class="community-notice" style="margin-top:18px">Hesabınla favorilerin tüm cihazlarında aynı kalır. Şifren sunucuda şifrelenmiş saklanır, bu sayfada tutulmaz.</div>
- <button id="communityPreview" class="community-link" style="display:block;margin:12px auto 0">Örnek topluluk ekranını görüntüle</button>
- </div></div>`;
+ <button id="communityHome" class="community-link" style="display:block;margin:10px auto 0">← Foruma dön</button></div></div>`;
+ root.querySelector('#communityHome').onclick=()=>{communityMode='forum';communityRender();};
  root.querySelector('#communitySwitch').onclick=()=>{communityMode=registering?'login':'register';communityRender()};
- root.querySelector('#communityPreview').onclick=()=>{communityMode='preview';communityRender()};
  root.querySelector('#communityAuth').onsubmit=async e=>{e.preventDefault(); const msg=root.querySelector('#communityMsg'), f=e.target, v=[...f.querySelectorAll('input')].map(i=>i.value.trim());
   if(!sb){ msg.textContent='Üyelik servisine ulaşılamadı. Sayfayı yenileyip tekrar dene.'; return; }
   const btn=f.querySelector('button[type=submit]'); btn.disabled=true; msg.textContent='Bekleyin…';
@@ -264,7 +311,7 @@ function render(){ document.body.classList.toggle('page-scroll-table',cur==='qua
   document.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k; state[cur]=sort.k===k?{k,dir:-sort.dir}:{k,dir:['name','lastQ','rank','frank'].includes(k)?1:-1}; render();});
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.t===cur)); }
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{cur=t.dataset.t; render();});
-$('#acct').onclick=()=>{cur='community'; communityMode='login'; render();};
+$('#acct').onclick=()=>{cur='community'; communityMode=USER?'account':'login'; render();};
 $('#body').onclick=e=>{ const st=e.target.closest('.star'); if(!st) return; const cik=st.dataset.cik;
   if(FAV.has(cik)) FAV.delete(cik); else FAV.add(cik); saveFav(); pushFav(cik,FAV.has(cik));
   if(cur==='fav') render(); else { st.classList.toggle('on',FAV.has(cik)); st.textContent=FAV.has(cik)?'★':'☆'; } };
