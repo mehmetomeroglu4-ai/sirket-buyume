@@ -223,6 +223,7 @@ Object.assign(translations, {
 "update_data.py'yi tekrar çalıştırın; başarılı olanlar önbellekten gelir.":"Run update_data.py again; successful results are cached."
 });
 Object.assign(reverseTranslations, Object.fromEntries(Object.entries(translations).map(([a,b])=>[b,a])));
+Object.assign(reverseTranslations, Object.fromEntries(Object.entries(translations).map(([a,b])=>[b,a])));
 function applyLanguage(){
  const en=state.lang==="en", dict=en?translations:reverseTranslations;
  document.documentElement.lang=state.lang;
