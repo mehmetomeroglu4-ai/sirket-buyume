@@ -39,7 +39,8 @@ class BuildRow(unittest.TestCase):
              "prior_fy": {"value": -100.0, "end": "2024-12-31"}, "company": "Loss Corp"}
         row = so.build_row({"cik": "1", "ticker": "L", "name": "n"}, a)
         self.assertEqual(row["diff"], 150.0)
-        self.assertEqual(row["pct"], 150.0)
+        self.assertIsNone(row["pct"])          # zarardan kâra: yüzde yok
+        self.assertEqual(row["trend"], "lp")
 
     def test_no_data_returns_none(self):
         self.assertIsNone(so.build_row({"cik": "1", "ticker": "X", "name": "n"}, {"status": "no_annual_fact"}))

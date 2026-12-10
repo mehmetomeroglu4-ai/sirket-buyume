@@ -50,14 +50,15 @@ def build_row(info, analysis):
     pf = analysis.get("prior_fy")
     prior = float(pf["value"]) if pf and pf.get("value") is not None else None
     diff = ttm - prior if prior is not None else None
-    pct = (diff / abs(prior) * 100) if prior not in (None, 0) and abs(prior) >= 0.01 * abs(ttm) else None
+    trend = secq._trend(ttm, prior)
+    pct = secq._pct(ttm, prior)
     return {
         "name": pretty_name(analysis.get("company") or info["name"]),
         "ticker": info["ticker"], "cik": info["cik"], "country": "ABD",
         "ttm": ttm, "ttmEnd": analysis.get("ttm_end"),
         "ttmMethod": analysis.get("ttm_method"),
         "prior": prior, "priorEnd": pf.get("end") if pf else None,
-        "diff": diff, "pct": pct,
+        "diff": diff, "pct": pct, "trend": trend,
         "stale": bool(analysis.get("ttm_may_be_stale")),
     }
 

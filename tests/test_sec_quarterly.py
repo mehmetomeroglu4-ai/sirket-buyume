@@ -54,7 +54,9 @@ class Quarters(unittest.TestCase):
                  f("2024-01-01", "2024-03-31", -20, "10-Q"), f("2025-01-01", "2025-03-31", 10, "10-Q")]
         r = sq.analyze_quarters(payload(facts), today=date(2026, 2, 1))
         q1 = r["quarters"][0]
-        self.assertAlmostEqual(q1["pct"], 150.0)  # (10 - -20) / 20
+        self.assertIsNone(q1["pct"])            # zarardan kâra: yüzde gösterilmez
+        self.assertEqual(q1["trend"], "lp")
+        self.assertEqual(q1["diff"], 30.0)
         self.assertIsNone(sq.analyze_quarters(payload(FY), today=date(2030, 1, 1)))
         self.assertIsNone(sq.analyze_quarters({"facts": {}}))
 
@@ -63,6 +65,11 @@ class TinyBase(unittest.TestCase):
     def test_tiny_prior_has_no_pct(self):
         self.assertIsNone(sq._pct(6.4e6, 8000))
         self.assertAlmostEqual(sq._pct(60, 20), 200.0)
+        self.assertIsNone(sq._pct(306e6, -3.3e6))
+        self.assertEqual(sq._trend(306e6, -3.3e6), "lp")
+        self.assertEqual(sq._trend(-5, 10), "pl")
+        self.assertIsNone(sq._trend(-5, -10))
+        self.assertAlmostEqual(sq._pct(-200, -100), -100.0)
 
 
 if __name__ == "__main__":

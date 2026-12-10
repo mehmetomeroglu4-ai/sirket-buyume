@@ -41,10 +41,24 @@ def _d(iso):
     return date.fromisoformat(iso)
 
 
+def _trend(cur, prior):
+    """İşaret değişimi: 'lp' = zarardan kâra, 'pl' = kârdan zarara, yoksa None."""
+    if cur is None or prior is None:
+        return None
+    if prior < 0 < cur:
+        return "lp"
+    if cur < 0 < prior:
+        return "pl"
+    return None
+
+
 def _pct(cur, prior):
+    """Yüzde değişim; işaret değişiminde ya da çok küçük tabanda anlamsız olduğu için None."""
     if cur is None or prior in (None, 0):
         return None
-    if abs(prior) < 0.01 * abs(cur):  # çok küçük tabandan yüzde anlamsız (örn. +80.000%)
+    if _trend(cur, prior):
+        return None
+    if abs(prior) < 0.01 * abs(cur):
         return None
     return (cur - prior) / abs(prior) * 100
 
@@ -101,8 +115,8 @@ def analyze_quarters(payload, today=None):
         val = c[0] if c else None
         pv = p[0] if p else None
         quarters.append({"q": k, "val": val, "end": c[1] if c else None, "prior": pv,
-                         "pct": _pct(val, pv)})
+                         "pct": _pct(val, pv), "trend": _trend(val, pv),
+                         "diff": (val - pv) if (val is not None and pv is not None) else None})
     have = [x for x in quarters if x["val"] is not None]
     last = have[-1]
-    last = {**last, "diff": (last["val"] - last["prior"]) if last["prior"] is not None else None}
     return {"fyEnd": cur["end"].isoformat(), "last": last, "quarters": quarters}
