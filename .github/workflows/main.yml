@@ -24,6 +24,8 @@ jobs:
           python-version: "3.11"
 
       - name: Sirket verilerini guncelle
+        env:
+          SEC_USER_AGENT: "SirketBuyume/1.0 ${{ vars.SEC_CONTACT_EMAIL }}"
         run: python update_data.py
 
       - name: Guncel dosyalari GitHub'a kaydet
