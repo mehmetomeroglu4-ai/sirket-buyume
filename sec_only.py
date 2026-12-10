@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sec_edgar as sec  # noqa: E402
 import sec_quarterly as secq  # noqa: E402
 import sec_fcf as secf  # noqa: E402
+import sec_margins as secm  # noqa: E402
 
 _lock = threading.Lock()
 _last = [0.0]
@@ -147,6 +148,13 @@ def collect(prior_year=2025, workers=4, limit=None, top=3510, log=print):
                     row["fcf"] = secf.analyze_fcf(payload, prior_year=prior_year)
                 except Exception as e:  # noqa: BLE001
                     log(f"  {info['ticker']} fcf: {e}")
+        if row:
+            row["rev"] = None
+            try:
+                row["rev"] = secm.analyze_revenue(payload, prior_year=prior_year, ni={
+                    "ttm": row["ttm"], "end": row["ttmEnd"], "prior": row.get("prior"), "priorEnd": row.get("priorEnd")})
+            except Exception as e:  # noqa: BLE001
+                log(f"  {info['ticker']} gelir: {e}")
         stats["ok" if row else "no_data"] += 1
         return row
 
@@ -172,6 +180,11 @@ def collect(prior_year=2025, workers=4, limit=None, top=3510, log=print):
     for i, r in enumerate(withf, 1):
         r["fcf"]["rank"] = i
     stats["with_fcf"] = len(withf)
+    withr = sorted((r for r in rows if r.get("rev")), key=lambda r: r["rev"]["rev"], reverse=True)
+    for i, r in enumerate(withr, 1):
+        r["rev"]["rank"] = i
+    stats["with_revenue"] = len(withr)
+    stats["with_gross_margin"] = sum(1 for r in withr if r["rev"].get("gm") is not None)
     stats["financial_skipped"] = sum(1 for r in rows if secf.is_financial_like(r["name"]))
     return rows, stats
 
