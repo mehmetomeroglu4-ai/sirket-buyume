@@ -12,6 +12,16 @@ main{width:100%;max-width:none;margin:0;padding:0 16px 16px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:0 12px 0 0;padding:10px 12px;margin:-1px 0 0}
 input,button{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px}button{cursor:pointer}
 .wrap{width:100%;height:calc(100vh - 205px);min-height:420px;max-height:none;overflow:auto;background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px}
+
+/* Çeyreklik ve FCF: sayfa kaydırması + yatay taşmayı engelle */
+body.page-scroll-table .wrap{height:auto;min-height:0;max-height:none;overflow:visible}
+body.page-scroll-table table{table-layout:fixed;width:100%}
+body.page-scroll-table th,body.page-scroll-table td{white-space:normal;overflow-wrap:anywhere;word-break:normal;padding:6px 5px;font-size:12px}
+body.page-scroll-table th{position:sticky;top:0}
+body.page-scroll-table td .s{font-size:10px}
+body.page-scroll-table td.l{overflow-wrap:anywhere}
+@media(max-width:900px){body.page-scroll-table th,body.page-scroll-table td{padding:5px 3px;font-size:11px}body.page-scroll-table td .s{font-size:9px}}
+
 /* Çeyreklik ve FCF tablolarında iç kaydırma yerine sayfa kaydırması */
 body.page-scroll-table .wrap{height:auto;min-height:0;max-height:none;overflow:visible}
 body.page-scroll-table th{position:sticky;top:0}
