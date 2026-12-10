@@ -23,3 +23,16 @@ for name, cik in CIKS.items():
                 print(f"  {tag}: son yıllık bitiş {last['end']} değer {last['val']}")
     ocf = ug.get("NetCashProvidedByUsedInOperatingActivities", {}).get("units", {}).get("USD", [])
     print("  OCF kayıt sayısı:", len(ocf))
+
+print("\n=== analyze_fcf nedenleri ===")
+import sec_fcf as sf
+for name, cik in CIKS.items():
+    p = sec.get_json(f"{sec.BASE}/api/xbrl/companyfacts/CIK{cik}.json")
+    o = sf._best(p, sf.OCF_TAGS, 2025, None)
+    c = sf._best(p, sf.CAPEX_TAGS + ["PaymentsToAcquireOtherProductiveAssets"], 2025, None)
+    print(name, "| OCF:", (o[0], o[1]["ttm_end"], o[1]["ttm"]) if o else None,
+          "| CAPEX:", (c[0], c[1]["ttm_end"], c[1]["ttm"]) if c else None,
+          "| sonuç:", bool(sf.analyze_fcf(p)))
+    for t in sf.CAPEX_TAGS + ["PaymentsToAcquireOtherProductiveAssets"]:
+        a = sf._analyze_tag(p, t, 2025, None)
+        if a: print("   ", t, a["ttm_end"], a["ttm"])
