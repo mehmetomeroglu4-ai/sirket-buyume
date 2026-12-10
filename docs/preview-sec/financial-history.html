@@ -50,7 +50,8 @@ const SB_URL='https://hqiiirazqmqvromdahre.supabase.co';
 const SB_KEY='sb_publishable_XqaKBaUFDSk3kxHG3pT6Yw_QzXu6_4M';
 const BUCKET='financial-history-private';
 const sb=window.supabase.createClient(SB_URL,SB_KEY);
-let authUser=null, loadInProgress=false, authEpoch=0;\nlet authMode='login';
+let authUser=null, loadInProgress=false, authEpoch=0;
+let authMode='login';
 const chartTooltip=document.createElement('div');chartTooltip.id='chartTooltip';chartTooltip.setAttribute('role','status');document.body.appendChild(chartTooltip);
 let activeChartPoint=null;
 function moveChartTip(x,y){const pad=14,left=Math.max(8,Math.min(x+pad,innerWidth-318)),top=Math.max(8,Math.min(y+pad,innerHeight-110));chartTooltip.style.transform='translate3d('+left+'px,'+top+'px,0)'}
