@@ -49,3 +49,7 @@
 .public-banner-home_top{width:100%}
 .public-banner-home_sidebar .public-banner-media img,.public-banner-community .public-banner-media img,.public-banner-glossary .public-banner-media img{max-height:150px}
 @media(max-width:760px){.public-banner-media img{max-height:150px}}
+
+.admin-upload-preview{min-height:90px;max-height:220px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px dashed var(--line);border-radius:10px;background:var(--surface-2);color:var(--muted);font-size:12px}
+.admin-upload-preview img{display:block;max-width:100%;max-height:210px;object-fit:contain}
+.admin-banner-row .admin-banner-preview img{max-width:100%;max-height:100%;object-fit:cover}
