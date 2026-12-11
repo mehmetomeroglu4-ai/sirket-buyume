@@ -103,9 +103,71 @@ export function initAdminPage() {
   async function deleteBanner(id){if(!confirm('Bu banner silinsin mi?'))return;const {error}=await getClient().from('site_banners').delete().eq('id',id);if(error)alert('Silinemedi: '+error.message);else await audit('banner_deleted','banner',id);loadBanners();loadBannerCounts();}
   function community(host){host.innerHTML=`<div class="admin-section-head"><div><h2>Topluluk ve moderasyon</h2><p>Bildirim kuyruğu ve moderasyon araçları</p></div><a class="btn primary" href="../topluluk/moderasyon.html">Bildirimleri incele</a></div><div class="panel admin-welcome"><h3>Moderasyon merkezi</h3><p>Gönderi ve yorum bildirimleri, mevcut moderasyon ekranında incelenir. Moderatör erişimi ayrı roldür; bu yönetim paneli yalnızca admin ve super_admin rollerine açıktır.</p></div>`;}
   function settings(host){
-    host.innerHTML=`<div class="admin-section-head"><div><h2>Site ayarları</h2><p>Bakım modu ve genel görünürlük ayarları</p></div></div><div class="panel admin-settings"><label><span><b>Bakım modu</b><small>Etkinleştirildiğinde ziyaretçilere bakım bildirimi gösterilecek şekilde hazırlanır.</small></span><input id="maintenanceToggle" type="checkbox"></label><label><span><b>Topluluk yeni gönderi kabulü</b><small>Topluluk gönderi oluşturma alanını kontrol eder.</small></span><input id="communityToggle" type="checkbox" checked></label><button class="btn primary" id="saveSettings">Ayarları kaydet</button><p id="settingsMsg" class="fsz-muted"></p></div>`;
-    getClient().from('site_settings').select('key,value').in('key',['maintenance_mode','community_posting_enabled']).then(({data,error})=>{if(error)return;(data||[]).forEach(x=>{const el=document.getElementById(x.key==='maintenance_mode'?'maintenanceToggle':'communityToggle');if(el)el.checked=x.value===true||x.value==='true';});});
-    host.querySelector('#saveSettings').onclick=async()=>{const values=[{key:'maintenance_mode',value:host.querySelector('#maintenanceToggle').checked},{key:'community_posting_enabled',value:host.querySelector('#communityToggle').checked}];const msg=host.querySelector('#settingsMsg');const {error}=await getClient().from('site_settings').upsert(values,{onConflict:'key'});msg.textContent=error?'Kaydedilemedi: '+error.message:'Ayarlar kaydedildi.';if(!error)await audit('site_settings_updated','settings','global');};
+    const defaults={
+      site_name:'FinSözlük',
+      site_tagline:'Finans dünyasının bilgi ve paylaşım platformu',
+      contact_email:'mehmetomeroglu4@gmail.com',
+      maintenance_mode:false,
+      maintenance_message:'Sitemiz kısa süreli bakım çalışması nedeniyle geçici olarak hizmet veremiyor.',
+      community_posting_enabled:true,
+      community_comments_enabled:true,
+      member_registration_enabled:true,
+      google_login_enabled:true,
+      announcements_enabled:true,
+      banner_ads_enabled:true,
+      public_glossary_enabled:true,
+      member_only_community:true,
+      default_theme:'light',
+      default_language:'tr'
+    };
+    const groups=[
+      {title:'Genel site bilgileri',desc:'Sitede kullanılacak temel kimlik ve iletişim bilgileri.',fields:[
+        ['site_name','Site adı','text'],['site_tagline','Site açıklaması','text'],['contact_email','İletişim e-postası','email']
+      ]},
+      {title:'Üyelik ve giriş',desc:'Üyelik ve oturum açma tercihleri.',fields:[
+        ['member_registration_enabled','Yeni üye kaydına izin ver','toggle'],['google_login_enabled','Google ile girişe izin ver','toggle']
+      ]},
+      {title:'Topluluk',desc:'Topluluk gönderi ve yorum özelliklerini yönetin.',fields:[
+        ['member_only_community','Topluluk yalnızca üyelere açık olsun','toggle'],['community_posting_enabled','Yeni gönderi oluşturmayı aç','toggle'],['community_comments_enabled','Yorum yapmayı aç','toggle']
+      ]},
+      {title:'İçerik ve reklam',desc:'Sitede yayınlanan içerik alanlarını yönetin.',fields:[
+        ['public_glossary_enabled','Sözlük alanını ziyaretçilere göster','toggle'],['announcements_enabled','Duyuruları göster','toggle'],['banner_ads_enabled','Reklam banner alanlarını göster','toggle']
+      ]},
+      {title:'Görünüm ve dil',desc:'Varsayılan site tercihleri.',fields:[
+        ['default_theme','Varsayılan tema','select',[['light','Açık'],['dark','Koyu']]],['default_language','Varsayılan dil','select',[['tr','Türkçe'],['en','English']]]
+      ]},
+      {title:'Bakım modu',desc:'Bakım modunu açtığınızda ziyaretçilere gösterilecek bilgilendirme metni.',fields:[
+        ['maintenance_mode','Bakım modunu etkinleştir','toggle'],['maintenance_message','Bakım modu mesajı','textarea']
+      ]}
+    ];
+    const fieldHtml=([key,label,type,options])=>{
+      const id='setting_'+key;
+      if(type==='toggle')return '<label class="admin-setting-option"><span><b>'+esc(label)+'</b><small>'+esc(key.replaceAll('_',' '))+'</small></span><input id="'+id+'" type="checkbox"></label>';
+      if(type==='select')return '<label class="admin-setting-field"><span>'+esc(label)+'</span><select id="'+id+'">'+options.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select></label>';
+      if(type==='textarea')return '<label class="admin-setting-field"><span>'+esc(label)+'</span><textarea id="'+id+'" rows="3" maxlength="500"></textarea></label>';
+      return '<label class="admin-setting-field"><span>'+esc(label)+'</span><input id="'+id+'" type="'+type+'" maxlength="180"></label>';
+    };
+    host.innerHTML='<div class="admin-section-head"><div><h2>Site ayarları</h2><p>FinSözlük genel yapılandırmasını tek merkezden yönetin.</p></div><span class="admin-pill">Gelişmiş ayarlar</span></div>'+
+      '<div class="admin-settings-grid">'+groups.map(g=>'<section class="panel admin-settings-group"><h3>'+esc(g.title)+'</h3><p>'+esc(g.desc)+'</p>'+g.fields.map(fieldHtml).join('')+'</section>').join('')+'</div>'+
+      '<div class="admin-settings-actions"><button class="btn primary" id="saveSettings">Tüm ayarları kaydet</button><button class="btn ghost" id="resetSettings">Varsayılanları yükle</button><span id="settingsMsg" class="fsz-muted" role="status"></span></div>';
+    const keys=Object.keys(defaults);
+    const load=async()=>{
+      const msg=host.querySelector('#settingsMsg');msg.textContent='Ayarlar yükleniyor…';
+      const {data,error}=await getClient().from('site_settings').select('key,value').in('key',keys);
+      if(error){msg.textContent='Ayarlar okunamadı: '+error.message;return;}
+      const values={...defaults};(data||[]).forEach(x=>{if(keys.includes(x.key))values[x.key]=x.value;});
+      keys.forEach(key=>{const el=host.querySelector('#setting_'+key);if(!el)return;if(el.type==='checkbox')el.checked=values[key]===true||values[key]==='true';else el.value=values[key]??'';});
+      msg.textContent='Ayarlar yüklendi.';
+    };
+    host.querySelector('#saveSettings').onclick=async()=>{
+      const msg=host.querySelector('#settingsMsg'),btn=host.querySelector('#saveSettings');btn.disabled=true;msg.textContent='Kaydediliyor…';
+      const values=keys.map(key=>{const el=host.querySelector('#setting_'+key);return {key,value:el.type==='checkbox'?el.checked:el.value.trim()};});
+      const {error}=await getClient().from('site_settings').upsert(values,{onConflict:'key'});
+      btn.disabled=false;msg.textContent=error?'Kaydedilemedi: '+error.message:'Ayarlar başarıyla kaydedildi.';
+      if(!error)await audit('site_settings_updated','settings','global',{keys});
+    };
+    host.querySelector('#resetSettings').onclick=()=>{if(!confirm('Tüm alanlar varsayılan değerlere döndürülsün mü?'))return;keys.forEach(key=>{const el=host.querySelector('#setting_'+key);if(el.type==='checkbox')el.checked=defaults[key];else el.value=defaults[key];});host.querySelector('#settingsMsg').textContent='Varsayılan değerler yüklendi. Kalıcı olması için Kaydet’e basın.';};
+    load();
   }
   async function logs(host){
     host.innerHTML='<div class="admin-section-head"><div><h2>İşlem kayıtları</h2><p>Yönetim işlemlerinin güvenlik kaydı</p></div></div><div id="adminLogs" class="panel admin-welcome">Kayıtlar yükleniyor…</div>';
