@@ -77,6 +77,10 @@ function headerHTML(base, page) {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>
             Sözlük
           </a>
+          <a role="menuitem" id="amAdmin" href="${base}admin/index.html" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 19 6v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+            Yönetim paneli
+          </a>
           <button role="menuitem" id="amTheme">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"/></svg>
             <span id="amThemeLabel">Koyu tema</span>
@@ -167,12 +171,17 @@ function initHeader(base) {
     if (!accountBtn) return;
     accountBtn.classList.toggle('guest', !u);
     if (u) {
+      const role = u.app_metadata?.role || '';
+      const adminLink = document.getElementById('amAdmin');
+      if (adminLink) adminLink.hidden = !['admin','super_admin','moderator'].includes(role);
       accountBtn.textContent = initials(u);
       accountBtn.setAttribute('aria-label', 'Hesap: ' + username(u));
       document.getElementById('amAvatar').textContent = initials(u);
       document.getElementById('amName').textContent = username(u);
       document.getElementById('amEmail').textContent = u.email || '';
     } else {
+      const adminLink = document.getElementById('amAdmin');
+      if (adminLink) adminLink.hidden = true;
       accountBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg>';
       accountBtn.setAttribute('aria-label', 'Giriş yap');
       closeAccount();
