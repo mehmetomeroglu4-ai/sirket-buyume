@@ -257,3 +257,21 @@
     .term-hero{align-items:flex-start}
     .term-badge{width:52px;height:52px;border-radius:13px;font-size:13px}
   }
+
+
+/* Topluluk: arama ve akış sıralama kontrolleri */
+.community-tools{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.community-controls{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.community-search{display:flex;align-items:center;gap:9px;flex:1;min-width:220px;max-width:560px;height:42px;padding:0 13px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--muted)}
+.community-search span{font-size:22px;line-height:1}
+.community-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:500 12px Inter,system-ui,sans-serif}
+.community-search input::placeholder{color:var(--muted)}
+.community-sort{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:10px;white-space:nowrap}
+.community-sort select{height:40px;padding:0 30px 0 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:600 11px Inter,system-ui,sans-serif}
+.community-search:focus-within,.community-sort select:focus{border-color:var(--brand);outline:2px solid color-mix(in srgb,var(--brand) 15%,transparent)}
+@media(max-width:620px){
+  .community-controls{align-items:stretch;flex-direction:column}
+  .community-search{max-width:none;width:100%;box-sizing:border-box}
+  .community-sort{justify-content:space-between}
+  .community-sort select{flex:1}
+}
