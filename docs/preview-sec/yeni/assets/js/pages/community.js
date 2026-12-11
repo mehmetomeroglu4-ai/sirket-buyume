@@ -1,0 +1,119 @@
+import { ROWS } from '../data/rows.js';
+import { esc } from '../core/format.js';
+import { openCompanyDrawer } from '../components/drawer.js';
+import { getClient, getUser, ready, openAuthModal, openModal, closeModal } from '../core/auth.js';
+import { showToast } from '../components/toast.js';
+
+export const CATS = ['Şirket analizleri', 'Çeyreklik sonuçlar', 'Yatırım fikirleri', 'Genel sohbet'];
+
+export const initialsOf = n => (String(n || '?').replace(/[^A-Za-zÇĞİÖŞÜçğıöşü0-9]/g, '').slice(0, 2) || '?').toLocaleUpperCase('tr-TR');
+
+export function ago(d) {
+  const m = Math.max(0, Math.round((Date.now() - new Date(d)) / 6e4));
+  return m < 1 ? 'şimdi' : m < 60 ? m + ' dk önce' : m < 1440 ? Math.round(m / 60) + ' sa önce' : Math.round(m / 1440) + ' gün önce';
+}
+
+/** Metindeki $NVDA gibi etiketlerden, listede olan şirket kodlarını çıkarır. */
+export function tickersIn(text) {
+  const known = new Set(ROWS.map(r => r.ticker));
+  return [...new Set([...String(text || '').matchAll(/\$([A-Z][A-Z.\-]{0,5})/g)].map(m => m[1]))].filter(t => known.has(t));
+}
+
+function postCard(p, base) {
+  const tickers = tickersIn(p.title + ' ' + p.body)
+    .map(t => `<button class="mini-ticker" data-ticker="${esc(t)}" aria-label="${esc(t)} detayını aç">${esc(t)}</button>`)
+    .join('');
+  const excerpt = p.body.length > 190 ? p.body.slice(0, 190).trimEnd() + '…' : p.body;
+  const replies = p.comments && p.comments[0] ? p.comments[0].count : 0;
+  const likes = p.likes && p.likes[0] ? p.likes[0].count : 0;
+  return `<article class="post-card">
+    <div class="pc-head"><span class="pc-cat">${esc(p.category)}</span><span class="pc-time">${esc(ago(p.created_at))}</span></div>
+    <h3><a href="${base}topluluk/konu.html?id=${encodeURIComponent(p.id)}">${esc(p.title)}</a></h3>
+    <p>${esc(excerpt)}</p>
+    <div class="pc-foot">
+      <span class="pc-author"><span class="pc-avatar">${esc(initialsOf(p.username))}</span>${esc(p.username)}</span>
+      <span class="pc-replies">♡ ${likes} · 💬 ${replies}</span>
+      <span class="pc-tickers">${tickers}</span>
+    </div>
+  </article>`;
+}
+
+export function openNewTopic(onDone) {
+  if (!getUser()) { openAuthModal('login'); return; }
+  openModal(
+    `<h3>Yeni gönderi</h3>
+     <p class="fsz-muted">Yatırım tavsiyesi vermeden, veri ve yöntemle yaz. Şirket etiketlemek için $NVDA gibi yaz.</p>
+     <form id="fszTopic" class="fsz-form">
+       <label>Kategori<select name="category">${CATS.map(c => `<option>${esc(c)}</option>`).join('')}</select></label>
+       <label>Başlık<input name="title" required minlength="5" maxlength="140" placeholder="En az 5 karakter"></label>
+       <label>Metin<textarea name="body" required maxlength="5000" rows="6"></textarea></label>
+       <button class="btn primary" type="submit" style="width:100%">Yayınla</button>
+       <p id="fszTopicMsg" class="fsz-muted" aria-live="polite"></p>
+     </form>`,
+    {
+      onMount(m) {
+        m.querySelector('#fszTopic').onsubmit = async e => {
+          e.preventDefault();
+          const v = Object.fromEntries(new FormData(e.target)), msg = m.querySelector('#fszTopicMsg');
+          const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true; msg.textContent = 'Gönderiliyor…';
+          const { error } = await getClient().from('topics').insert({ category: v.category, title: v.title.trim(), body: v.body.trim() });
+          btn.disabled = false;
+          if (error) { msg.textContent = 'Gönderi oluşturulamadı: ' + (error.message || 'bilinmeyen hata'); return; }
+          closeModal(); showToast('Gönderin yayınlandı.'); onDone && onDone();
+        };
+      }
+    }
+  );
+}
+
+export function initCommunityPage() {
+  const feed = document.getElementById('postFeed');
+  const cats = document.getElementById('postCats');
+  if (!feed || !cats) return;
+  const base = document.body.dataset.base || '';
+  let cat = 'Tümü', all = [];
+
+  cats.innerHTML = ['Tümü', ...CATS].map((c, i) => `<button class="chip ${i === 0 ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+
+  const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+
+  const render = () => {
+    const list = cat === 'Tümü' ? all : all.filter(p => p.category === cat);
+    feed.innerHTML = list.length
+      ? list.map(p => postCard(p, base)).join('')
+      : '<div class="feed-empty">Henüz gönderi yok. İlk gönderiyi sen yaz.</div>';
+    feed.querySelectorAll('[data-ticker]').forEach(btn =>
+      btn.addEventListener('click', e => {
+        e.preventDefault(); e.stopPropagation();
+        const row = ROWS.find(r => r.ticker === btn.dataset.ticker);
+        if (row) openCompanyDrawer(row);
+      }));
+    setText('statPosts', all.length.toLocaleString('tr-TR'));
+    setText('statAuthors', new Set(all.map(p => p.username)).size.toLocaleString('tr-TR'));
+    setText('statReplies', all.reduce((a, p) => a + (p.comments && p.comments[0] ? p.comments[0].count : 0), 0).toLocaleString('tr-TR'));
+  };
+
+  const load = async () => {
+    const sb = getClient();
+    if (!sb) { feed.innerHTML = '<div class="feed-empty">Topluluk servisine ulaşılamadı. Sayfayı yenileyin.</div>'; return; }
+    feed.innerHTML = '<div class="feed-empty">Yükleniyor…</div>';
+    const { data, error } = await sb.from('topics')
+      .select('id,username,category,title,body,created_at,comments(count),likes(count)')
+      .order('created_at', { ascending: false }).limit(60);
+    if (error) { feed.innerHTML = '<div class="feed-empty">Gönderiler yüklenemedi. Sayfayı yenileyin.</div>'; console.warn(error); return; }
+    all = data || [];
+    render();
+  };
+
+  cats.addEventListener('click', e => {
+    const btn = e.target.closest('[data-cat]'); if (!btn) return;
+    cat = btn.dataset.cat;
+    cats.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === btn));
+    render();
+  });
+
+  document.getElementById('newPostBtn')?.addEventListener('click', () => openNewTopic(load));
+
+  feed.innerHTML = '<div class="feed-empty">Yükleniyor…</div>';
+  ready.then(load);
+}

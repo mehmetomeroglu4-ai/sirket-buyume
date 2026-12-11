@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>finsozluk — Sözlük · Finansal terimler</title>
+<meta name="description" content="FCF, net kâr, net marj, capex ve TTM gibi finansal terimlerin kısa tanımları, formülleri ve öne çıkan şirketler.">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/main.css">
+<script>
+  try {
+    const t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('finsozluk_theme');
+    if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+</head>
+<body data-page="glossary" data-base="../">
+
+<div data-site-header></div>
+
+<main class="shell" id="top">
+  <div class="page-head">
+    <div>
+      <div class="crumb">Veri terminali <span>/</span> Sözlük</div>
+      <div class="title-row">
+        <h1>Sözlük</h1>
+        <span class="live"><i></i>8 temel terim</span>
+      </div>
+      <p class="lede">Şirketleri okurken karşına çıkan metriklerin kısa tanımları. Bir terime gir; formülünü ve o metrikte öne çıkan şirketleri gör.</p>
+    </div>
+    <div class="head-actions">
+      <a class="btn ghost" href="../index.html">Şirket tablosu
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="gloss-layout">
+    <section aria-label="Terimler">
+      <div class="gloss-tools">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+          <input id="glossarySearch" type="search" placeholder="Terim, kısaltma veya kategori ara…" aria-label="Sözlükte ara" autocomplete="off">
+        </div>
+        <div class="chips" id="glossCats" role="group" aria-label="Kategoriler"></div>
+      </div>
+
+      <div class="gloss-head">
+        <h2>Tüm terimler</h2>
+        <span id="termCount">8 terim</span>
+      </div>
+
+      <div class="term-grid" id="termGrid"></div>
+      <div class="gloss-empty" id="glossEmpty" hidden>
+        <b>Terim bulunamadı</b>
+        Arama veya kategoriyi değiştirerek tekrar dene.
+      </div>
+    </section>
+
+    <aside class="rail" aria-label="Sözlük yan paneli">
+      <a class="term-card" href="terim.html?id=fcf">
+        <div class="term-eyebrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>
+          Sözlük · Günün terimi
+        </div>
+        <h3>Serbest Nakit Akışı</h3>
+        <p>Şirketin yatırım harcamalarını çıkardıktan sonra elinde kalan nakit. Temettü, hisse geri alımı ve borç ödemesi için kullanılabilir.</p>
+        <span class="formula">FCF = İşletme nakit akışı − Capex</span>
+        <span class="term-link">
+          Sözlükte oku
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+
+      <section class="panel side-card">
+        <div class="side-head">
+          <h4>Sözlük nasıl kullanılır?</h4>
+        </div>
+        <p class="side-note">Her terim; kısa tanım, hesaplama formülü ve o metrikte öne çıkan üç şirket içerir. Şirket detayındaki etiketlerden de ilgili terime atlayabilirsin.</p>
+        <a class="side-link" href="../index.html?tab=quarterly" style="margin-top:10px">Çeyreklik tabloyu aç</a>
+      </section>
+
+      <section class="panel side-card">
+        <div class="side-head">
+          <h4>Toplulukta</h4>
+          <a href="../topluluk/index.html">Tümü</a>
+        </div>
+        <a class="post" href="../topluluk/konu.html?id=fcf-neden-onemli">
+          <span class="cat">Sözlük</span>
+          <span class="ttl">FCF neden net kârdan daha önemli olabilir?</span>
+          <span class="meta">@burak · 2 sa önce · 31 yanıt</span>
+        </a>
+        <a class="post" href="../topluluk/konu.html?id=ttm-nasil-okunur">
+          <span class="cat">Sözlük</span>
+          <span class="ttl">TTM nasıl okunur? Dört çeyreği aynı zemine taşımak</span>
+          <span class="meta">@mert · 5 sa önce · 9 yanıt</span>
+        </a>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<div data-site-footer></div>
+
+<script type="module" src="../assets/js/app.js"></script>
+</body>
+</html>
