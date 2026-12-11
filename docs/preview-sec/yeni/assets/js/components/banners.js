@@ -33,11 +33,30 @@ function insertBanner(banner) {
   if (banner.placement === 'home_top' || banner.placement === 'glossary') host.insertBefore(card, host.children[1] || null);
   else host.prepend(card);
 }
+
+async function insertAnnouncements(client) {
+  const { data, error } = await client.from('site_announcements').select('id,title,body,audience,published_at').eq('is_published', true).order('published_at', { ascending: false }).limit(3);
+  if (error || !data?.length) return;
+  const host = document.querySelector('main.shell .page-head');
+  if (!host) return;
+  const wrap = document.createElement('section');
+  wrap.className = 'public-announcements';
+  wrap.setAttribute('aria-label', 'Duyurular');
+  for (const item of data) {
+    const card = document.createElement('article'); card.className = 'public-announcement';
+    const heading = document.createElement('strong'); heading.textContent = item.title;
+    const body = document.createElement('p'); body.textContent = item.body;
+    card.append(heading, body); wrap.append(card);
+  }
+  host.insertAdjacentElement('afterend', wrap);
+}
+
 export async function initPublicBanners() {
   // Supabase istemcisi initAuth() içindeki CDN yüklemesi tamamlanınca hazır olur.
   await ready;
   const client = getClient();
   if (!client) return;
+  await insertAnnouncements(client);
   const { data, error } = await client
     .from('site_banners')
     .select('id,title,image_url,target_url,placement')
