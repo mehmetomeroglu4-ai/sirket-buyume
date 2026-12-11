@@ -185,8 +185,8 @@
 .public-banner-carousel-track{display:flex;width:100%;transition:transform .55s cubic-bezier(.22,.7,.25,1);will-change:transform}
 .public-banner-carousel-slide{flex:0 0 100%;min-width:100%}
 .public-banner-carousel .public-banner-home_top{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important}
-.public-banner-carousel .public-banner-home_top .public-banner-media{height:clamp(82px,11vw,132px);width:100%}
-.public-banner-carousel .public-banner-home_top .public-banner-media img{width:100%;height:100%!important;max-height:132px!important;object-fit:contain!important}
+.public-banner-carousel .public-banner-home_top .public-banner-media{height:clamp(112px,14vw,168px);width:100%}
+.public-banner-carousel .public-banner-home_top .public-banner-media img{width:100%;height:100%!important;max-height:168px!important;object-fit:contain!important}
 .public-banner-carousel-arrow{
   position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:34px;height:42px;
   border:0;border-radius:8px;background:rgba(15,23,42,.72);color:white;font-size:28px;
@@ -198,8 +198,8 @@
 .public-banner-carousel-dot.active{width:20px;background:var(--brand,#2563eb)}
 @media(max-width:760px){
  .public-banner-carousel{width:100%;margin:10px auto 14px;padding:4px}
- .public-banner-carousel .public-banner-home_top .public-banner-media{height:82px}
- .public-banner-carousel .public-banner-home_top .public-banner-media img{max-height:82px!important}
+ .public-banner-carousel .public-banner-home_top .public-banner-media{height:108px}
+ .public-banner-carousel .public-banner-home_top .public-banner-media img{max-height:108px!important}
  .public-banner-carousel-arrow{width:27px;height:34px;font-size:23px}
  .public-banner-carousel-dots{bottom:8px}
 }
