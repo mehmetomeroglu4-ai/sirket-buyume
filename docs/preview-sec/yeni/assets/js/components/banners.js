@@ -6,6 +6,7 @@ function safeUrl(value) {
   catch { return ''; }
 }
 function targetFor(placement) {
+  if (['site_top','site_bottom','side_left','side_right'].includes(placement)) return document.body;
   if (placement === 'home_top') return document.querySelector('main.shell .page-head')?.parentElement;
   if (placement === 'home_sidebar') return document.querySelector('.rail');
   if (placement === 'community') return document.querySelector('.community-side');
@@ -30,7 +31,12 @@ function insertBanner(banner) {
   const label = document.createElement('span');
   label.className = 'public-banner-label'; label.textContent = 'Sponsorlu';
   card.append(label);
-  if (banner.placement === 'home_top' || banner.placement === 'glossary') host.insertBefore(card, host.children[1] || null);
+  if (['site_top','site_bottom','side_left','side_right'].includes(banner.placement)) {
+    const close = document.createElement('button');
+    close.type = 'button'; close.className = 'public-banner-close'; close.setAttribute('aria-label','Reklamı kapat'); close.textContent = '×';
+    close.addEventListener('click', () => card.remove());
+    card.append(close); host.append(card);
+  } else if (banner.placement === 'home_top' || banner.placement === 'glossary') host.insertBefore(card, host.children[1] || null);
   else host.prepend(card);
 }
 
