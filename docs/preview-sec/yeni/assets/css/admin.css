@@ -40,3 +40,12 @@
 .admin-log-list>div{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line-2);font-size:10px}
 .admin-log-list span,.admin-log-list small{color:var(--muted)}
 @media(max-width:760px){.admin-layout{grid-template-columns:1fr}.admin-nav{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.admin-nav-label{grid-column:1/-1}.admin-nav-item{font-size:10px;padding:9px 7px}.admin-stat-grid{grid-template-columns:1fr}.admin-banner-row{align-items:flex-start;flex-wrap:wrap}.admin-banner-actions{width:100%}.admin-log-list>div{grid-template-columns:1fr}.admin-form-grid{grid-template-columns:1fr}}
+
+/* Public sponsor banner placements */
+.public-banner{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--surface);margin:0 0 16px;min-width:0}
+.public-banner-media{display:block;line-height:0}
+.public-banner-media img{display:block;width:100%;height:auto;max-height:220px;object-fit:cover}
+.public-banner-label{position:absolute;right:9px;top:9px;padding:4px 7px;border-radius:5px;background:rgba(15,23,42,.76);color:#fff;font:700 9px Inter,sans-serif;letter-spacing:.04em}
+.public-banner-home_top{width:100%}
+.public-banner-home_sidebar .public-banner-media img,.public-banner-community .public-banner-media img,.public-banner-glossary .public-banner-media img{max-height:150px}
+@media(max-width:760px){.public-banner-media img{max-height:150px}}
