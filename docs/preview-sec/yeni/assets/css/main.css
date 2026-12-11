@@ -16,3 +16,5 @@
   transition:background .18s,border-color .18s,color .18s;
 }
 .header-tools .lang-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--surface-2,rgba(85,184,255,.08))}
+
+@import url("./admin.css");
