@@ -62,6 +62,7 @@ function headerHTML(base, page) {
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"/></svg>
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
       </button>
+      <button class="lang-btn" id="languageBtn" type="button" aria-label="Switch to English" title="English">EN</button>
       <div class="account">
         <button class="avatar guest" id="accountBtn" aria-label="Giriş yap" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg></button>
         <div class="account-menu" id="accountMenu" role="menu" hidden>
@@ -151,9 +152,92 @@ function localizeHistoryChrome(lang) {
   if (disclaimer) disclaimer.textContent = en ? 'Not investment advice' : 'Yatırım tavsiyesi değildir';
 }
 
+
+const PAGE_TRANSLATIONS = {
+  'Veri terminali':'Data terminal','Şirketler':'Companies','Veri güncel':'Data current',
+  'ABD halka açık şirketlerinin net kârı, geliri ve serbest nakit akışı — SEC EDGAR\'dan, tek ekranda.':'Net income, revenue and free cash flow of US-listed companies — from SEC EDGAR, all in one place.',
+  'Favorilerim':'My favorites','CSV indir':'Download CSV','Veri kapsamı':'Data coverage',
+  'Listelenen şirket':'Listed companies','SEC kaydı tarandı':'SEC filings scanned',
+  'Toplam net kâr':'Total net income','Son 12 ay · tüm şirketler':'Last 12 months · all companies',
+  'Medyan büyüme':'Median growth','Yıllık net kâr değişimi':'Annual net income change',
+  'FCF pozitif':'Positive FCF','Genel bakış':'Overview','Çeyreklik':'Quarterly',
+  'Son güncelleme':'Last updated','Şirket veya terim ara…':'Search companies or terms…',
+  'Şirket, ticker veya terim ara':'Search company, ticker or term','Arama önerileri':'Search suggestions',
+  'Tümü':'All','Kâr edenler':'Profitable','Zarar edenler':'Loss-making',
+  'Sonuç bulunamadı':'No results found','Arama veya filtreyi değiştirerek tekrar deneyin.':'Try changing your search or filters.',
+  'Şirket listesi':'Company list','Yan panel':'Side panel','Sözlük · Günün terimi':'Glossary · Term of the day',
+  'Serbest Nakit Akışı':'Free Cash Flow',
+  'Şirketin yatırım harcamalarını çıkardıktan sonra elinde kalan nakit. Temettü, hisse geri alımı ve borç ödemesi için kullanılabilir.':'Cash a company has left after capital expenditures. It can be used for dividends, share buybacks and debt repayment.',
+  'Sözlükte oku':'Read in glossary','Gelir büyümesi':'Revenue growth','Topluluktan':'From the community',
+  'Tümü':'All posts','Piyasalar':'Markets','Sözlük':'Glossary','Topluluk':'Community',
+  'Finansal Geçmiş':'Financial History','Giriş yap':'Sign in','Çıkış yap':'Sign out',
+  'Koyu tema':'Dark theme','Açık tema':'Light theme','Klasik görünüm':'Classic view',
+  'Net kâr (12A)':'Net income (LTM)','Gelir (12A)':'Revenue (LTM)','FCF (12A)':'FCF (LTM)',
+  'Değişim':'Change','Trend':'Trend','Son çeyrek':'Latest quarter',
+  'Çeyreklik değişim':'Quarterly change','FCF marjı':'FCF margin','Nakit akışı':'Cash flow',
+  'Capex':'Capex','Şirket':'Company','Ülke':'Country','Fark':'Difference',
+  'Değişim %':'Change %','Durum':'Status','Yatırım tavsiyesi değildir':'Not investment advice',
+  'Şirket analizleri':'Company analysis','Çeyreklik sonuçlar':'Quarterly results',
+  'Sonraki sayfa':'Next page','Önceki sayfa':'Previous page'
+};
+function currentLanguage() {
+  try { return localStorage.getItem('sirket-lang') === 'en' ? 'en' : 'tr'; } catch (_) { return 'tr'; }
+}
+function translateSite(lang) {
+  const en = lang === 'en';
+  const reverse = Object.fromEntries(Object.entries(PAGE_TRANSLATIONS).map(([tr, value]) => [value, tr]));
+  const dict = en ? PAGE_TRANSLATIONS : reverse;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(node => {
+    const raw = node.nodeValue;
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+    const translated = dict[trimmed];
+    if (translated) node.nodeValue = raw.replace(trimmed, translated);
+  });
+  document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el => {
+    const val = dict[el.getAttribute('placeholder')];
+    if (val) el.setAttribute('placeholder', val);
+  });
+  document.querySelectorAll('[aria-label]').forEach(el => {
+    const val = dict[el.getAttribute('aria-label')];
+    if (val) el.setAttribute('aria-label', val);
+  });
+  document.documentElement.lang = en ? 'en' : 'tr';
+  const btn = document.getElementById('languageBtn');
+  if (btn) {
+    btn.textContent = en ? 'TR' : 'EN';
+    btn.setAttribute('aria-label', en ? 'Türkçeye geç' : 'Switch to English');
+    btn.title = en ? 'Türkçe' : 'English';
+  }
+  if (document.body.dataset.page === 'companies') {
+    document.title = en ? 'finsozluk — Companies · Financial data terminal' : 'finsozluk — Şirketler · Finansal veri terminali';
+  }
+  window.dispatchEvent(new CustomEvent('fsz:language', { detail: { lang } }));
+}
+function initLanguageToggle() {
+  const btn = document.getElementById('languageBtn');
+  if (!btn) return;
+  const apply = lang => {
+    try { localStorage.setItem('sirket-lang', lang); } catch (_) {}
+    translateSite(lang);
+  };
+  btn.addEventListener('click', () => apply(currentLanguage() === 'en' ? 'tr' : 'en'));
+  translateSite(currentLanguage());
+  if (!window.__fszLanguageObserver) {
+    window.__fszLanguageObserver = new MutationObserver(() => {
+      if (currentLanguage() === 'en') translateSite('en');
+    });
+    window.__fszLanguageObserver.observe(document.body, { childList: true, subtree: true });
+  }
+}
+
 export function mountChrome() {
   const base = document.body.dataset.base || '';
   const page = document.body.dataset.page || '';
+  initLanguageToggle();
 
   const headerHost = document.querySelector('[data-site-header]');
   if (headerHost) {
