@@ -10,6 +10,7 @@ import { initCommunityPage, initCommunityPreview } from './pages/community.js';
 import { initPostPage } from './pages/post.js';
 import { initProfilePage } from './pages/profile.js';
 import { initModerationPage } from './pages/moderation.js';
+import { initAdminPage } from './pages/admin.js';
 
 const page = document.body.dataset.page;
 
@@ -26,7 +27,8 @@ const pages = {
   community: initCommunityPage,
   post: initPostPage,
   profile: initProfilePage,
-  moderation: initModerationPage
+  moderation: initModerationPage,
+  admin: initAdminPage
 };
 
 if (pages[page]) pages[page]();
