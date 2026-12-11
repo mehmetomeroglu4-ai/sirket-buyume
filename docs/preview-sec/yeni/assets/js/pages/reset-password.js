@@ -1,4 +1,4 @@
-import { ready, getClient } from '../core/auth.js?v=20261212-9';
+import { ready, getClient } from '../core/auth.js?v=20261212-10';
 
 export async function initResetPasswordPage() {
   const form = document.getElementById('resetPasswordForm');
