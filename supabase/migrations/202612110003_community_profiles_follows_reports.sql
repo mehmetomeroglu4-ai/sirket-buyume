@@ -3,6 +3,7 @@
 
 create table if not exists public.community_profiles (
   user_id uuid primary key references auth.users(id) on delete cascade,
+  username text not null default '',
   display_name text not null default '',
   bio text not null default '',
   created_at timestamptz not null default now(),
