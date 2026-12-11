@@ -279,18 +279,19 @@ function initLanguageToggle() {
   btn.addEventListener('click', () => apply(currentLanguage() === 'en' ? 'tr' : 'en'));
   translateSite(currentLanguage());
   if (!window.__fszLanguageObserver) {
-    let translatingMutations = false;
-    window.__fszLanguageObserver = new MutationObserver(() => {
-      if (translatingMutations) return;
-      translatingMutations = true;
-      // Yalnızca sonradan eklenen/güncellenen DOM içeriğini izle.
-      // Kendi çeviri yazımlarımızın tekrar gözlemlenmesini engeller.
-      queueMicrotask(() => {
+    // Çeviri sırasında bazı sayfalardaki dil dinleyicileri textContent
+    // yazar. İzleyici açık kalırsa bu yazımlar yeni DOM değişikliği gibi
+    // algılanıp sonsuz bir yeniden çeviri döngüsü oluşturabilir.
+    const observer = new MutationObserver(() => {
+      observer.disconnect();
+      try {
         translateSite(currentLanguage());
-        translatingMutations = false;
-      });
+      } finally {
+        observer.observe(document.body, { childList: true, subtree: true });
+      }
     });
-    window.__fszLanguageObserver.observe(document.body, { childList: true, subtree: true });
+    window.__fszLanguageObserver = observer;
+    observer.observe(document.body, { childList: true, subtree: true });
   }
 }
 
