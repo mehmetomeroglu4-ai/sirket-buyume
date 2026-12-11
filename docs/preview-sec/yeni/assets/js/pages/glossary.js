@@ -1,5 +1,7 @@
 import { TERMS } from '../data/terms.js';
 import { esc } from '../core/format.js';
+import { getUser, ready } from '../core/auth.js';
+import { getSiteSettings } from '../core/site-settings.js';
 
 const CATS = ['Tümü', ...new Set(TERMS.map(t => t.cat))];
 
@@ -18,7 +20,14 @@ function card(t, base) {
   </a>`;
 }
 
-export function initGlossaryPage() {
+export async function initGlossaryPage() {
+  await ready;
+  const settings = await getSiteSettings();
+  if (!settings.public_glossary_enabled && !getUser()) {
+    const root = document.querySelector('main.shell');
+    if (root) root.innerHTML = '<div class="feed-empty"><b>Sözlük alanı ziyaretçilere kapalı.</b><p>Terimleri görüntülemek için giriş yapın.</p></div>';
+    return;
+  }
   const grid = document.getElementById('termGrid');
   const cats = document.getElementById('glossCats');
   const search = document.getElementById('glossarySearch');
