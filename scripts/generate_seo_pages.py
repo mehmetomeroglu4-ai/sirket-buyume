@@ -100,7 +100,7 @@ h1{{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:8px 0}}.muted{{color:
 .card{{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}}.card h2{{font-size:14px;color:var(--muted);margin:0 0 8px}}.value{{font-size:clamp(20px,3vw,28px);font-weight:750;overflow-wrap:anywhere}}.sub{{font-size:13px;color:var(--muted);margin-top:6px}}
 section{{margin-top:28px}}h2{{font-size:20px}}footer{{border-top:1px solid var(--line);margin-top:38px;padding-top:20px;color:var(--muted);font-size:13px}}
 </style></head><body><main>
-<a href="../index.html">← FinSözlük şirket terminali</a>
+<a href="../../index.html">← FinSözlük şirket terminali</a>
 <p class="eyebrow">SEC EDGAR · ABD halka açık şirketleri</p>
 <h1>{name} ({ticker})</h1>
 <p class="muted">Şirketin yayımladığı SEC bildirimlerinden derlenen finansal göstergeler. Son güncelleme: {date_label(updated)}.</p>
@@ -165,7 +165,7 @@ def main():
     with open(os.path.join(directory, "index.html"), "w", encoding="utf-8") as f:
         f.write(render_directory(rows, updated))
     urls.append(SITE_URL + "sirketler/")
-    urls.extend([SITE_URL + "sozluk/index.html", SITE_URL + "topluluk/index.html"])
+    urls.append(SITE_URL + "sozluk/index.html")
     sitemap = Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     for url in urls:
         item = SubElement(sitemap, "url")
