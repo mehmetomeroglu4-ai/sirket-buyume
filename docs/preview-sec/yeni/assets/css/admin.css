@@ -229,11 +229,11 @@
 .public-banner-slot-site_top .public-banner-carousel-dots,.public-banner-slot-site_bottom .public-banner-carousel-dots{bottom:7px}
 .public-banner-slot-side_left .public-banner-carousel-arrow,.public-banner-slot-side_right .public-banner-carousel-arrow{width:26px;height:34px;font-size:22px}
 .public-banner-slot-side_left .public-banner-label,.public-banner-slot-side_right .public-banner-label{left:6px;right:auto;top:6px}
-@media(min-width:1200px){
+@media(min-width:1000px){
  body.has-side-banner-left{padding-left:190px;box-sizing:border-box}
  body.has-side-banner-right{padding-right:190px;box-sizing:border-box}
 }
-@media(max-width:1199px){
+@media(max-width:999px){
  .public-banner-slot-side_left,.public-banner-slot-side_right{display:none}
  body.has-side-banner-left,body.has-side-banner-right{padding-left:0!important;padding-right:0!important}
 }
