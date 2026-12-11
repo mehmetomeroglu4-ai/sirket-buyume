@@ -41,8 +41,12 @@
 
   <div class="community-layout">
     <section aria-label="Gönderiler">
-      <div class="feed-tools">
+      <div class="feed-tools community-tools">
         <div class="chips" id="postCats" role="group" aria-label="Kategoriler"></div>
+        <div class="community-controls">
+          <label class="community-search" for="communitySearch"><span aria-hidden="true">⌕</span><input id="communitySearch" type="search" placeholder="Gönderi, şirket veya kullanıcı ara…" autocomplete="off"></label>
+          <label class="community-sort" for="communitySort"><span>Sırala</span><select id="communitySort"><option value="new">En yeni</option><option value="popular">En çok etkileşim</option></select></label>
+        </div>
       </div>
       <div class="post-feed" id="postFeed"></div>
     </section>
