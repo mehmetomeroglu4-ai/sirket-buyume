@@ -1,4 +1,4 @@
-import { initAuth, ready, getClient, onUser, signOut as sharedSignOut } from '../core/auth.js';
+import { initAuth, ready, getClient, signOut as sharedSignOut } from '../core/auth.js';
 import { mountChrome } from '../components/chrome.js';
 import { mountToast } from '../components/toast.js';
 import { mountDrawer } from '../components/drawer.js';
@@ -60,7 +60,7 @@ function showAuth(user){
     lockFinancialHistory();
     return;
   }
-  if(!user.email_confirmed_at){
+  if(!(user.email_confirmed_at||user.confirmed_at)){
     lockFinancialHistory();
     $('#authMessage').textContent=t('verify');
     return;
@@ -87,9 +87,9 @@ function bindPage(){
     try{
       const {data,error}=await sb.auth.signInWithPassword({email:$('#secureEmail').value.trim(),password:$('#securePassword').value});
       if(error)throw error;
-      if(!data.user?.email_confirmed_at){await sb.auth.signOut({scope:'local'});throw Error('EMAIL_NOT_CONFIRMED');}
+      if(!(data.user?.email_confirmed_at||data.user?.confirmed_at)){await sb.auth.signOut({scope:'local'});throw Error('EMAIL_NOT_CONFIRMED');}
       showAuth(data.user);
-    }catch(err){$('#authMessage').textContent=err.message==='EMAIL_NOT_CONFIRMED'?t('verify'):t('loginError');console.warn('Financial history sign-in failed:',err);}
+    }catch(err){const m=String(err?.message||'');$('#authMessage').textContent=err.message==='EMAIL_NOT_CONFIRMED'?t('verify'):/invalid login credentials|invalid_credentials/i.test(m)?'E-posta veya şifre hatalı.':/email not confirmed/i.test(m)?t('verify'):/rate limit/i.test(m)?'Çok fazla deneme yapıldı. Biraz bekleyip tekrar deneyin.':'Giriş hatası: '+(m||t('loginError'));console.warn('Financial history sign-in failed:',err);}
     finally{btn.disabled=false;}
   });
   $('#registerButton').addEventListener('click',async()=>{
@@ -119,4 +119,17 @@ initAuth();
 await ready;
 sb=getClient();
 if(!sb){$('#authMessage').textContent=t('error');}
-else{bindPage();onUser(user=>showAuth(user));}
+else{
+  bindPage();
+  // Oturum dinleyicisini önce kur; ardından kalıcı tarayıcı oturumunu açıkça geri yükle.
+  // Böylece ana sayfada açılmış oturum, bu ayrı HTML sayfasında da tanınır.
+  sb.auth.onAuthStateChange((_event,session)=>showAuth(session?.user||null));
+  try{
+    const {data,error}=await sb.auth.getSession();
+    if(error)throw error;
+    showAuth(data.session?.user||null);
+  }catch(error){
+    console.error('Financial history session restore failed:',error);
+    $('#authMessage').textContent='Oturum kontrol edilemedi: '+(error.message||t('error'));
+  }
+}
