@@ -215,7 +215,7 @@ export function openAuthModal(mode = 'login') {
             recovery.onsubmit = async event => {
               event.preventDefault();
               const email = recovery.querySelector('[name="recoveryEmail"]').value.trim();
-              const sendBtn = recovery.querySelector('[type="submit]');
+              const sendBtn = recovery.querySelector('[type="submit"]');
               const recoveryMsg = recovery.querySelector('#fszRecoveryMsg');
               if (!client) { recoveryMsg.textContent = 'Üyelik servisine ulaşılamadı. Sayfayı yenileyip tekrar dene.'; return; }
               sendBtn.disabled = true;
