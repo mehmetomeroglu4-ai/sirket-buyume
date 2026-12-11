@@ -1,7 +1,7 @@
 import { ROWS } from '../data/rows.js';
 import { esc } from '../core/format.js';
 import { openCompanyDrawer } from '../components/drawer.js';
-import { getClient, getUser, ready, openAuthModal, openModal, closeModal } from '../core/auth.js';
+import { getClient, getUser, onUser, ready, openAuthModal, openModal, closeModal } from '../core/auth.js';
 import { showToast } from '../components/toast.js';
 
 export const CATS = ['Şirket analizleri', 'Çeyreklik sonuçlar', 'Yatırım fikirleri', 'Genel sohbet'];
@@ -94,6 +94,11 @@ export function initCommunityPage() {
   };
 
   const load = async () => {
+    if (!getUser()) {
+      feed.innerHTML = '<div class="feed-empty"><b>Topluluk üyelere özeldir.</b><p>Gönderileri ve yorumları görmek için giriş yapın.</p><button class="btn primary" id="communityLogin">Giriş yap / Kayıt ol</button></div>';
+      feed.querySelector('#communityLogin')?.addEventListener('click', () => openAuthModal('login'));
+      return;
+    }
     const sb = getClient();
     if (!sb) { feed.innerHTML = '<div class="feed-empty">Topluluk servisine ulaşılamadı. Sayfayı yenileyin.</div>'; return; }
     feed.innerHTML = '<div class="feed-empty">Yükleniyor…</div>';
@@ -115,7 +120,10 @@ export function initCommunityPage() {
   document.getElementById('newPostBtn')?.addEventListener('click', () => openNewTopic(load));
 
   feed.innerHTML = '<div class="feed-empty">Yükleniyor…</div>';
-  ready.then(load);
+  ready.then(() => {
+    load();
+    onUser(() => load());
+  });
 }
 
 
@@ -141,8 +149,12 @@ export function initCommunityPreview() {
       </a>`;
     }).join('');
   };
-  host.innerHTML = '<div class="community-preview-empty">Topluluk gönderileri yükleniyor…</div>';
-  ready.then(async () => {
+  const loadPreview = async () => {
+    if (!getUser()) {
+      host.innerHTML = '<div class="community-preview-empty">Topluluk gönderileri üyelere özeldir. <button class="btn ghost" id="previewLogin">Giriş yap</button></div>';
+      host.querySelector('#previewLogin')?.addEventListener('click', () => openAuthModal('login'));
+      return;
+    }
     const sb = getClient();
     if (!sb) { host.innerHTML = '<div class="community-preview-empty">Topluluk şu anda yüklenemiyor.</div>'; return; }
     const { data, error } = await sb.from('topics')
@@ -154,5 +166,10 @@ export function initCommunityPreview() {
       return;
     }
     renderPreview(data || []);
+  };
+  host.innerHTML = '<div class="community-preview-empty">Topluluk gönderileri yükleniyor…</div>';
+  ready.then(() => {
+    loadPreview();
+    onUser(() => loadPreview());
   });
 }
