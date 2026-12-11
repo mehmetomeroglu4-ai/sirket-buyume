@@ -6,7 +6,7 @@ import { initCompaniesPage } from './pages/companies.js';
 import { initMarketsPage } from './pages/markets.js';
 import { initGlossaryPage } from './pages/glossary.js';
 import { initTermPage } from './pages/term.js';
-import { initCommunityPage } from './pages/community.js';
+import { initCommunityPage, initCommunityPreview } from './pages/community.js';
 import { initPostPage } from './pages/post.js';
 
 const page = document.body.dataset.page;
@@ -26,3 +26,4 @@ const pages = {
 };
 
 if (pages[page]) pages[page]();
+if (page === 'companies') initCommunityPreview();
