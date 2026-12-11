@@ -246,3 +246,10 @@
  .public-banner-slot .public-banner-carousel-arrow{width:25px;height:32px;font-size:22px}
 }
 @media(prefers-reduced-motion:reduce){.public-banner-slot .public-banner-carousel-track{transition:none}.public-banner-slot-side_left,.public-banner-slot-side_right{animation:none!important}}
+
+
+/* Keep carousel slides inside their shared placement container */
+.public-banner-slot .public-banner{
+ position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+ transform:none!important;z-index:1!important;box-shadow:none!important;
+}
