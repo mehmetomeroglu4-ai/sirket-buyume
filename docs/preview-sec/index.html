@@ -89,10 +89,10 @@ body.community-mode #community{display:block!important}
 @media(max-width:800px){.community-grid{grid-template-columns:1fr}.community-hero{align-items:flex-start;flex-direction:column}.community-hero h2{font-size:22px}}
 
 </style></head><body>
-<header><button id="acct" class="community-link" style="float:right" title="Hesap">Giriş yap</button><h1>ABD Şirket Listesi</h1><p class="sub" id="sub"></p><p><a href="financial-history.html" style="color:var(--accent);font-weight:600">Finansal Geçmiş &amp; Karşılaştırma →</a></p></header>
+<header><button id="acct" class="community-link" style="float:right" title="Hesap">Giriş yap</button><button id="langBtn" class="community-link" style="float:right;margin-right:8px" type="button" aria-label="Language / Dil">EN</button><h1 data-i>ABD Şirket Listesi</h1><p class="sub" id="sub"></p><p><a href="financial-history.html" data-i style="color:var(--accent);font-weight:600">Finansal Geçmiş &amp; Karşılaştırma →</a></p></header>
 <main>
-<div class="tabs"><div class="tab on" data-t="annual">Yıllık (son 12 ay)</div><div class="tab" data-t="quarterly">Çeyreklik büyüme</div><div class="tab" data-t="rev">Gelir ve marjlar</div><div class="tab" data-t="fcf">Serbest nakit akışı</div><div class="tab" data-t="fav">★ Favorilerim <span id="favn"></span></div><div class="tab" data-t="community">Topluluk</div></div>
-<div class="bar"><input id="q" placeholder="Şirket ara…" size="28"><span id="count" class="sub"></span><button id="csv">CSV indir</button></div>
+<div class="tabs"><div class="tab on" data-t="annual" data-i>Yıllık (son 12 ay)</div><div class="tab" data-t="quarterly" data-i>Çeyreklik büyüme</div><div class="tab" data-t="rev" data-i>Gelir ve marjlar</div><div class="tab" data-t="fcf" data-i>Serbest nakit akışı</div><div class="tab" data-t="fav"><span data-i>★ Favorilerim</span> <span id="favn"></span></div><div class="tab" data-t="community" data-i>Topluluk</div></div>
+<div class="bar"><input id="q" placeholder="Şirket ara…" size="28"><span id="count" class="sub"></span><button id="csv" data-i>CSV indir</button></div>
 <div class="wrap"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
 <p class="note" id="note"></p>
 <section id="why" class="note" style="max-width:1100px;margin:18px auto 30px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;line-height:1.55">
@@ -111,15 +111,65 @@ const DATA = {"updated": "2026-12-10T20:00:25.280127+00:00", "priorYear": 2025, 
 const $ = s => document.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function money(n){ if(n==null) return '—'; const a=Math.abs(n), s=n<0?'-':'';
-  const f=(v,u)=>s+'$'+v.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+u;
-  return a>=1e12?f(a/1e12,'T'):a>=1e9?f(a/1e9,'B'):a>=1e6?f(a/1e6,'M'):s+'$'+a.toLocaleString('tr-TR'); }
-function pct(n){ return n==null?'—':(n>=0?'+':'')+n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%'; }
+  const f=(v,u)=>s+'$'+v.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+' '+u;
+  return a>=1e12?f(a/1e12,'T'):a>=1e9?f(a/1e9,'B'):a>=1e6?f(a/1e6,'M'):s+'$'+a.toLocaleString(LOC()); }
+function pct(n){ return n==null?'—':(n>=0?'+':'')+n.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+'%'; }
 const cls = n => n==null?'':n>=0?'good':'bad';
+
+// ---- Dil / Language (TR-EN). Seçim tarayıcıda saklanır ve Finansal Geçmiş sayfasıyla ortaktır. ----
+let LANG='tr'; try{ const s=localStorage.getItem('sirket-lang'); if(s==='en'||s==='tr') LANG=s; }catch(e){}
+const LOC=()=>LANG==='en'?'en-US':'tr-TR';
+const EN={
+ 'ABD Şirket Listesi':'US Company List',
+ 'Finansal Geçmiş & Karşılaştırma →':'Financial History & Comparison →',
+ 'Yıllık (son 12 ay)':'Annual (trailing 12 months)','Çeyreklik büyüme':'Quarterly growth','Gelir ve marjlar':'Revenue and margins',
+ 'Serbest nakit akışı':'Free cash flow','★ Favorilerim':'★ My favorites','Topluluk':'Community',
+ 'CSV indir':'Download CSV','Şirket ara…':'Search companies…','Giriş yap':'Log in','Hesap':'Account',
+ 'Şirket':'Company','Ülke':'Country','Net kâr (son 12 ay)':'Net income (trailing 12 months)','Fark':'Difference','Değişim':'Change',
+ 'Dönem sonu':'Period end','Son çeyrek':'Latest quarter','Son çeyrek net kâr':'Latest quarter net income',
+ 'Geçen yıl aynı çeyrek':'Same quarter last year','Büyüme':'Growth','Gelir (son 12 ay)':'Revenue (trailing 12 months)',
+ 'Brüt marj':'Gross margin','Faaliyet marjı':'Operating margin','Net marj':'Net margin','Net marj değişimi':'Net margin change',
+ 'Serbest nakit akışı (son 12 ay)':'Free cash flow (trailing 12 months)','Faaliyet nakit akışı':'Operating cash flow',
+ 'Yatırım harcaması (CapEx)':'Capital expenditure (CapEx)','Yıllık değişim':'Annual change','Çeyrek net kâr':'Quarterly net income',
+ 'Çeyrek büyüme':'Quarterly growth',
+ 'Zarardan kâra':'Loss to profit','Kârdan zarara':'Profit to loss',
+ 'Favorilere ekle/çıkar':'Add/remove favorite',
+ 'Daha yeni çeyrek bildirimi var; son 12 ay değeri güncel olmayabilir':'A newer quarterly filing exists; the trailing 12-month value may be out of date',
+ 'Daha yeni çeyrek bildirimi var; değer güncel olmayabilir':'A newer quarterly filing exists; the value may be out of date',
+ 'Henüz favori yok. Diğer sekmelerde şirket satırındaki ☆ işaretine tıklayın.':'No favorites yet. Click the ☆ on a company row in the other tabs.',
+ 'Sonuç yok':'No results','ABD':'USA',
+};
+function tr_(s){
+ if(LANG!=='en'||s==null) return s;
+ if(EN[s]!=null) return EN[s];
+ let m;
+ if((m=/^Net kâr \((\d{4})\)$/.exec(s))) return 'Net income ('+m[1]+')';
+ if((m=/^Gelir \((\d{4})\)$/.exec(s))) return 'Revenue ('+m[1]+')';
+ if((m=/^(\d)\. çeyrek$/.exec(s))) return 'Q'+m[1];
+ return s;
+}
+const WHY_EN=`<strong>Why can these numbers differ from other sites?</strong>
+<p style="margin:8px 0 0">The data on this page comes directly from the official filings that companies submit to the U.S. Securities and Exchange Commission (SEC) EDGAR system. Other finance sites sometimes show a different line item as "profit", for example pre-tax profit, so you may see different numbers for the same company.</p>
+<p style="margin:8px 0 0"><strong>"Profit" here:</strong> GAAP net income attributable to the parent company's shareholders (the NetIncomeLoss item in SEC filings). It includes one-off items such as tax benefits or expenses and gains or losses on investment valuations. For example, Uber's 2025 net income is about $10.05 billion because it includes a tax benefit of more than $4.3 billion; its pre-tax profit is about $5.8 billion. Both are correct; they measure different things.</p>
+<p style="margin:8px 0 0"><strong>Other differences:</strong> the trailing-12-month calculation (latest annual value + year-to-date − the same period last year), companies whose fiscal year differs from the calendar year, when each data source updates, and how each site chooses the profit item. Free cash flow is our own calculation: operating cash flow minus capital expenditure. Companies' own definitions may differ.</p>
+<p style="margin:8px 0 0">This page is not investment advice. Check the company's official reports before making decisions.</p>`;
+let WHY_TR=null;
+function applyStatic(){
+ document.documentElement.lang=LANG;
+ document.querySelectorAll('[data-i]').forEach(el=>{ if(el.dataset.tr==null) el.dataset.tr=el.textContent; el.textContent=tr_(el.dataset.tr); });
+ const why=$('#why'); if(why){ if(WHY_TR==null) WHY_TR=why.innerHTML; why.innerHTML=LANG==='en'?WHY_EN:WHY_TR; }
+ const q=$('#q'); if(q) q.placeholder=tr_('Şirket ara…');
+ const lb=$('#langBtn'); if(lb) lb.textContent=LANG==='en'?'TR':'EN';
+ const a=$('#acct'); if(a){ a.title=tr_('Hesap'); if(!USER) a.textContent=tr_('Giriş yap'); }
+ const sub=$('#sub'); if(sub) sub.textContent=LANG==='en'
+   ? `SEC EDGAR data · updated: ${new Date(DATA.updated).toLocaleString('en-US')}`
+   : `SEC EDGAR verisi · güncelleme: ${new Date(DATA.updated).toLocaleString(LOC())}`;
+}
 const TREND = {lp:'Zarardan kâra', pl:'Kârdan zarara'};
 // Büyüme hücresi: yüzde varsa yüzde, işaret değişimi varsa etiket, yoksa —
 function growth(p,t){ if(p!=null) return `<span class="${cls(p)}">${pct(p)}</span>`;
-  if(t) return `<span class="tr ${t==='lp'?'good':'bad'}">${TREND[t]}</span>`; return '—'; }
-const gtxt = (p,t) => p!=null?p:(t?TREND[t]:'');
+  if(t) return `<span class="tr ${t==='lp'?'good':'bad'}">${tr_(TREND[t])}</span>`; return '—'; }
+const gtxt = (p,t) => p!=null?p:(t?tr_(TREND[t]):'');
 // Sıralama anahtarı: önce yüzdesi olanlar, sonra işaret değişimleri (fark tutarına göre), sonra boşlar
 const gkey = (p,t,d) => p!=null?[0,p]:(t?[1,d??0]:[2,0]);
 
@@ -143,7 +193,7 @@ async function syncFavsAfterLogin(){ if(!sb||!USER) return;
 async function pushFav(cik,on){ if(!sb||!USER) return;
   try{ if(on) await sb.from('favorites').upsert({user_id:USER.id,cik}); else await sb.from('favorites').delete().eq('user_id',USER.id).eq('cik',cik); }
   catch(e){ console.warn('favori kaydı başarısız',e); } }
-function setUser(u){ USER=u||null; if(communityMode==='login'||communityMode==='register'||communityMode==='account') communityMode='forum'; const a=$('#acct'); if(a) a.textContent=USER?('👤 '+(USER.user_metadata&&USER.user_metadata.username||USER.email)):'Giriş yap';
+function setUser(u){ USER=u||null; if(communityMode==='login'||communityMode==='register'||communityMode==='account') communityMode='forum'; const a=$('#acct'); if(a) a.textContent=USER?('👤 '+(USER.user_metadata&&USER.user_metadata.username||USER.email)):tr_('Giriş yap');
   if(USER) syncFavsAfterLogin(); else if(cur==='community') render(); else render(); }
 if(sb){ sb.auth.getSession().then(({data})=>setUser(data.session&&data.session.user)); sb.auth.onAuthStateChange((ev,sess)=>{ const u=sess&&sess.user; if((u&&u.id)!==(USER&&USER.id)) setUser(u); }); }
 
@@ -151,7 +201,7 @@ if(sb){ sb.auth.getSession().then(({data})=>setUser(data.session&&data.session.u
 const FKEY='sirket-favoriler';
 let FAV=new Set(); try{ FAV=new Set(JSON.parse(localStorage.getItem(FKEY)||'[]')); }catch(e){}
 function saveFav(){ try{ localStorage.setItem(FKEY, JSON.stringify([...FAV])); }catch(e){} $('#favn').textContent=FAV.size?`(${FAV.size})`:''; }
-const starCell = r => `<span class="star ${FAV.has(r.cik)?'on':''}" data-cik="${r.cik}" title="Favorilere ekle/çıkar">${FAV.has(r.cik)?'★':'☆'}</span>`;
+const starCell = r => `<span class="star ${FAV.has(r.cik)?'on':''}" data-cik="${r.cik}" title="${tr_('Favorilere ekle/çıkar')}">${FAV.has(r.cik)?'★':'☆'}</span>`;
 const STAR = {k:'fav',t:'★',v:r=>FAV.has(r.cik)?1:0,h:starCell};
 
 const edgar = r => `https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${r.cik}&type=10-K`;
@@ -163,12 +213,12 @@ const qcell = (r,k) => { const x=Q(r,k); if(!x||x.val==null) return '—';
 const colAnnual = [
  {k:'rank',t:'#',v:r=>r.rank,h:r=>r.rank},
  {k:'name',t:'Şirket',cls:'l',v:r=>r.name,h:link},
- {k:'country',t:'Ülke',cls:'l',v:r=>r.country,h:r=>esc(r.country)},
+ {k:'country',t:'Ülke',cls:'l',v:r=>r.country,h:r=>esc(tr_(r.country))},
  {k:'ttm',t:'Net kâr (son 12 ay)',v:r=>r.ttm,h:r=>money(r.ttm)},
  {k:'prior',t:`Net kâr (${DATA.priorYear})`,v:r=>r.prior,h:r=>money(r.prior)},
  {k:'diff',t:'Fark',v:r=>r.diff,h:r=>`<span class="${cls(r.diff)}">${r.diff==null?'—':(r.diff>=0?'+':'')+money(r.diff)}</span>`},
  {k:'pct',t:'Değişim',v:r=>gkey(r.pct,r.trend,r.diff),h:r=>growth(r.pct,r.trend),c:r=>gtxt(r.pct,r.trend)},
- {k:'ttmEnd',t:'Dönem sonu',v:r=>r.ttmEnd,h:r=>esc(r.ttmEnd||'—')+(r.stale?' <span title="Daha yeni çeyrek bildirimi var; son 12 ay değeri güncel olmayabilir">*</span>':'')},
+ {k:'ttmEnd',t:'Dönem sonu',v:r=>r.ttmEnd,h:r=>esc(r.ttmEnd||'—')+(r.stale?' <span title="'+tr_('Daha yeni çeyrek bildirimi var; son 12 ay değeri güncel olmayabilir')+'">*</span>':'')},
 ];
 const colQuarter = [
  {k:'name',t:'Şirket',cls:'l',v:r=>r.name,h:link},
@@ -180,8 +230,8 @@ const colQuarter = [
  ...[1,2,3,4].map(k=>({k:'q'+k,t:`${k}. çeyrek`,v:r=>{const x=Q(r,k);return x?x.val:null},h:r=>qcell(r,k),
     c2:r=>{const x=Q(r,k);return x?gtxt(x.pct,x.trend):''}})),
 ];
-const mgn = v => v==null?'—':v.toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
-const mdelta = (a,b) => (a==null||b==null)?'—':`<span class="${cls(a-b)}">${a-b>=0?'+':''}${(a-b).toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1})} puan</span>`;
+const mgn = v => v==null?'—':v.toLocaleString(LOC(),{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+const mdelta = (a,b) => (a==null||b==null)?'—':`<span class="${cls(a-b)}">${a-b>=0?'+':''}${(a-b).toLocaleString(LOC(),{minimumFractionDigits:1,maximumFractionDigits:1})} ${LANG==='en'?'pts':'puan'}</span>`;
 const colRev = [
  {k:'rrank',t:'#',v:r=>r.rev.rank,h:r=>r.rev.rank},
  {k:'name',t:'Şirket',cls:'l',v:r=>r.name,h:link},
@@ -192,7 +242,7 @@ const colRev = [
  {k:'om',t:'Faaliyet marjı',v:r=>r.rev.om,h:r=>mgn(r.rev.om)},
  {k:'nm',t:'Net marj',v:r=>r.rev.nm,h:r=>mgn(r.rev.nm)},
  {k:'nmd',t:`Net marj değişimi`,v:r=>(r.rev.nm==null||r.rev.nmPrior==null)?null:r.rev.nm-r.rev.nmPrior,h:r=>mdelta(r.rev.nm,r.rev.nmPrior),c:r=>(r.rev.nm==null||r.rev.nmPrior==null)?'':(r.rev.nm-r.rev.nmPrior).toFixed(1)},
- {k:'rend',t:'Dönem sonu',v:r=>r.rev.end,h:r=>esc(r.rev.end)+(r.rev.stale?' <span title="Daha yeni çeyrek bildirimi var; değer güncel olmayabilir">*</span>':'')}];
+ {k:'rend',t:'Dönem sonu',v:r=>r.rev.end,h:r=>esc(r.rev.end)+(r.rev.stale?' <span title="'+tr_('Daha yeni çeyrek bildirimi var; değer güncel olmayabilir')+'">*</span>':'')}];
 const colFcf = [
  {k:'frank',t:'#',v:r=>r.fcf.rank,h:r=>r.fcf.rank},
  {k:'name',t:'Şirket',cls:'l',v:r=>r.name,h:link},
@@ -202,7 +252,7 @@ const colFcf = [
  {k:'fprior',t:`FCF (${DATA.priorYear})`,v:r=>r.fcf.prior,h:r=>money(r.fcf.prior)},
  {k:'fdiff',t:'Fark',v:r=>r.fcf.diff,h:r=>`<span class="${cls(r.fcf.diff)}">${r.fcf.diff==null?'—':(r.fcf.diff>=0?'+':'')+money(r.fcf.diff)}</span>`},
  {k:'fpct',t:'Değişim',v:r=>gkey(r.fcf.pct,r.fcf.trend,r.fcf.diff),h:r=>growth(r.fcf.pct,r.fcf.trend),c:r=>gtxt(r.fcf.pct,r.fcf.trend)},
- {k:'fend',t:'Dönem sonu',v:r=>r.fcf.end,h:r=>esc(r.fcf.end)+(r.fcf.stale?' <span title="Daha yeni çeyrek bildirimi var; değer güncel olmayabilir">*</span>':'')},
+ {k:'fend',t:'Dönem sonu',v:r=>r.fcf.end,h:r=>esc(r.fcf.end)+(r.fcf.stale?' <span title="'+tr_('Daha yeni çeyrek bildirimi var; değer güncel olmayabilir')+'">*</span>':'')},
 ];
 const colFav = [
  {k:'name',t:'Şirket',cls:'l',v:r=>r.name,h:link},
@@ -215,7 +265,7 @@ const colFav = [
 ];
 const TABS = {
  annual: { cols:[STAR,...colAnnual], rows:()=>DATA.rows, sort:{k:'rank',dir:1},
-  note:`Kaynak: SEC EDGAR. Net kâr = son 12 ay (yıllık + yılbaşından bugüne − geçen yılın aynı dönemi). Sıralama net kâra göredir; piyasa değeri yoktur. Dolar cinsindendir. * = daha yeni bir çeyrek bildirimi var, değer güncel olmayabilir. Zarardan kâra (veya tersi) geçişlerde yüzde yerine etiket gösterilir; çok küçük tabandan hesaplanan yüzde de gösterilmez. Liste, net kârı mutlak olarak en büyük ${DATA.rows.length.toLocaleString('tr-TR')} şirketi içerir.` },
+  note:`Kaynak: SEC EDGAR. Net kâr = son 12 ay (yıllık + yılbaşından bugüne − geçen yılın aynı dönemi). Sıralama net kâra göredir; piyasa değeri yoktur. Dolar cinsindendir. * = daha yeni bir çeyrek bildirimi var, değer güncel olmayabilir. Zarardan kâra (veya tersi) geçişlerde yüzde yerine etiket gösterilir; çok küçük tabandan hesaplanan yüzde de gösterilmez. Liste, net kârı mutlak olarak en büyük ${DATA.rows.length.toLocaleString(LOC())} şirketi içerir.` },
  quarterly: { cols:[STAR,...colQuarter], rows:()=>DATA.rows.filter(r=>r.q), sort:{k:'lastPct',dir:-1},
   note:'Kaynak: SEC EDGAR. Her çeyrek geçen yılın aynı çeyreğiyle karşılaştırılır (küçük yazı = değişim). Q1-Q3 10-Q bildirimlerinden, Q4 yıllık değerden ilk 9 ayın çıkarılmasıyla hesaplanır; çeyrekler şirketin kendi mali yılına göredir. Büyüme sıralaması: önce yüzdesi olanlar, sonra zarardan kâra/kârdan zarara geçenler (fark tutarına göre).' },
  rev: { cols:[STAR,...colRev], rows:()=>DATA.rows.filter(r=>r.rev), sort:{k:'rrank',dir:1},
@@ -224,6 +274,14 @@ const TABS = {
   note:'Kaynak: SEC EDGAR. Serbest nakit akışı (FCF) = faaliyetlerden nakit akışı − yatırım harcamaları (maddi duran varlık alımı). Son 12 ay, net kârdaki yöntemle hesaplanır. SEC\'te hazır FCF kalemi yoktur, bu bizim hesabımızdır; başka sitelerdeki rakamlardan (kiralama, yazılım geliştirme harcamaları gibi kalemlerde) farklı olabilir. Yatırım harcaması bulunamayan şirketlerde FCF tahmin edilmez; banka, sigorta ve kredi şirketleri anlamlı olmadığı için dahil değildir. * = değer güncel olmayabilir.' },
  fav: { cols:[STAR,...colFav], rows:()=>DATA.rows.filter(r=>FAV.has(r.cik)), sort:{k:'name',dir:1},
   note:'Favorileriniz bu tarayıcıda saklanır (başka cihaz veya tarayıcıda görünmez). Yıldıza tıklayarak ekleyip çıkarabilirsiniz.' },
+};
+
+const NOTE_EN={
+ annual:`Source: SEC EDGAR. Net income = trailing 12 months (annual + year-to-date − the same period last year). Ranking is by net income; there is no market value. Amounts are in US dollars. * = a newer quarterly filing exists, so the value may be out of date. When a company swings from loss to profit (or the reverse), a label is shown instead of a percentage; percentages calculated from a very small base are also not shown. The list contains the ${DATA.rows.length.toLocaleString('en-US')} companies with the largest net income in absolute terms.`,
+ quarterly:'Source: SEC EDGAR. Each quarter is compared with the same quarter last year (small text = change). Q1–Q3 come from 10-Q filings; Q4 is calculated by subtracting the first nine months from the annual figure; quarters follow each company\'s own fiscal year. Growth ranking: companies with a percentage first, then those that moved from loss to profit or profit to loss (by the size of the difference).',
+ rev:'Source: SEC EDGAR. Revenue, gross profit and operating income are calculated as trailing 12 months (annual + year-to-date − the same period last year). Margin = the relevant profit ÷ revenue. Net margin is net income from the first tab divided by revenue; "Net margin change" is the difference in percentage points versus last year. Where a company does not report gross profit or operating income (banks, insurers, some service companies) the margin is blank and is not estimated. "Revenue" means something different for banks, so interpret this tab with care.',
+ fcf:'Source: SEC EDGAR. Free cash flow (FCF) = operating cash flow − capital expenditure (purchases of property, plant and equipment). The trailing 12 months are calculated the same way as net income. SEC data has no ready-made FCF item, so this is our own calculation and may differ from other sites (for example on leases or software development spending). FCF is not estimated where capital expenditure cannot be found; banks, insurers and lenders are excluded because the measure is not meaningful for them. * = the value may be out of date.',
+ fav:'Your favorites are stored in this browser (not visible on another device or browser). Click the star to add or remove a company.'
 };
 let cur='annual';
 const state={annual:{...TABS.annual.sort},quarterly:{...TABS.quarterly.sort},rev:{...TABS.rev.sort},fcf:{...TABS.fcf.sort},fav:{...TABS.fav.sort}};
@@ -328,9 +386,9 @@ function communityRender(){
 function render(){ document.body.classList.toggle('page-scroll-table',cur==='quarterly'||cur==='fcf'||cur==='rev'); document.body.classList.toggle('community-mode',cur==='community'); document.body.dataset.tableTab=cur;
  if(cur==='community'){communityRender();document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.t===cur));return;}
  const T=TABS[cur], sort=state[cur], rows=view();
-  $('#head').innerHTML=T.cols.map(c=>`<th class="${c.cls||''}" data-k="${c.k}">${esc(c.t)}${sort.k===c.k?(sort.dir>0?' ▲':' ▼'):''}</th>`).join('');
-  $('#body').innerHTML=rows.length?rows.map(r=>'<tr>'+T.cols.map(c=>`<td class="${c.cls||''}">${c.h(r)}</td>`).join('')+'</tr>').join(''):`<tr><td class="empty" colspan="${T.cols.length}">${cur==='fav'?'Henüz favori yok. Diğer sekmelerde şirket satırındaki ☆ işaretine tıklayın.':'Sonuç yok'}</td></tr>`;
-  $('#count').textContent=rows.length.toLocaleString('tr-TR')+' şirket'; $('#note').textContent=T.note;
+  $('#head').innerHTML=T.cols.map(c=>`<th class="${c.cls||''}" data-k="${c.k}">${esc(tr_(c.t))}${sort.k===c.k?(sort.dir>0?' ▲':' ▼'):''}</th>`).join('');
+  $('#body').innerHTML=rows.length?rows.map(r=>'<tr>'+T.cols.map(c=>`<td class="${c.cls||''}">${c.h(r)}</td>`).join('')+'</tr>').join(''):`<tr><td class="empty" colspan="${T.cols.length}">${cur==='fav'?tr_('Henüz favori yok. Diğer sekmelerde şirket satırındaki ☆ işaretine tıklayın.'):tr_('Sonuç yok')}</td></tr>`;
+  $('#count').textContent=rows.length.toLocaleString(LOC())+(LANG==='en'?' companies':' şirket'); $('#note').textContent=LANG==='en'?NOTE_EN[cur]:T.note;
   document.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k; state[cur]=sort.k===k?{k,dir:-sort.dir}:{k,dir:['name','lastQ','rank','frank','rrank'].includes(k)?1:-1}; render();});
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.t===cur)); }
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{cur=t.dataset.t; render();});
@@ -338,10 +396,12 @@ $('#acct').onclick=()=>{cur='community'; communityMode=USER?'account':'login'; r
 $('#body').onclick=e=>{ const st=e.target.closest('.star'); if(!st) return; const cik=st.dataset.cik;
   if(FAV.has(cik)) FAV.delete(cik); else FAV.add(cik); saveFav(); pushFav(cik,FAV.has(cik));
   if(cur==='fav') render(); else { st.classList.toggle('on',FAV.has(cik)); st.textContent=FAV.has(cik)?'★':'☆'; } };
-$('#sub').textContent=`SEC EDGAR verisi · güncelleme: ${new Date(DATA.updated).toLocaleString('tr-TR')}`;
+
 $('#q').oninput=render; saveFav();
+$('#langBtn').onclick=()=>{ LANG=LANG==='en'?'tr':'en'; try{ localStorage.setItem('sirket-lang',LANG); }catch(e){} applyStatic(); render(); };
+applyStatic();
 $('#csv').onclick=()=>{const T=TABS[cur], rows=view(); const line=a=>a.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',');
-  const cols=T.cols.filter(c=>c.k!=='fav'); const head=[]; cols.forEach(c=>{head.push(c.t); if(c.c2) head.push(c.t+' değişim');});
+  const cols=T.cols.filter(c=>c.k!=='fav'); const head=[]; cols.forEach(c=>{head.push(tr_(c.t)); if(c.c2) head.push(tr_(c.t)+(LANG==='en'?' change':' değişim'));});
   const val=(c,r)=>{ if(c.c) return c.c(r); const x=c.v(r); return Array.isArray(x)?x[1]:x; };
   const body=rows.map(r=>{const o=[]; cols.forEach(c=>{o.push(val(c,r)); if(c.c2) o.push(c.c2(r));}); return line(o);});
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+[line(head)].concat(body).join('\n')],{type:'text/csv;charset=utf-8'}));
