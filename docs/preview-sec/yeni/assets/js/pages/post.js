@@ -25,13 +25,13 @@ export function initPostPage() {
 
   const start = async () => {
     if (started) return;
-    if (!getUser()) {
+    const settings = await getSiteSettings();
+    if (!getUser() && settings.member_only_community) {
       root.innerHTML = '<div class="feed-empty"><b>Topluluk üyelere özeldir.</b><p>Bu gönderiyi görüntülemek ve yorumları okumak için giriş yapın.</p><button class="btn primary" id="postLogin">Giriş yap / Kayıt ol</button></div>';
       root.querySelector('#postLogin')?.addEventListener('click', () => openAuthModal('login'));
       return;
     }
     started = true;
-    const settings = await getSiteSettings();
     const sb = getClient();
     if (!sb || !id) { root.innerHTML = '<p class="side-note">Gönderi yüklenemedi.</p>'; return; }
     const [t, c, l, o] = await Promise.all([
