@@ -15,9 +15,9 @@
 .history-page .panel{background:var(--surface, #fff);border:1px solid var(--line, #e4e7ec);border-radius:16px;padding:20px;margin:16px 0;box-shadow:var(--shadow-soft, none)}
 .history-page .controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
 .history-page .controls label{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:12px;min-width:150px}
-.history-page input,.history-page select{font:inherit;color:var(--text);background:var(--surface-2, var(--surface, #fff));border:1px solid var(--line);border-radius:9px;padding:10px 12px;max-width:100%}
+.history-page input,.history-page select{font:inherit;color:var(--ink);background:var(--surface-2, var(--surface, #fff));border:1px solid var(--line);border-radius:9px;padding:10px 12px;max-width:100%}
 .history-page #company{min-width:min(280px,75vw)}
-.history-page .primary{background:var(--accent);color:white;border:1px solid var(--accent);border-radius:9px;padding:10px 14px;font-weight:600}
+.history-page .primary{background:var(--brand);color:white;border:1px solid var(--brand);border-radius:9px;padding:10px 14px;font-weight:600}
 .history-page button{cursor:pointer}
 .history-page .chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 .history-page .chip{display:inline-flex;align-items:center;gap:8px;background:var(--surface-2, #f3f5f8);border:1px solid var(--line);border-radius:999px;padding:6px 10px}
@@ -36,7 +36,7 @@
 .history-page #authPanel{max-width:520px;margin:40px auto}
 .history-page #authPanel input{display:block;width:100%;margin:6px 0 14px}
 .history-page #authPanel button+button{margin-left:8px}
-#chartTooltip{position:fixed;z-index:9999;display:none;width:max-content;max-width:min(300px,calc(100vw - 16px));padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);box-shadow:0 6px 22px #0003;font-size:12px;pointer-events:none;white-space:normal;transform:translate3d(-10000px,-10000px,0)}
+#chartTooltip{position:fixed;z-index:9999;display:none;width:max-content;max-width:min(300px,calc(100vw - 16px));padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);box-shadow:0 6px 22px #0003;font-size:12px;pointer-events:none;white-space:normal;transform:translate3d(-10000px,-10000px,0)}
 @media(max-width:700px){.history-page{width:min(100% - 28px,1500px);padding-top:22px}.history-page .panel{padding:14px}.history-page .controls{align-items:stretch}.history-page .controls label{width:100%}.history-page .controls label select,.history-page .controls label input{width:100%}.history-page #add{width:100%}.history-page #chart svg{aspect-ratio:900/380}}
 </style>
 <script>try{const t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('finsozluk_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}</script>
