@@ -126,11 +126,11 @@ def render_directory(rows, updated):
             continue
         links.append(f'<li><a href="../sirket/{slug}/">{esc(row.get("name"))} ({esc(row.get("ticker"))})</a> — Net kâr: {money(row.get("ttm"))}</li>')
     return f"""<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>En Büyük 500 ABD Şirketi — Finansal Veriler | FinSözlük</title>
-<meta name="description" content="SEC EDGAR verileriyle en büyük 500 ABD şirketinin net kâr, gelir ve serbest nakit akışı sayfaları.">
+<title>SEC Verisine Göre İlk 500 ABD Şirketi | FinSözlük</title>
+<meta name="description" content="SEC EDGAR verilerine göre mevcut net kâr sıralamasındaki ilk 500 ABD şirketinin finansal sayfaları.">
 <link rel="canonical" href="{SITE_URL}sirketler/"><meta name="robots" content="index,follow">
 <style>body{{margin:0;background:#0b1220;color:#edf3fb;font:16px/1.6 system-ui}}main{{max-width:960px;margin:auto;padding:30px 20px}}a{{color:#55b8ff}}li{{padding:8px 0;border-bottom:1px solid #26364d}}.muted{{color:#9aabc1}}</style></head>
-<body><main><a href="../index.html">← FinSözlük</a><h1>En Büyük 500 ABD Şirketi</h1>
+<body><main><a href="../index.html">← FinSözlük</a><h1>SEC Verisine Göre İlk 500 ABD Şirketi</h1>
 <p class="muted">SEC EDGAR verileri · Son güncelleme: {date_label(updated)}</p><ol>{''.join(links)}</ol>
 <p>Veri kaynağı SEC EDGAR'dır. Bu içerik yatırım tavsiyesi değildir; veriler hata veya gecikme içerebilir.</p></main></body></html>"""
 
