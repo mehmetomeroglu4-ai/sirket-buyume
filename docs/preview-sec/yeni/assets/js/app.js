@@ -8,6 +8,8 @@ import { initGlossaryPage } from './pages/glossary.js';
 import { initTermPage } from './pages/term.js';
 import { initCommunityPage, initCommunityPreview } from './pages/community.js';
 import { initPostPage } from './pages/post.js';
+import { initProfilePage } from './pages/profile.js';
+import { initModerationPage } from './pages/moderation.js';
 
 const page = document.body.dataset.page;
 
@@ -22,7 +24,9 @@ const pages = {
   glossary: initGlossaryPage,
   term: initTermPage,
   community: initCommunityPage,
-  post: initPostPage
+  post: initPostPage,
+  profile: initProfilePage,
+  moderation: initModerationPage
 };
 
 if (pages[page]) pages[page]();
