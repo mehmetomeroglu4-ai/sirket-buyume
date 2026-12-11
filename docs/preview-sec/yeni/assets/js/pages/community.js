@@ -1,9 +1,9 @@
 import { ROWS } from '../data/rows.js';
 import { esc } from '../core/format.js';
 import { openCompanyDrawer } from '../components/drawer.js';
-import { getClient, getUser, onUser, ready, openAuthModal, openModal, closeModal } from '../core/auth.js?v=20261212-8';
+import { getClient, getUser, onUser, ready, openAuthModal, openModal, closeModal } from '../core/auth.js?v=20261212-9';
 import { showToast } from '../components/toast.js';
-import { getSiteSettings } from '../core/site-settings.js?v=20261212-4';
+import { getSiteSettings } from '../core/site-settings.js?v=20261212-5';
 
 export const CATS = ['Şirket analizleri', 'Çeyreklik sonuçlar', 'Yatırım fikirleri', 'Genel sohbet'];
 
