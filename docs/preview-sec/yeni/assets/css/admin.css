@@ -255,8 +255,8 @@
 }
 
 
-/* Fix: side banner carousels must remain visible on wide desktop screens. */
-@media(min-width:1200px){
+/* Fix: side banner carousels remain visible on desktop and medium desktop screens. */
+@media(min-width:1000px){
   .public-banner-slot-side_left,
   .public-banner-slot-side_right{display:block!important}
   body.has-side-banner-left{padding-left:190px!important;box-sizing:border-box}
