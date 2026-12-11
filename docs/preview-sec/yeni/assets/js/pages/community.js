@@ -71,17 +71,29 @@ export function initCommunityPage() {
   const cats = document.getElementById('postCats');
   if (!feed || !cats) return;
   const base = document.body.dataset.base || '';
-  let cat = 'Tümü', all = [];
+  let cat = 'Tümü', all = [], query = '', sort = 'new';
 
   cats.innerHTML = ['Tümü', ...CATS].map((c, i) => `<button class="chip ${i === 0 ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
 
+  const searchInput = document.getElementById('communitySearch');
+  const sortSelect = document.getElementById('communitySort');
   const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
 
   const render = () => {
-    const list = cat === 'Tümü' ? all : all.filter(p => p.category === cat);
+    let list = cat === 'Tümü' ? [...all] : all.filter(p => p.category === cat);
+    const q = query.trim().toLocaleLowerCase('tr-TR');
+    if (q) list = list.filter(p => [p.title, p.body, p.username, p.category].some(v => String(v || '').toLocaleLowerCase('tr-TR').includes(q)));
+    if (sort === 'popular') {
+      list.sort((a, b) => {
+        const score = p => (p.likes?.[0]?.count || 0) + (p.comments?.[0]?.count || 0);
+        return score(b) - score(a) || new Date(b.created_at) - new Date(a.created_at);
+      });
+    } else {
+      list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    }
     feed.innerHTML = list.length
       ? list.map(p => postCard(p, base)).join('')
-      : '<div class="feed-empty">Henüz gönderi yok. İlk gönderiyi sen yaz.</div>';
+      : `<div class="feed-empty">${q ? 'Aramanla eşleşen gönderi bulunamadı.' : 'Henüz gönderi yok. İlk gönderiyi sen yaz.'}</div>`;
     feed.querySelectorAll('[data-ticker]').forEach(btn =>
       btn.addEventListener('click', e => {
         e.preventDefault(); e.stopPropagation();
@@ -92,7 +104,6 @@ export function initCommunityPage() {
     setText('statAuthors', new Set(all.map(p => p.username)).size.toLocaleString('tr-TR'));
     setText('statReplies', all.reduce((a, p) => a + (p.comments && p.comments[0] ? p.comments[0].count : 0), 0).toLocaleString('tr-TR'));
   };
-
   const load = async () => {
     if (!getUser()) {
       feed.innerHTML = '<div class="feed-empty"><b>Topluluk üyelere özeldir.</b><p>Gönderileri ve yorumları görmek için giriş yapın.</p><button class="btn primary" id="communityLogin">Giriş yap / Kayıt ol</button></div>';
@@ -117,6 +128,8 @@ export function initCommunityPage() {
     render();
   });
 
+  searchInput?.addEventListener('input', () => { query = searchInput.value; render(); });
+  sortSelect?.addEventListener('change', () => { sort = sortSelect.value; render(); });
   document.getElementById('newPostBtn')?.addEventListener('click', () => openNewTopic(load));
 
   feed.innerHTML = '<div class="feed-empty">Yükleniyor…</div>';
