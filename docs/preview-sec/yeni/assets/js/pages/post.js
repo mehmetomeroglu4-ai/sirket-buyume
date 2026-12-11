@@ -4,6 +4,7 @@ import { esc, tile } from '../core/format.js';
 import { openCompanyDrawer } from '../components/drawer.js';
 import { getClient, getUser, onUser, ready, openAuthModal } from '../core/auth.js';
 import { showToast } from '../components/toast.js';
+import { getSiteSettings } from '../core/site-settings.js';
 import { ago, initialsOf, tickersIn, openCommunityReport } from './community.js';
 
 function bindTickers(scope) {
@@ -30,6 +31,7 @@ export function initPostPage() {
       return;
     }
     started = true;
+    const settings = await getSiteSettings();
     const sb = getClient();
     if (!sb || !id) { root.innerHTML = '<p class="side-note">Gönderi yüklenemedi.</p>'; return; }
     const [t, c, l, o] = await Promise.all([
@@ -77,14 +79,14 @@ export function initPostPage() {
         <section class="replies" aria-label="Yanıtlar">
           <div class="replies-head"><h2>Yanıtlar <span>${comments.length}</span></h2></div>
           <div id="replyList">${comments.map(replyHTML).join('') || '<p class="side-note">Henüz yanıt yok.</p>'}</div>
-          <form class="reply-form" id="replyForm">
+          ${settings.community_comments_enabled ? '<form class="reply-form" id="replyForm">' : '<div class="feed-empty">Yorum yapma özelliği şu anda kapalı.</div>'}
             <span class="pc-avatar">${me ? esc(initialsOf(me.user_metadata && me.user_metadata.username || me.email)) : '?'}</span>
             <div>
               <textarea id="replyText" rows="3" maxlength="2000" placeholder="${me ? 'Yanıtını yaz…' : 'Yanıt yazmak için giriş yap'}" aria-label="Yanıt metni"></textarea>
               <div class="reply-form-foot"><span>Topluluk kurallarına uygun, yatırım tavsiyesi içermeyen yanıtlar.</span>
               <button class="btn primary" type="submit">${me ? 'Yanıtla' : 'Giriş yap'}</button></div>
             </div>
-          </form>
+          </form>' : ''}
         </section>`;
       bindTickers(root);
       document.getElementById('likePost').onclick = async () => {
@@ -107,14 +109,14 @@ export function initPostPage() {
         if (r.error) return showToast('Silinemedi.');
         comments = comments.filter(x => x.id !== Number(b.dataset.del)); draw();
       });
-      document.getElementById('replyForm').onsubmit = async e => {
+      document.getElementById('replyForm')?.addEventListener('submit', async e => {
         e.preventDefault();
         if (!getUser()) return openAuthModal('login');
         const text = document.getElementById('replyText').value.trim(); if (!text) return;
         const r = await sb.from('comments').insert({ topic_id: id, body: text }).select('id,user_id,username,body,created_at').single();
         if (r.error) return showToast('Yanıt gönderilemedi.');
         comments = [...comments, r.data]; draw();
-      };
+      });
     };
     draw();
     onUser(() => { if (started) draw(); });
