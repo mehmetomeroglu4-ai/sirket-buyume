@@ -92,3 +92,48 @@
 .public-banner-site_top .public-banner-label,.public-banner-site_bottom .public-banner-label,.public-banner-side_left .public-banner-label,.public-banner-side_right .public-banner-label{left:7px;right:auto;top:7px}
 @media(max-width:900px){.public-banner-side_left,.public-banner-side_right{display:none}.public-banner-site_top,.public-banner-site_bottom{width:calc(100vw - 16px);height:72px;padding:4px 30px 4px 4px}}
 @media(max-width:520px){.public-banner-site_top,.public-banner-site_bottom{height:62px}.public-banner-home_top .public-banner-media img{height:90px}.public-banner-home_sidebar .public-banner-media img,.public-banner-community .public-banner-media img,.public-banner-glossary .public-banner-media img{height:82px}}
+
+
+/* Explicit sizing for existing homepage placements */
+.public-banner-home_top{
+  width:min(100%,960px)!important;
+  max-width:960px!important;
+  margin:12px auto 18px!important;
+  padding:6px!important;
+  box-sizing:border-box;
+}
+.public-banner-home_top .public-banner-media{
+  width:100%;
+  height:clamp(72px,10vw,118px);
+}
+.public-banner-home_top .public-banner-media img{
+  width:100%;
+  height:100%!important;
+  max-height:118px!important;
+  object-fit:contain!important;
+}
+.public-banner-home_sidebar{
+  width:100%!important;
+  max-width:300px!important;
+  margin:0 auto 14px!important;
+  padding:5px!important;
+  box-sizing:border-box;
+}
+.public-banner-home_sidebar .public-banner-media{
+  width:100%;
+  height:96px;
+}
+.public-banner-home_sidebar .public-banner-media img{
+  width:100%;
+  height:96px!important;
+  max-height:96px!important;
+  object-fit:contain!important;
+}
+@media(max-width:760px){
+  .public-banner-home_top{width:100%!important;margin:10px auto 14px!important}
+  .public-banner-home_top .public-banner-media{height:76px}
+  .public-banner-home_top .public-banner-media img{max-height:76px!important}
+  .public-banner-home_sidebar{max-width:100%!important}
+  .public-banner-home_sidebar .public-banner-media,
+  .public-banner-home_sidebar .public-banner-media img{height:82px!important;max-height:82px!important}
+}
