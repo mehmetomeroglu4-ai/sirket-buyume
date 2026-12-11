@@ -1,4 +1,4 @@
-import { getClient, getUser, ready, onUser, openAuthModal } from '../core/auth.js';
+import { getClient, getUser, ready, onUser, openAuthModal } from '../core/auth.js?v=20261212-2?v=20261212-2';
 import { esc } from '../core/format.js';
 import { showToast } from '../components/toast.js';
 import { initialsOf } from './community.js';
