@@ -27,7 +27,7 @@ const NAV = [
   { page: 'companies', href: 'index.html', label: 'Şirketler' },
   { page: 'glossary', href: 'sozluk/index.html', label: 'Sözlük' },
   { page: 'community', href: 'topluluk/index.html', label: 'Topluluk' },
-  { page: 'history', href: '../financial-history.html', label: 'Finansal Geçmiş' }
+  { page: 'history', href: 'financial-history.html', label: 'Finansal Geçmiş' }
 ];
 
 function navHTML(page, base) {
@@ -105,7 +105,7 @@ function footerHTML(base) {
     <div class="foot-links">
       <a href="${base}sozluk/index.html">Sözlük</a>
       <a href="${base}topluluk/index.html">Topluluk</a>
-      <a href="${base}../financial-history.html">Finansal Geçmiş</a>
+      <a href="${base}financial-history.html">Finansal Geçmiş</a>
       <a href="https://www.sec.gov/edgar" target="_blank" rel="noopener">SEC EDGAR</a>
       <span>Yatırım tavsiyesi değildir</span>
     </div>
@@ -116,7 +116,6 @@ function footerHTML(base) {
 export function mountChrome() {
   const base = document.body.dataset.base || '';
   const page = document.body.dataset.page || '';
-
   const headerHost = document.querySelector('[data-site-header]');
   if (headerHost) {
     headerHost.innerHTML = headerHTML(base, page);
