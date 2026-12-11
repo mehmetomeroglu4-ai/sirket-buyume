@@ -34,8 +34,17 @@ function insertBanner(banner) {
   if (['site_top','site_bottom','side_left','side_right'].includes(banner.placement)) {
     const close = document.createElement('button');
     close.type = 'button'; close.className = 'public-banner-close'; close.setAttribute('aria-label','Reklamı kapat'); close.textContent = '×';
-    close.addEventListener('click', () => card.remove());
-    card.append(close); host.append(card);
+    close.addEventListener('click', () => {
+      card.remove();
+      if (!document.querySelector('.public-banner-side_left')) document.body.classList.remove('has-side-banner-left');
+      if (!document.querySelector('.public-banner-side_right')) document.body.classList.remove('has-side-banner-right');
+    });
+    card.append(close);
+    if (banner.placement === 'side_left') document.body.classList.add('has-side-banner-left');
+    if (banner.placement === 'side_right') document.body.classList.add('has-side-banner-right');
+    // Aynı kenarda birden fazla reklamın üst üste binmesini önle.
+    if (['side_left','side_right'].includes(banner.placement) && host.querySelector('.public-banner-' + banner.placement)) return;
+    host.append(card);
   } else if (banner.placement === 'home_top' || banner.placement === 'glossary') host.insertBefore(card, host.children[1] || null);
   else host.prepend(card);
 }
