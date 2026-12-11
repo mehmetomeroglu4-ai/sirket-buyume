@@ -1,4 +1,4 @@
-import { initAuth } from './core/auth.js?v=20261212-10';
+import { initAuth } from './core/auth.js?v=20261212-8';
 import { mountChrome } from './components/chrome.js?v=20261212-9';
 import { mountToast } from './components/toast.js';
 import { mountDrawer } from './components/drawer.js';
@@ -11,9 +11,8 @@ import { initPostPage } from './pages/post.js?v=20261212-3';
 import { initProfilePage } from './pages/profile.js';
 import { initModerationPage } from './pages/moderation.js';
 import { initAdminPage } from './pages/admin.js?v=20261212-9';
-import { initResetPasswordPage } from './pages/reset-password.js?v=20261212-2';
 import { initPublicBanners } from './components/banners.js?v=20261212-11';
-import { ready, getUser } from './core/auth.js?v=20261212-10';
+import { ready, getUser } from './core/auth.js?v=20261212-8';
 import { getSiteSettings } from './core/site-settings.js?v=20261212-4';
 
 const page = document.body.dataset.page;
@@ -32,8 +31,7 @@ const pages = {
   post: initPostPage,
   profile: initProfilePage,
   moderation: initModerationPage,
-  admin: initAdminPage,
-  'reset-password': initResetPasswordPage
+  admin: initAdminPage
 };
 
 async function startApp() {
