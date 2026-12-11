@@ -1,19 +1,19 @@
-import { initAuth } from './core/auth.js?v=20261212-6';
-import { mountChrome } from './components/chrome.js?v=20261212-8';
+import { initAuth } from './core/auth.js?v=20261212-7';
+import { mountChrome } from './components/chrome.js?v=20261212-9';
 import { mountToast } from './components/toast.js';
 import { mountDrawer } from './components/drawer.js';
 import { initCompaniesPage } from './pages/companies.js';
 import { initMarketsPage } from './pages/markets.js';
 import { initGlossaryPage } from './pages/glossary.js?v=20261212-3';
 import { initTermPage } from './pages/term.js';
-import { initCommunityPage, initCommunityPreview } from './pages/community.js?v=20261212-2';
-import { initPostPage } from './pages/post.js?v=20261212-2';
+import { initCommunityPage, initCommunityPreview } from './pages/community.js?v=20261212-3';
+import { initPostPage } from './pages/post.js?v=20261212-3';
 import { initProfilePage } from './pages/profile.js';
 import { initModerationPage } from './pages/moderation.js';
-import { initAdminPage } from './pages/admin.js?v=20261212-6';
-import { initPublicBanners } from './components/banners.js?v=20261212-10';
+import { initAdminPage } from './pages/admin.js?v=20261212-7';
+import { initPublicBanners } from './components/banners.js?v=20261212-11';
 import { ready, getUser } from './core/auth.js?v=20261212-6';
-import { getSiteSettings } from './core/site-settings.js?v=20261212-3';
+import { getSiteSettings } from './core/site-settings.js?v=20261212-4';
 
 const page = document.body.dataset.page;
 
