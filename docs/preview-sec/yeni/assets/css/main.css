@@ -6,6 +6,7 @@
 @import url("./pages.css");
 @import url("./responsive.css");
 @import url("./auth.css");
+@import url("./admin.css?v=20261212-2");
 
 
 /* Site-wide language switch */
@@ -17,4 +18,3 @@
 }
 .header-tools .lang-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--surface-2,rgba(85,184,255,.08))}
 
-@import url("./admin.css");
