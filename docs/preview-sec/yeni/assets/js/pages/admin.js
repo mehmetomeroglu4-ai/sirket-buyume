@@ -137,6 +137,7 @@ export function initAdminPage() {
     host.querySelector('#newAnnouncement').onclick=()=>form();await load();
   }
 
+  async function audit(action,entityType,entityId,metadata={}){try{const u=getUser();await getClient().from('admin_audit_logs').insert({actor_id:u?.id,action,entity_type:entityType,entity_id:String(entityId),metadata});}catch(e){console.warn('Audit kaydı yazılamadı',e);}}
   function placeholder(host,title,desc){host.innerHTML='<div class="admin-section-head"><div><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p></div></div><div class="panel admin-welcome"><h3>Modül planlandı</h3><p>Bu alanın tam işlevsel olması için güvenli sunucu tarafı yönetim API’si ve ilgili veritabanı tabloları eklenecek. Tarayıcıdan doğrudan yönetici yetkisi verilmez.</p></div>';}
   const load=()=>{const u=getUser();if(!u){deny('Devam etmek için yönetici hesabıyla giriş yapın.');const b=document.createElement('button');b.className='btn primary';b.textContent='Giriş yap';b.onclick=()=>openAuthModal('login');root.querySelector('.feed-empty')?.append(b);return;}if(!isAdmin(u)){deny('Bu panel yalnızca admin veya super_admin rolüne atanmış hesaplara açıktır.');return;}render();};
   ready.then(()=>onUser(load));
