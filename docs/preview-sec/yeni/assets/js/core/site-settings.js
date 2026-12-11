@@ -1,4 +1,4 @@
-import { getClient, ready } from './auth.js?v=20261212-3';
+import { getClient, ready } from './auth.js?v=20261212-5';
 
 export const SITE_SETTING_DEFAULTS = Object.freeze({
   site_name: 'FinSözlük',
