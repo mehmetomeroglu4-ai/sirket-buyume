@@ -6,3 +6,13 @@
 @import url("./pages.css");
 @import url("./responsive.css");
 @import url("./auth.css");
+
+
+/* Site-wide language switch */
+.header-tools .lang-btn{
+  min-width:42px;height:36px;padding:0 10px;border:1px solid var(--line);
+  border-radius:10px;background:var(--surface-2,transparent);color:var(--text);
+  font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;cursor:pointer;
+  transition:background .18s,border-color .18s,color .18s;
+}
+.header-tools .lang-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--surface-2,rgba(85,184,255,.08))}
