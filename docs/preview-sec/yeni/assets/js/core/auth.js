@@ -6,6 +6,7 @@ import { ROWS } from '../data/rows.js';
 import { getFavs, mergeFavs } from './store.js';
 import { esc } from './format.js';
 import { showToast } from '../components/toast.js';
+import { getSiteSettings } from './site-settings.js';
 
 const SB_URL = 'https://hqiiirazqmqvromdahre.supabase.co';
 const SB_KEY = 'sb_publishable_XqaKBaUFDSk3kxHG3pT6Yw_QzXu6_4M';
@@ -151,7 +152,26 @@ export function openAuthModal(mode = 'login') {
        <button class="fsz-link" id="fszSwitch" type="button">${reg ? 'Giriş yap' : 'Kayıt ol'}</button></p>`,
     {
       onMount(m) {
-        m.querySelector('#fszSwitch').onclick = () => openAuthModal(reg ? 'login' : 'register');
+        const switchBtn = m.querySelector('#fszSwitch');
+        const googleBtn = m.querySelector('#fszGoogleAuth');
+        const authForm = m.querySelector('#fszAuth');
+        const authMsg = m.querySelector('#fszAuthMsg');
+        if (reg) authForm.querySelector('[type="submit"]').disabled = true;
+        googleBtn.disabled = true;
+        getSiteSettings().then(settings => {
+          googleBtn.hidden = !settings.google_login_enabled;
+          googleBtn.disabled = false;
+          if (!settings.member_registration_enabled) {
+            switchBtn.hidden = true;
+            if (reg) {
+              authForm.hidden = true;
+              authMsg.textContent = 'Yeni üye kaydı şu anda yönetim tarafından kapatılmıştır.';
+            }
+          } else if (reg) {
+            authForm.querySelector('[type="submit"]').disabled = false;
+          }
+        });
+        switchBtn.onclick = () => openAuthModal(reg ? 'login' : 'register');
         m.querySelector('#fszGoogleAuth').onclick = async () => {
           const googleBtn = m.querySelector('#fszGoogleAuth');
           const msg = m.querySelector('#fszAuthMsg');
