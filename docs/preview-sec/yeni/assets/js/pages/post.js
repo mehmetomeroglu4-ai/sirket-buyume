@@ -79,14 +79,15 @@ export function initPostPage() {
         <section class="replies" aria-label="Yanıtlar">
           <div class="replies-head"><h2>Yanıtlar <span>${comments.length}</span></h2></div>
           <div id="replyList">${comments.map(replyHTML).join('') || '<p class="side-note">Henüz yanıt yok.</p>'}</div>
-          ${settings.community_comments_enabled ? '<form class="reply-form" id="replyForm">' : '<div class="feed-empty">Yorum yapma özelliği şu anda kapalı.</div>'}
+          ${settings.community_comments_enabled ? `
+          <form class="reply-form" id="replyForm">
             <span class="pc-avatar">${me ? esc(initialsOf(me.user_metadata && me.user_metadata.username || me.email)) : '?'}</span>
             <div>
               <textarea id="replyText" rows="3" maxlength="2000" placeholder="${me ? 'Yanıtını yaz…' : 'Yanıt yazmak için giriş yap'}" aria-label="Yanıt metni"></textarea>
               <div class="reply-form-foot"><span>Topluluk kurallarına uygun, yatırım tavsiyesi içermeyen yanıtlar.</span>
               <button class="btn primary" type="submit">${me ? 'Yanıtla' : 'Giriş yap'}</button></div>
             </div>
-          </form>' : ''}
+          </form>` : '<div class="feed-empty">Yorum yapma özelliği şu anda kapalı.</div>'}
         </section>`;
       bindTickers(root);
       document.getElementById('likePost').onclick = async () => {
