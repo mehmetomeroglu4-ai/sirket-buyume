@@ -66,3 +66,29 @@
 @media(max-width:700px){.admin-member-row,.admin-term-row,.admin-report-row{align-items:flex-start;flex-wrap:wrap}.admin-member-row select{flex:1}.admin-member-row .btn{width:100%}}
 
 .public-announcements{display:grid;gap:10px;margin:16px 0}.public-announcement{padding:14px 16px;border:1px solid var(--line,#dce2e8);border-radius:12px;background:var(--surface,#fff)}.public-announcement strong{display:block;margin-bottom:5px}.public-announcement p{margin:0;color:var(--muted,#718096);line-height:1.55;white-space:pre-wrap}
+
+
+/* Banner scale and global placement system */
+.admin-upload-preview{width:100%;max-height:160px;min-height:80px}
+.admin-upload-preview img{width:100%;height:150px;max-height:150px;object-fit:contain}
+.admin-banner-preview{width:150px;height:76px;max-width:150px}
+.public-banner{z-index:80;box-sizing:border-box}
+.public-banner-media{display:flex;align-items:center;justify-content:center;overflow:hidden}
+.public-banner-media img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+.public-banner-home_top,.public-banner-home_sidebar,.public-banner-community,.public-banner-glossary{max-width:100%}
+.public-banner-home_top .public-banner-media img{height:clamp(70px,12vw,150px);max-height:150px}
+.public-banner-home_sidebar .public-banner-media img,.public-banner-community .public-banner-media img,.public-banner-glossary .public-banner-media img{height:100px;max-height:100px}
+.public-banner-site_top,.public-banner-site_bottom{position:fixed;left:50%;transform:translateX(-50%);width:min( min(960px, calc(100vw - 32px)), 960px);height:94px;margin:0;padding:5px 34px 5px 5px;background:var(--surface,#fff);box-shadow:0 8px 30px rgba(0,0,0,.2);border-radius:0 0 12px 12px}
+.public-banner-site_top{top:0}
+.public-banner-site_bottom{bottom:0;border-radius:12px 12px 0 0}
+.public-banner-site_top .public-banner-media,.public-banner-site_bottom .public-banner-media{height:100%;width:100%}
+.public-banner-site_top .public-banner-media img,.public-banner-site_bottom .public-banner-media img{height:100%;width:100%;object-fit:contain}
+.public-banner-side_left,.public-banner-side_right{position:fixed;top:50%;transform:translateY(-50%);width:clamp(92px,10vw,150px);height:min(520px,72vh);margin:0;padding:5px 5px 26px;background:var(--surface,#fff);box-shadow:0 8px 30px rgba(0,0,0,.2)}
+.public-banner-side_left{left:8px}
+.public-banner-side_right{right:8px}
+.public-banner-side_left .public-banner-media,.public-banner-side_right .public-banner-media{height:100%;width:100%}
+.public-banner-side_left .public-banner-media img,.public-banner-side_right .public-banner-media img{height:100%;width:100%;object-fit:contain}
+.public-banner-close{position:absolute;right:5px;top:4px;z-index:2;width:25px;height:25px;border:0;border-radius:50%;background:rgba(20,25,35,.8);color:#fff;font-size:20px;line-height:20px;cursor:pointer}
+.public-banner-site_top .public-banner-label,.public-banner-site_bottom .public-banner-label,.public-banner-side_left .public-banner-label,.public-banner-side_right .public-banner-label{left:7px;right:auto;top:7px}
+@media(max-width:900px){.public-banner-side_left,.public-banner-side_right{display:none}.public-banner-site_top,.public-banner-site_bottom{width:calc(100vw - 16px);height:72px;padding:4px 30px 4px 4px}}
+@media(max-width:520px){.public-banner-site_top,.public-banner-site_bottom{height:62px}.public-banner-home_top .public-banner-media img{height:90px}.public-banner-home_sidebar .public-banner-media img,.public-banner-community .public-banner-media img,.public-banner-glossary .public-banner-media img{height:82px}}
