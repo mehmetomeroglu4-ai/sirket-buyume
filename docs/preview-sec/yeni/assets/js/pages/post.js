@@ -2,7 +2,7 @@ import { TERMS } from '../data/terms.js';
 import { ROWS } from '../data/rows.js';
 import { esc, tile } from '../core/format.js';
 import { openCompanyDrawer } from '../components/drawer.js';
-import { getClient, getUser, onUser, ready, openAuthModal } from '../core/auth.js?v=20261212-8';
+import { getClient, getUser, onUser, ready, openAuthModal } from '../core/auth.js?v=20261212-9';
 import { showToast } from '../components/toast.js';
 import { getSiteSettings } from '../core/site-settings.js?v=20261212-4';
 import { ago, initialsOf, tickersIn, openCommunityReport } from './community.js';
