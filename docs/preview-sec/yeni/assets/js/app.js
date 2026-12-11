@@ -10,7 +10,7 @@ import { initCommunityPage, initCommunityPreview } from './pages/community.js';
 import { initPostPage } from './pages/post.js';
 import { initProfilePage } from './pages/profile.js';
 import { initModerationPage } from './pages/moderation.js';
-import { initAdminPage } from './pages/admin.js';
+import { initAdminPage } from './pages/admin.js?v=20261212-1';
 import { initPublicBanners } from './components/banners.js';
 
 const page = document.body.dataset.page;
