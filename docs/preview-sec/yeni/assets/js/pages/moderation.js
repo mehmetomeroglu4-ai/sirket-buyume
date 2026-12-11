@@ -40,5 +40,5 @@ export function initModerationPage() {
       card.querySelector('.report-status').textContent = 'Durum: ' + btn.dataset.status;
     }));
   };
-  ready.then(() => { load(); onUser(load); });
+  ready.then(() => { onUser(load); });
 }
