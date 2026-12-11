@@ -57,17 +57,26 @@ function lockFinancialHistory(){
 
 function showAuth(user){
   if(!user || !user.email_confirmed_at){
-    lockFinancialHistory();
+    if(authUser || !$('#authPanel').hidden || !$('#appContent').hidden) lockFinancialHistory();
     if(user && !user.email_confirmed_at) $('#authMessage').textContent=t('verify');
     return;
   }
-  authEpoch++;
+
+  // Supabase, sign-in işlemi sırasında hem onAuthStateChange hem de
+  // signInWithPassword sonucu üzerinden aynı kullanıcıyı bildirebilir.
+  // Aynı oturum tekrar bildirildiğinde authEpoch artırılmaz; aksi halde
+  // devam eden özel katalog indirmesi geçersizleşip yeniden başlatılamaz.
+  const sameUser = authUser?.id === user.id;
   authUser=user;
   $('#authPanel').hidden=true;
   $('#appContent').hidden=false;
   $('#logout').hidden=false;
   $('#memberLabel').textContent=authUser.email||'Member';
-  init();
+  if(!sameUser) {
+    authEpoch++;
+    loadInProgress=false;
+    init();
+  }
 }
 
 function bindPage(){
