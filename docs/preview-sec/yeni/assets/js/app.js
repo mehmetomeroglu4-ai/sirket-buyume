@@ -11,6 +11,7 @@ import { initPostPage } from './pages/post.js';
 import { initProfilePage } from './pages/profile.js';
 import { initModerationPage } from './pages/moderation.js';
 import { initAdminPage } from './pages/admin.js';
+import { initPublicBanners } from './components/banners.js';
 
 const page = document.body.dataset.page;
 
@@ -18,6 +19,7 @@ initAuth();
 mountChrome();
 mountToast();
 mountDrawer();
+initPublicBanners();
 
 const pages = {
   companies: initCompaniesPage,
