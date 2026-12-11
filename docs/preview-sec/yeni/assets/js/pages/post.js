@@ -23,7 +23,13 @@ export function initPostPage() {
   let started = false;
 
   const start = async () => {
-    if (started) return; started = true;
+    if (started) return;
+    if (!getUser()) {
+      root.innerHTML = '<div class="feed-empty"><b>Topluluk üyelere özeldir.</b><p>Bu gönderiyi görüntülemek ve yorumları okumak için giriş yapın.</p><button class="btn primary" id="postLogin">Giriş yap / Kayıt ol</button></div>';
+      root.querySelector('#postLogin')?.addEventListener('click', () => openAuthModal('login'));
+      return;
+    }
+    started = true;
     const sb = getClient();
     if (!sb || !id) { root.innerHTML = '<p class="side-note">Gönderi yüklenemedi.</p>'; return; }
     const [t, c, l, o] = await Promise.all([
@@ -124,5 +130,14 @@ export function initPostPage() {
     if (tm) tm.innerHTML = TERMS.slice(0, 4).map(x => `<a class="related-chip" href="${base}sozluk/terim.html?id=${x.id}">${esc(x.name)}<span>${esc(x.abbr)}</span></a>`).join('');
   };
 
-  ready.then(start);
+  ready.then(() => {
+    start();
+    onUser(u => {
+      if (u && !started) start();
+      if (!u && started) {
+        started = false;
+        root.innerHTML = '<p class="side-note">Topluluk üyelere özeldir. Görüntülemek için giriş yapın.</p>';
+      }
+    });
+  });
 }
