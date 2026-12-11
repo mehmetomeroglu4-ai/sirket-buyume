@@ -10,7 +10,7 @@ import { initCommunityPage, initCommunityPreview } from './pages/community.js?v=
 import { initPostPage } from './pages/post.js?v=20261212-3';
 import { initProfilePage } from './pages/profile.js';
 import { initModerationPage } from './pages/moderation.js';
-import { initAdminPage } from './pages/admin.js?v=20261212-7';
+import { initAdminPage } from './pages/admin.js?v=20261212-8';
 import { initPublicBanners } from './components/banners.js?v=20261212-11';
 import { ready, getUser } from './core/auth.js?v=20261212-8';
 import { getSiteSettings } from './core/site-settings.js?v=20261212-4';
