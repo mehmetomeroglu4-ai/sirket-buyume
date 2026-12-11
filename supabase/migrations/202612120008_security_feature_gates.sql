@@ -86,6 +86,20 @@ create trigger fsz_auth_signup_settings
 before insert on auth.users
 for each row execute function public.fsz_enforce_auth_signup_settings();
 
+-- Public profile cards are visible when the community itself is public.
+alter table public.community_profiles enable row level security;
+grant select on public.community_profiles to anon, authenticated;
+drop policy if exists fsz_profiles_public_read on public.community_profiles;
+create policy fsz_profiles_public_read on public.community_profiles
+  for select to anon, authenticated using (true);
+drop policy if exists fsz_profiles_read_gate on public.community_profiles;
+create policy fsz_profiles_read_gate on public.community_profiles as restrictive
+  for select to anon, authenticated
+  using (
+    not public.fsz_site_setting_bool('member_only_community', true)
+    or auth.uid() is not null
+  );
+
 -- Community read visibility follows the member_only_community setting.
 -- Existing permissive owner/moderator policies remain in force for writes.
 alter table public.topics enable row level security;
