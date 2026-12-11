@@ -6,7 +6,7 @@ import { ROWS } from '../data/rows.js';
 import { getFavs, mergeFavs } from './store.js';
 import { esc } from './format.js';
 import { showToast } from '../components/toast.js';
-import { getSiteSettings } from './site-settings.js?v=20261212-3';
+import { getSiteSettings } from './site-settings.js?v=20261212-4';
 
 const SB_URL = 'https://hqiiirazqmqvromdahre.supabase.co';
 const SB_KEY = 'sb_publishable_XqaKBaUFDSk3kxHG3pT6Yw_QzXu6_4M';
