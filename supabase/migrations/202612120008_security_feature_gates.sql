@@ -114,7 +114,6 @@ create policy fsz_topics_update_gate on public.topics as restrictive
   for update to authenticated
   using (
     auth.uid() is not null
-    and auth.uid() is not null
   )
   with check (auth.uid() is not null);
 drop policy if exists fsz_topics_delete_gate on public.topics;
@@ -144,7 +143,6 @@ create policy fsz_comments_update_gate on public.comments as restrictive
   for update to authenticated
   using (
     auth.uid() is not null
-    and auth.uid() is not null
   )
   with check (auth.uid() is not null);
 drop policy if exists fsz_comments_delete_gate on public.comments;
