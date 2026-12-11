@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finansal Geçmiş | finsozluk</title>
+<meta name="description" content="Üyeler için SEC EDGAR yıllık finansal geçmiş ve şirket karşılaştırma ekranı.">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/main.css">
+<style>
+.history-page{width:min(100% - 40px,1500px);margin:0 auto;padding:30px 0 56px}
+.history-page .page-head{margin-bottom:22px}
+.history-page .lede{max-width:760px}
+.history-page .panel{background:var(--surface, #fff);border:1px solid var(--line, #e4e7ec);border-radius:16px;padding:20px;margin:16px 0;box-shadow:var(--shadow-soft, none)}
+.history-page .controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.history-page .controls label{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:12px;min-width:150px}
+.history-page input,.history-page select{font:inherit;color:var(--ink);background:var(--surface-2, var(--surface, #fff));border:1px solid var(--line);border-radius:9px;padding:10px 12px;max-width:100%}
+.history-page #company{min-width:min(280px,75vw)}
+.history-page .primary{background:var(--brand);color:white;border:1px solid var(--brand);border-radius:9px;padding:10px 14px;font-weight:600}
+.history-page button{cursor:pointer}
+.history-page .chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.history-page .chip{display:inline-flex;align-items:center;gap:8px;background:var(--surface-2, #f3f5f8);border:1px solid var(--line);border-radius:999px;padding:6px 10px}
+.history-page .chip button{border:0;background:transparent;color:var(--muted);font-size:18px}
+.history-page .note,.history-page .muted{color:var(--muted);font-size:13px}
+.history-page .legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:12px 0}
+.history-page .legend span{display:inline-flex;align-items:center;gap:6px}
+.history-page .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.history-page #chart{width:100%;overflow:hidden}
+.history-page #chart svg{width:100%;height:auto;min-width:0;display:block;aspect-ratio:900/320;overflow:visible}
+.history-page .tablewrap{width:100%;overflow-x:auto;max-height:65vh}
+.history-page table{border-collapse:collapse;width:100%;min-width:560px;font-variant-numeric:tabular-nums}
+.history-page th,.history-page td{text-align:right;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.history-page th:first-child,.history-page td:first-child{text-align:left;position:sticky;left:0;background:var(--surface, #fff)}
+.history-page [hidden]{display:none!important}
+.history-page #authPanel{max-width:520px;margin:40px auto}
+.history-page #authPanel input{display:block;width:100%;margin:6px 0 14px}
+.history-page #authPanel button+button{margin-left:8px}
+#chartTooltip{position:fixed;z-index:9999;display:none;width:max-content;max-width:min(300px,calc(100vw - 16px));padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);box-shadow:0 6px 22px #0003;font-size:12px;pointer-events:none;white-space:normal;transform:translate3d(-10000px,-10000px,0)}
+@media(max-width:700px){.history-page{width:min(100% - 28px,1500px);padding-top:22px}.history-page .panel{padding:14px}.history-page .controls{align-items:stretch}.history-page .controls label{width:100%}.history-page .controls label select,.history-page .controls label input{width:100%}.history-page #add{width:100%}.history-page #chart svg{aspect-ratio:900/380}}
+</style>
+<script>try{const t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('finsozluk_theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-page="history" data-base="">
+<div data-site-header></div>
+<main class="history-page shell">
+<div class="page-head"><div><div class="crumb">Veri terminali <span>/</span> Üyelere özel</div><div class="title-row"><h1>Finansal Geçmiş</h1><span class="live"><i></i>SEC EDGAR</span></div><p class="lede" id="sub">Şirketlerin yıllık finansal performansını inceleyin ve en fazla dört şirketi aynı grafikte karşılaştırın.</p></div><div class="head-actions"><a class="btn ghost" href="index.html" id="back">← ABD Şirket Listesine dön</a><span id="memberLabel" class="muted"></span><button class="btn ghost" id="logout" type="button" hidden>Çıkış yap</button><label class="history-language"><select id="lang" aria-label="Language"><option value="tr">Türkçe</option><option value="en">English</option></select></label></div></div>
+
+<section id="authPanel" class="panel" style="max-width:460px;margin:28px auto">
+<h2 id="authTitle">Üye girişi gerekli</h2><p class="muted" id="authInfo">Finansal Geçmiş alanına erişmek için mevcut Şirket Büyüme hesabınızla giriş yapın.</p>
+<form id="secureLogin"><label class="muted" for="secureEmail" id="emailLabel">E-posta</label><input id="secureEmail" type="email" autocomplete="username" required style="display:block;width:100%;margin:6px 0 12px"><label class="muted" for="securePassword" id="passwordLabel">Şifre</label><input id="securePassword" type="password" autocomplete="current-password" minlength="8" required style="display:block;width:100%;margin:6px 0 12px"><button class="primary" type="submit" id="loginButton">Giriş yap</button><button type="button" id="registerButton">Hesap oluştur</button><p id="authMessage" class="note" aria-live="polite"></p></form></section>
+<div id="appContent" hidden>
+<section class="panel"><div class="controls">
+<label><span id="companyLabel">Şirket ara ve ekle</span><input id="company" list="companies" placeholder="Şirket adı veya sembol"><datalist id="companies"></datalist></label>
+<button class="primary" id="add">Karşılaştırmaya ekle</button>
+<label><span id="periodLabel">Dönem</span><select id="years"><option value="10">10 yıl</option><option value="15">15 yıl</option><option value="20" selected>20 yıl</option></select></label>
+<label><span id="metricLabel">Finansal gösterge</span><select id="metric">
+<option value="revenue">Ciro / Revenue</option><option value="gross_profit">Brüt kâr / Gross profit</option><option value="operating_income">Faaliyet kârı / Operating income</option><option value="net_income">Net kâr / Net income</option><option value="operating_cash_flow">Faaliyet nakit akışı / Operating cash flow</option><option value="free_cash_flow">Serbest nakit akışı / Free cash flow</option><option value="total_assets">Toplam varlıklar / Total assets</option><option value="total_liabilities">Toplam yükümlülükler / Total liabilities</option><option value="equity">Özkaynak / Equity</option><option value="cash">Nakit / Cash</option><option value="total_debt">Toplam borç / Total debt</option><option value="gross_margin">Brüt kâr marjı / Gross margin</option><option value="operating_margin">Faaliyet marjı / Operating margin</option><option value="net_margin">Net kâr marjı / Net margin</option>
+</select></label>
+<label style="flex-direction:row;align-items:center"><input type="checkbox" id="indexed"><span id="indexedLabel">İlk yıl = 100</span></label>
+</div><div class="chips" id="selected"></div><p class="note" id="status" aria-live="polite">Veriler yükleniyor…</p></section>
+<section class="panel"><strong id="chartTitle">Finansal performans</strong><div class="legend" id="legend"></div><div id="chart"></div></section>
+<section class="panel"><strong id="tableTitle">Yıllık karşılaştırma</strong><div class="tablewrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div></section>
+<p class="note" id="source">Kaynak: SEC EDGAR CompanyFacts. Mali yıl bitiş tarihleri esas alınır. SEC\'te bulunmayan değerler tahmin edilmez.</p>
+</div>
+
+</main>
+<div data-site-footer></div>
+<script type="module" src="assets/js/pages/financial-history.js"></script>
+</body></html>
