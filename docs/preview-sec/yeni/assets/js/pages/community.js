@@ -31,7 +31,7 @@ function postCard(p, base) {
     <h3><a href="${base}topluluk/konu.html?id=${encodeURIComponent(p.id)}">${esc(p.title)}</a></h3>
     <p>${esc(excerpt)}</p>
     <div class="pc-foot">
-      <span class="pc-author"><span class="pc-avatar">${esc(initialsOf(p.username))}</span>${esc(p.username)}</span>
+      <a class="pc-author" href="${base}topluluk/profil.html?id=${encodeURIComponent(p.user_id || '')}" aria-label="${esc(p.username)} profilini aç"><span class="pc-avatar">${esc(initialsOf(p.username))}</span>${esc(p.username)}</a>
       <span class="pc-replies">♡ ${likes} · 💬 ${replies}</span>
       <span class="pc-tickers">${tickers}</span>
     </div>
@@ -60,6 +60,38 @@ export function openNewTopic(onDone) {
           btn.disabled = false;
           if (error) { msg.textContent = 'Gönderi oluşturulamadı: ' + (error.message || 'bilinmeyen hata'); return; }
           closeModal(); showToast('Gönderin yayınlandı.'); onDone && onDone();
+        };
+      }
+    }
+  );
+}
+
+
+export function openCommunityReport(targetType, targetId) {
+  if (!getUser()) { openAuthModal('login'); return; }
+  const labels = { spam: 'Spam', abuse: 'Uygunsuz içerik', misinformation: 'Yanıltıcı bilgi', harassment: 'Taciz / hakaret', other: 'Diğer' };
+  openModal(`
+    <h3>İçeriği bildir</h3>
+    <p class="fsz-muted">Bildirim yalnızca yetkili moderatörler tarafından incelenir.</p>
+    <form id="communityReportForm" class="fsz-form">
+      <label>Bildirim nedeni<select name="reason">${Object.entries(labels).map(([v,l]) => `<option value="${v}">${l}</option>`).join('')}</select></label>
+      <label>Açıklama (isteğe bağlı)<textarea name="details" rows="3" maxlength="500" placeholder="Kısaca açıklayın…"></textarea></label>
+      <button class="btn primary" type="submit" style="width:100%">Bildirimi gönder</button>
+      <p class="fsz-muted" id="communityReportMsg" aria-live="polite"></p>
+    </form>`, {
+      onMount(m) {
+        m.querySelector('#communityReportForm').onsubmit = async e => {
+          e.preventDefault();
+          const v = Object.fromEntries(new FormData(e.target));
+          const msg = m.querySelector('#communityReportMsg'), btn = e.target.querySelector('[type=submit]');
+          btn.disabled = true; msg.textContent = 'Gönderiliyor…';
+          const { error } = await getClient().from('community_reports').insert({
+            reporter_id: getUser().id, target_type: targetType, target_id: Number(targetId),
+            reason: v.reason, details: v.details.trim()
+          });
+          btn.disabled = false;
+          if (error) { msg.textContent = 'Bildirim gönderilemedi. Veritabanı kurulumu tamamlanmış mı kontrol edin.'; return; }
+          closeModal(); showToast('Bildirimin moderasyon ekibine iletildi.');
         };
       }
     }
@@ -114,7 +146,7 @@ export function initCommunityPage() {
     if (!sb) { feed.innerHTML = '<div class="feed-empty">Topluluk servisine ulaşılamadı. Sayfayı yenileyin.</div>'; return; }
     feed.innerHTML = '<div class="feed-empty">Yükleniyor…</div>';
     const { data, error } = await sb.from('topics')
-      .select('id,username,category,title,body,created_at,comments(count),likes(count)')
+      .select('id,user_id,username,category,title,body,created_at,comments(count),likes(count)')
       .order('created_at', { ascending: false }).limit(60);
     if (error) { feed.innerHTML = '<div class="feed-empty">Gönderiler yüklenemedi. Sayfayı yenileyin.</div>'; console.warn(error); return; }
     all = data || [];
@@ -131,6 +163,18 @@ export function initCommunityPage() {
   searchInput?.addEventListener('input', () => { query = searchInput.value; render(); });
   sortSelect?.addEventListener('change', () => { sort = sortSelect.value; render(); });
   document.getElementById('newPostBtn')?.addEventListener('click', () => openNewTopic(load));
+  ready.then(() => {
+    const u = getUser();
+    if (u?.app_metadata?.role === 'moderator') {
+      const actions = document.querySelector('.head-actions');
+      if (actions && !document.getElementById('moderationLink')) {
+        const link = document.createElement('a');
+        link.id = 'moderationLink'; link.className = 'btn ghost';
+        link.href = base + 'topluluk/moderasyon.html'; link.textContent = 'Moderasyon';
+        actions.appendChild(link);
+      }
+    }
+  });
 
   feed.innerHTML = '<div class="feed-empty">Yükleniyor…</div>';
   ready.then(() => {
