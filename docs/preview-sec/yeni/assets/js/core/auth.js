@@ -44,6 +44,7 @@ function authError(e) {
   if (/Email not confirmed/i.test(m)) return 'E-postanı henüz doğrulamadın. Gelen kutundaki bağlantıya tıkla.';
   if (/already registered|already been registered/i.test(m)) return 'Bu e-posta zaten kayıtlı. Giriş yapmayı dene.';
   if (/Database error saving new user/i.test(m)) return 'Bu kullanıcı adı alınmış ya da geçersiz (3-20 karakter: harf, rakam, _).';
+  if (/Yeni üye kaydı şu anda kapalı|Google ile kayıt şu anda kapalı/i.test(m)) return m;
   if (/rate limit/i.test(m)) return 'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.';
   if (/Password/i.test(m)) return 'Şifre en az 8 karakter olmalı.';
   return 'İşlem başarısız oldu. Biraz sonra tekrar dene.';
