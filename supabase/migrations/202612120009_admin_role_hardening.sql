@@ -17,7 +17,7 @@ begin
     raise exception 'Yetkisiz işlem';
   end if;
 
-  if p_role not in ('member','moderator','admin','super_admin') then
+  if p_role is null or p_role not in ('member','moderator','admin','super_admin') then
     raise exception 'Geçersiz rol';
   end if;
 
@@ -60,6 +60,10 @@ declare
 begin
   if not public.is_site_admin() then
     raise exception 'Yetkisiz işlem';
+  end if;
+
+  if p_banned is null then
+    raise exception 'Engelleme durumu belirtilmelidir';
   end if;
 
   if p_user_id = auth.uid() then
