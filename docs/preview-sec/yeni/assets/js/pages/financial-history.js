@@ -1,4 +1,4 @@
-import { initAuth, ready, getClient, signOut as sharedSignOut } from '../core/auth.js';
+import { initAuth, ready, getClient, onUser, signOut as sharedSignOut } from '../core/auth.js';
 import { mountChrome } from '../components/chrome.js';
 import { mountToast } from '../components/toast.js';
 import { mountDrawer } from '../components/drawer.js';
@@ -60,11 +60,6 @@ function showAuth(user){
     lockFinancialHistory();
     return;
   }
-  if(!(user.email_confirmed_at||user.confirmed_at)){
-    lockFinancialHistory();
-    $('#authMessage').textContent=t('verify');
-    return;
-  }
   authEpoch++;
   authUser=user;
   $('#authPanel').hidden=true;
@@ -121,15 +116,8 @@ sb=getClient();
 if(!sb){$('#authMessage').textContent=t('error');}
 else{
   bindPage();
-  // Oturum dinleyicisini önce kur; ardından kalıcı tarayıcı oturumunu açıkça geri yükle.
-  // Böylece ana sayfada açılmış oturum, bu ayrı HTML sayfasında da tanınır.
-  sb.auth.onAuthStateChange((_event,session)=>showAuth(session?.user||null));
-  try{
-    const {data,error}=await sb.auth.getSession();
-    if(error)throw error;
-    showAuth(data.session?.user||null);
-  }catch(error){
-    console.error('Financial history session restore failed:',error);
-    $('#authMessage').textContent='Oturum kontrol edilemedi: '+(error.message||t('error'));
-  }
+  // Üst menü ve bu sayfa aynı auth.js kullanıcı durumunu kullanır.
+  // İkinci bir Supabase oturum dinleyicisi/getSession çağrısı açmak yerine
+  // ortak oturum hazır olduktan sonra aynı kullanıcı durumuna abone ol.
+  onUser(showAuth);
 }
