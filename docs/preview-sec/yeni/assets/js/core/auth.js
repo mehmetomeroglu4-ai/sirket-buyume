@@ -6,7 +6,7 @@ import { ROWS } from '../data/rows.js';
 import { getFavs, mergeFavs } from './store.js';
 import { esc } from './format.js';
 import { showToast } from '../components/toast.js';
-import { getSiteSettings } from './site-settings.js?v=20261212-4';
+import { getSiteSettings } from './site-settings.js?v=20261212-5';
 
 const SB_URL = 'https://hqiiirazqmqvromdahre.supabase.co';
 const SB_KEY = 'sb_publishable_XqaKBaUFDSk3kxHG3pT6Yw_QzXu6_4M';
@@ -169,6 +169,7 @@ export function openAuthModal(mode = 'login') {
        ${reg ? '<label>Kullanıcı adı<input name="username" autocomplete="username" required placeholder="3-20 karakter: harf, rakam, _"></label>' : ''}
        <label>E-posta<input name="email" type="email" autocomplete="email" required placeholder="ornek@eposta.com"></label>
        <label>Şifre<input name="pw" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" required minlength="8" placeholder="En az 8 karakter"></label>
+       ${reg ? '' : '<p style="margin:-4px 0 0;text-align:right"><button class="fsz-link" id="fszForgot" type="button">Şifremi unuttum</button></p>'}
        ${reg ? '<label>Şifre (tekrar)<input name="pw2" type="password" autocomplete="new-password" required minlength="8"></label>' : ''}
        <button class="btn primary" type="submit" style="width:100%">${reg ? 'Hesap oluştur' : 'Giriş yap'}</button>
        <p id="fszAuthMsg" class="fsz-muted" aria-live="polite"></p>
@@ -181,6 +182,25 @@ export function openAuthModal(mode = 'login') {
         const googleBtn = m.querySelector('#fszGoogleAuth');
         const authForm = m.querySelector('#fszAuth');
         const authMsg = m.querySelector('#fszAuthMsg');
+        const forgotBtn = m.querySelector('#fszForgot');
+        if (forgotBtn) forgotBtn.onclick = async () => {
+          const email = authForm.elements.email.value.trim();
+          if (!email) { authMsg.textContent = 'Önce e-posta adresini yaz.'; authForm.elements.email.focus(); return; }
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { authMsg.textContent = 'Geçerli bir e-posta adresi yaz.'; authForm.elements.email.focus(); return; }
+          if (!client) { authMsg.textContent = 'Üyelik servisine ulaşılamadı. Sayfayı yenileyip tekrar dene.'; return; }
+          forgotBtn.disabled = true;
+          authMsg.textContent = 'Bağlantı gönderiliyor…';
+          try {
+            const redirectTo = new URL('../../reset-password.html', import.meta.url).href;
+            const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo });
+            if (error) throw error;
+            authMsg.textContent = 'Şifre yenileme bağlantısı bu e-posta adresi için gönderilebildiyse gelen kutuna ulaşacaktır. Spam klasörünü de kontrol et.';
+          } catch (err) {
+            console.error('Şifre yenileme e-postası gönderilemedi:', err);
+            authMsg.textContent = authError(err);
+            forgotBtn.disabled = false;
+          }
+        };
         if (reg) authForm.querySelector('[type="submit"]').disabled = true;
         googleBtn.disabled = true;
         getSiteSettings().then(settings => {
