@@ -1,4 +1,4 @@
-import { getClient } from '../core/auth.js';
+import { getClient, ready } from '../core/auth.js';
 import { esc } from '../core/format.js';
 
 function safeUrl(value) {
@@ -34,9 +34,18 @@ function insertBanner(banner) {
   else host.prepend(card);
 }
 export async function initPublicBanners() {
-  const { data, error } = await getClient().from('site_banners').select('id,title,image_url,target_url,placement').eq('is_active', true);
-  if (error || !data?.length) return;
-  const now = Date.now();
-  // Tarih aralığı RLS ile zaten filtrelenir; tekrar kontrol yalnızca savunma amaçlıdır.
+  // Supabase istemcisi initAuth() içindeki CDN yüklemesi tamamlanınca hazır olur.
+  await ready;
+  const client = getClient();
+  if (!client) return;
+  const { data, error } = await client
+    .from('site_banners')
+    .select('id,title,image_url,target_url,placement')
+    .eq('is_active', true);
+  if (error) {
+    console.warn('Banner kayıtları alınamadı:', error.message);
+    return;
+  }
+  if (!data?.length) return;
   for (const banner of data) insertBanner(banner);
 }
