@@ -222,7 +222,7 @@ def main(out_dir="docs/preview-sec", template="template_sec.html", prior_year=20
     if "/*__DATA__*/null" not in tpl:
         raise SystemExit("Şablonda veri yer tutucusu yok")
     open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8").write(
-        tpl.replace("/*__DATA__*/null", blob.replace("</", "<\\/")))
+        tpl.replace("/*__DATA__*/null", "null"))  # veri data.json'dan yuklenir
     open(os.path.join(out_dir, "data.json"), "w", encoding="utf-8").write(blob)
     print(f"Bitti: {stats}")
     if stats["errors"] > stats["total"] * 0.1:
