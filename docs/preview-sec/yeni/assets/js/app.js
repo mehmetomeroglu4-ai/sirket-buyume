@@ -1,4 +1,4 @@
-import { initAuth } from './core/auth.js?v=20261212-3';
+import { initAuth } from './core/auth.js?v=20261212-4';
 import { mountChrome } from './components/chrome.js?v=20261212-8';
 import { mountToast } from './components/toast.js';
 import { mountDrawer } from './components/drawer.js';
@@ -11,7 +11,7 @@ import { initPostPage } from './pages/post.js?v=20261212-2';
 import { initProfilePage } from './pages/profile.js';
 import { initModerationPage } from './pages/moderation.js';
 import { initAdminPage } from './pages/admin.js?v=20261212-6';
-import { initPublicBanners } from './components/banners.js?v=20261212-9';
+import { initPublicBanners } from './components/banners.js?v=20261212-10';
 import { ready, getUser } from './core/auth.js?v=20261212-3';
 import { getSiteSettings } from './core/site-settings.js?v=20261212-2';
 
