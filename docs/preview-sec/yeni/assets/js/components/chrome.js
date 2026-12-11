@@ -277,8 +277,6 @@ function initLanguageToggle() {
 export function mountChrome() {
   const base = document.body.dataset.base || '';
   const page = document.body.dataset.page || '';
-  initLanguageToggle();
-
   const headerHost = document.querySelector('[data-site-header]');
   if (headerHost) {
     headerHost.innerHTML = headerHTML(base, page);
@@ -287,6 +285,8 @@ export function mountChrome() {
 
   const footerHost = document.querySelector('[data-site-footer]');
   if (footerHost) footerHost.innerHTML = footerHTML(base);
+  // Header kelepçesi oluşturulduktan sonra dil düğmesini bağla.
+  initLanguageToggle();
   if (page === 'history') {
     window.addEventListener('fsz:language', e => localizeHistoryChrome(e.detail?.lang || 'tr'));
     localizeHistoryChrome(localStorage.getItem('sirket-lang') === 'en' ? 'en' : 'tr');
