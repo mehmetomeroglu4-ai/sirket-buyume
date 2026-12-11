@@ -154,6 +154,10 @@ const WHY_EN=`<strong>Why can these numbers differ from other sites?</strong>
 <p style="margin:8px 0 0"><strong>Other differences:</strong> the trailing-12-month calculation (latest annual value + year-to-date − the same period last year), companies whose fiscal year differs from the calendar year, when each data source updates, and how each site chooses the profit item. Free cash flow is our own calculation: operating cash flow minus capital expenditure. Companies' own definitions may differ.</p>
 <p style="margin:8px 0 0">This page is not investment advice. Check the company's official reports before making decisions.</p>`;
 let WHY_TR=null;
+const FASTTIP=document.createElement('div'); FASTTIP.id='fastTip'; FASTTIP.style.cssText='position:fixed;left:0;top:0;z-index:9999;display:none;max-width:280px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font-size:12px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.18);pointer-events:none';
+document.body.appendChild(FASTTIP);
+document.addEventListener('mouseover',e=>{ const el=e.target.closest&&e.target.closest('[data-tip]'); if(!el){ FASTTIP.style.display='none'; return; } FASTTIP.textContent=el.dataset.tip; FASTTIP.style.display='block'; });
+document.addEventListener('mousemove',e=>{ if(FASTTIP.style.display!=='block') return; FASTTIP.style.transform='translate3d('+Math.max(8,Math.min(e.clientX+14,innerWidth-296))+'px,'+Math.max(8,Math.min(e.clientY+14,innerHeight-60))+'px,0)'; });
 function applyStatic(){
  document.documentElement.lang=LANG;
  document.querySelectorAll('[data-i]').forEach(el=>{ if(el.dataset.tr==null) el.dataset.tr=el.textContent; el.textContent=tr_(el.dataset.tr); });
@@ -201,7 +205,7 @@ if(sb){ sb.auth.getSession().then(({data})=>setUser(data.session&&data.session.u
 const FKEY='sirket-favoriler';
 let FAV=new Set(); try{ FAV=new Set(JSON.parse(localStorage.getItem(FKEY)||'[]')); }catch(e){}
 function saveFav(){ try{ localStorage.setItem(FKEY, JSON.stringify([...FAV])); }catch(e){} $('#favn').textContent=FAV.size?`(${FAV.size})`:''; }
-const starCell = r => `<span class="star ${FAV.has(r.cik)?'on':''}" data-cik="${r.cik}" title="${tr_('Favorilere ekle/çıkar')}">${FAV.has(r.cik)?'★':'☆'}</span>`;
+const starCell = r => `<span class="star ${FAV.has(r.cik)?'on':''}" data-cik="${r.cik}" data-tip="${tr_('Favorilere ekle/çıkar')}" aria-label="${tr_('Favorilere ekle/çıkar')}">${FAV.has(r.cik)?'★':'☆'}</span>`;
 const STAR = {k:'fav',t:'★',v:r=>FAV.has(r.cik)?1:0,h:starCell};
 
 const edgar = r => `https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${r.cik}&type=10-K`;
@@ -218,7 +222,7 @@ const colAnnual = [
  {k:'prior',t:`Net kâr (${DATA.priorYear})`,v:r=>r.prior,h:r=>money(r.prior)},
  {k:'diff',t:'Fark',v:r=>r.diff,h:r=>`<span class="${cls(r.diff)}">${r.diff==null?'—':(r.diff>=0?'+':'')+money(r.diff)}</span>`},
  {k:'pct',t:'Değişim',v:r=>gkey(r.pct,r.trend,r.diff),h:r=>growth(r.pct,r.trend),c:r=>gtxt(r.pct,r.trend)},
- {k:'ttmEnd',t:'Dönem sonu',v:r=>r.ttmEnd,h:r=>esc(r.ttmEnd||'—')+(r.stale?' <span title="'+tr_('Daha yeni çeyrek bildirimi var; son 12 ay değeri güncel olmayabilir')+'">*</span>':'')},
+ {k:'ttmEnd',t:'Dönem sonu',v:r=>r.ttmEnd,h:r=>esc(r.ttmEnd||'—')+(r.stale?' <span data-tip="'+tr_('Daha yeni çeyrek bildirimi var; son 12 ay değeri güncel olmayabilir')+'">*</span>':'')},
 ];
 const colQuarter = [
  {k:'name',t:'Şirket',cls:'l',v:r=>r.name,h:link},
@@ -242,7 +246,7 @@ const colRev = [
  {k:'om',t:'Faaliyet marjı',v:r=>r.rev.om,h:r=>mgn(r.rev.om)},
  {k:'nm',t:'Net marj',v:r=>r.rev.nm,h:r=>mgn(r.rev.nm)},
  {k:'nmd',t:`Net marj değişimi`,v:r=>(r.rev.nm==null||r.rev.nmPrior==null)?null:r.rev.nm-r.rev.nmPrior,h:r=>mdelta(r.rev.nm,r.rev.nmPrior),c:r=>(r.rev.nm==null||r.rev.nmPrior==null)?'':(r.rev.nm-r.rev.nmPrior).toFixed(1)},
- {k:'rend',t:'Dönem sonu',v:r=>r.rev.end,h:r=>esc(r.rev.end)+(r.rev.stale?' <span title="'+tr_('Daha yeni çeyrek bildirimi var; değer güncel olmayabilir')+'">*</span>':'')}];
+ {k:'rend',t:'Dönem sonu',v:r=>r.rev.end,h:r=>esc(r.rev.end)+(r.rev.stale?' <span data-tip="'+tr_('Daha yeni çeyrek bildirimi var; değer güncel olmayabilir')+'">*</span>':'')}];
 const colFcf = [
  {k:'frank',t:'#',v:r=>r.fcf.rank,h:r=>r.fcf.rank},
  {k:'name',t:'Şirket',cls:'l',v:r=>r.name,h:link},
@@ -252,7 +256,7 @@ const colFcf = [
  {k:'fprior',t:`FCF (${DATA.priorYear})`,v:r=>r.fcf.prior,h:r=>money(r.fcf.prior)},
  {k:'fdiff',t:'Fark',v:r=>r.fcf.diff,h:r=>`<span class="${cls(r.fcf.diff)}">${r.fcf.diff==null?'—':(r.fcf.diff>=0?'+':'')+money(r.fcf.diff)}</span>`},
  {k:'fpct',t:'Değişim',v:r=>gkey(r.fcf.pct,r.fcf.trend,r.fcf.diff),h:r=>growth(r.fcf.pct,r.fcf.trend),c:r=>gtxt(r.fcf.pct,r.fcf.trend)},
- {k:'fend',t:'Dönem sonu',v:r=>r.fcf.end,h:r=>esc(r.fcf.end)+(r.fcf.stale?' <span title="'+tr_('Daha yeni çeyrek bildirimi var; değer güncel olmayabilir')+'">*</span>':'')},
+ {k:'fend',t:'Dönem sonu',v:r=>r.fcf.end,h:r=>esc(r.fcf.end)+(r.fcf.stale?' <span data-tip="'+tr_('Daha yeni çeyrek bildirimi var; değer güncel olmayabilir')+'">*</span>':'')},
 ];
 const colFav = [
  {k:'name',t:'Şirket',cls:'l',v:r=>r.name,h:link},
