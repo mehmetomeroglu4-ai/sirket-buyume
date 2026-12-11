@@ -67,6 +67,7 @@ as $$
 begin
   if not public.is_site_admin() then raise exception 'Yetkisiz işlem'; end if;
   if p_role not in ('member','moderator','admin','super_admin') then raise exception 'Geçersiz rol'; end if;
+  if p_role in ('admin','super_admin') and coalesce(auth.jwt()->'app_metadata'->>'role','') <> 'super_admin' then raise exception 'Admin yetkisi yalnızca super_admin tarafından verilebilir'; end if;
   if p_user_id = auth.uid() and p_role not in ('admin','super_admin') then raise exception 'Kendi yönetici yetkinizi kaldıramazsınız'; end if;
   update auth.users
   set raw_app_meta_data = coalesce(raw_app_meta_data,'{}'::jsonb) || jsonb_build_object('role',p_role),
