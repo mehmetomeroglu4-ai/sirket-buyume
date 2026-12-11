@@ -141,8 +141,8 @@ function localizeHistoryChrome(lang) {
   const footLeft = document.querySelector('.foot .left');
   if (footLeft) {
     const spans = footLeft.querySelectorAll('span');
-    if (spans[0]) spans[0].textContent = en ? spans[0].textContent.replace(' şirket', ' companies') : spans[0].textContent.replace(' companies', ' şirket');
-    if (spans[2]) spans[2].textContent = en ? spans[2].textContent.replace('Son güncelleme', 'Last updated') : spans[2].textContent.replace('Last updated', 'Son güncelleme');
+    if (spans[1]) spans[1].textContent = en ? spans[1].textContent.replace(' şirket', ' companies') : spans[1].textContent.replace(' companies', ' şirket');
+    if (spans[3]) spans[3].textContent = en ? spans[3].textContent.replace('Son güncelleme', 'Last updated') : spans[3].textContent.replace('Last updated', 'Son güncelleme');
   }
   const links = document.querySelectorAll('.foot-links a');
   const labels = en ? ['Glossary', 'Community', 'Financial History', 'SEC EDGAR'] : ['Sözlük', 'Topluluk', 'Finansal Geçmiş', 'SEC EDGAR'];
