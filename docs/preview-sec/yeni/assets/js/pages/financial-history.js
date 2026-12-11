@@ -1,4 +1,7 @@
 import { initAuth, ready, getClient, onUser, signOut as sharedSignOut } from '../core/auth.js';
+import { mountChrome } from '../components/chrome.js';
+import { mountToast } from '../components/toast.js';
+import { mountDrawer } from '../components/drawer.js';
 
 'use strict';
 const $=s=>document.querySelector(s), colors=['#2563eb','#dc6b25','#169b62','#9b59b6'];
@@ -68,6 +71,9 @@ function bindPage(){
   });
   $('#lang').value=lang;applyLang();
 }
+mountChrome();
+mountToast();
+mountDrawer();
 initAuth();
 await ready;
 sb=getClient();
