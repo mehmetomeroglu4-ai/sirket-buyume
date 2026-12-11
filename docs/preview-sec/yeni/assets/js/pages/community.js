@@ -117,3 +117,42 @@ export function initCommunityPage() {
   feed.innerHTML = '<div class="feed-empty">Yükleniyor…</div>';
   ready.then(load);
 }
+
+
+/** Ana sayfa sağ panelinde yalnızca Supabase'den gelen gerçek gönderileri gösterir. */
+export function initCommunityPreview() {
+  const host = document.getElementById('communityPreviewFeed');
+  if (!host) return;
+  const base = document.body.dataset.base || '';
+  const renderPreview = rows => {
+    if (!rows.length) {
+      host.innerHTML = '<div class="community-preview-empty">Henüz yayınlanmış konu yok.</div>';
+      return;
+    }
+    host.innerHTML = rows.map(p => {
+      const replies = p.comments && p.comments[0] ? p.comments[0].count : 0;
+      const title = esc(p.title || '');
+      const category = esc(p.category || 'Genel sohbet');
+      const author = esc(p.username || 'Üye');
+      return `<a class="post" href="${base}topluluk/konu.html?id=${encodeURIComponent(p.id)}">
+        <span class="cat">${category}</span>
+        <span class="ttl">${title}</span>
+        <span class="meta">@${author} · ${esc(ago(p.created_at))} · ${replies} yanıt</span>
+      </a>`;
+    }).join('');
+  };
+  host.innerHTML = '<div class="community-preview-empty">Topluluk gönderileri yükleniyor…</div>';
+  ready.then(async () => {
+    const sb = getClient();
+    if (!sb) { host.innerHTML = '<div class="community-preview-empty">Topluluk şu anda yüklenemiyor.</div>'; return; }
+    const { data, error } = await sb.from('topics')
+      .select('id,username,category,title,created_at,comments(count)')
+      .order('created_at', { ascending: false }).limit(2);
+    if (error) {
+      console.warn('Ana sayfa topluluk önizlemesi yüklenemedi', error);
+      host.innerHTML = '<div class="community-preview-empty">Gerçek gönderiler şu anda alınamıyor.</div>';
+      return;
+    }
+    renderPreview(data || []);
+  });
+}
