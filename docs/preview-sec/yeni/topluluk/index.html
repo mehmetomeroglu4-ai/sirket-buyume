@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>finsozluk — Topluluk</title>
+<meta name="description" content="Şirket sonuçları, FCF ve marj tartışmaları. finsozluk topluluğunda veriye dayalı analizler.">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/main.css">
+<script>
+  try {
+    const t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('finsozluk_theme');
+    if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+</head>
+<body data-page="community" data-base="../">
+
+<div data-site-header></div>
+
+<main class="shell" id="top">
+  <div class="page-head">
+    <div>
+      <div class="crumb">Veri terminali <span>/</span> Topluluk</div>
+      <div class="title-row">
+        <h1>Topluluk</h1>
+        <span class="live"><i></i>Veriye dayalı tartışma</span>
+      </div>
+      <p class="lede">Çeyreklik sonuçlar, FCF ve marjlar üzerine notlar. İddia değil, tablodaki veriye dayanan analizler.</p>
+    </div>
+    <div class="head-actions">
+      <button class="btn primary" id="newPostBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Yeni gönderi
+      </button>
+    </div>
+  </div>
+
+  <div class="community-layout">
+    <section aria-label="Gönderiler">
+      <div class="feed-tools">
+        <div class="chips" id="postCats" role="group" aria-label="Kategoriler"></div>
+      </div>
+      <div class="post-feed" id="postFeed"></div>
+    </section>
+
+    <aside class="community-side" aria-label="Topluluk yan paneli">
+      <section class="panel">
+        <div class="side-head">
+          <h4>Bu hafta</h4>
+          <span>özet</span>
+        </div>
+        <div class="community-stats">
+          <div><b id="statPosts">7</b><span>gönderi</span></div>
+          <div><b id="statAuthors">5</b><span>yazar</span></div>
+          <div><b id="statReplies">131</b><span>yanıt</span></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="side-head"><h4>Topluluk kuralları</h4></div>
+        <div class="rule"><b>01</b><span>Gönderini tablodaki bir metrik veya dönemle ilişkilendir.</span></div>
+        <div class="rule"><b>02</b><span>Yatırım tavsiyesi verme; veri ve yöntem paylaş.</span></div>
+        <div class="rule"><b>03</b><span>Kaynağı belirt, kişisel saldırıdan kaçın.</span></div>
+      </section>
+
+      <section class="panel">
+        <div class="side-head">
+          <h4>Popüler terimler</h4>
+          <a href="../sozluk/index.html">Sözlük</a>
+        </div>
+        <div class="related-terms">
+          <a class="related-chip" href="../sozluk/terim.html?id=fcf">Serbest Nakit Akışı<span>FCF</span></a>
+          <a class="related-chip" href="../sozluk/terim.html?id=netmarj">Net Marj<span>NM</span></a>
+          <a class="related-chip" href="../sozluk/terim.html?id=ttm">Son 12 Ay<span>TTM</span></a>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="side-head"><h4>Veriye dön</h4></div>
+        <a class="side-link" href="../index.html?filter=fcf">FCF pozitif şirketler</a>
+        <a class="side-link" href="../piyasalar/index.html">Piyasa nabzı</a>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<div data-site-footer></div>
+
+<script type="module" src="../assets/js/app.js"></script>
+</body>
+</html>

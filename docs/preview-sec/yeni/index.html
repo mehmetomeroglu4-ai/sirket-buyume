@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>finsozluk — Şirketler · Finansal veri terminali</title>
+<meta name="description" content="ABD halka açık şirketlerinin net kâr, gelir ve serbest nakit akışı — SEC EDGAR verisiyle.">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/main.css">
+<script>
+  // Kayıtlı temayı ilk boyamadan önce uygula (flash önleme)
+  try {
+    const t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('finsozluk_theme');
+    if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+</head>
+<body data-page="companies" data-base="">
+
+<div data-site-header></div>
+
+<main class="shell" id="top">
+  <div class="page-head">
+    <div>
+      <div class="crumb">Veri terminali <span>/</span> Şirketler</div>
+      <div class="title-row">
+        <h1>Şirketler</h1>
+        <span class="live"><i></i>Veri güncel</span>
+      </div>
+      <p class="lede">ABD halka açık şirketlerinin net kârı, geliri ve serbest nakit akışı — SEC EDGAR'dan, tek ekranda.</p>
+    </div>
+    <div class="head-actions">
+      <button class="btn ghost" id="favBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8L3.5 9.7l5.9-.9z"/></svg>
+        Favorilerim <span class="count" id="favCount">0</span>
+      </button>
+      <button class="btn primary" id="csvBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        CSV indir
+      </button>
+    </div>
+  </div>
+
+  <section class="stats" aria-label="Veri kapsamı">
+    <div class="stat">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5"/></svg></div>
+      <div class="label">Listelenen şirket</div>
+      <div class="value" id="statCompanies">3.510</div>
+      <div class="sub"><span id="statScanned">7.953</span> SEC kaydı tarandı</div>
+    </div>
+    <div class="stat">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.3h4a1.8 1.8 0 0 1 0 3.6h-3a1.8 1.8 0 0 0 0 3.6h4"/></svg></div>
+      <div class="label">Toplam net kâr</div>
+      <div class="value" id="statTotal">$3,33 T</div>
+      <div class="sub">Son 12 ay · tüm şirketler</div>
+    </div>
+    <div class="stat">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-9"/><path d="M15 6h5v5"/></svg></div>
+      <div class="label">Medyan büyüme</div>
+      <div class="value up" id="statMedian">+3,7%</div>
+      <div class="sub">Yıllık net kâr değişimi</div>
+    </div>
+    <div class="stat">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2.5-5 5-5 7.5 0s5 5 7.5 0 3-4 3-4"/></svg></div>
+      <div class="label">FCF pozitif</div>
+      <div class="value"><span id="statFcf">1.603</span> <em>/ <span id="statFcfTotal">2.473</span></em></div>
+      <div class="bar"><i id="fcfBar" style="width:65%"></i></div>
+    </div>
+  </section>
+
+  <div class="workspace">
+    <section class="panel table-panel" aria-label="Şirket listesi">
+      <div class="tabs-row">
+        <div class="segmented" role="tablist" aria-label="Görünüm">
+          <button class="on" data-tab="overview" role="tab" aria-selected="true">Genel bakış <span>3.510</span></button>
+          <button data-tab="quarterly" role="tab" aria-selected="false">Çeyreklik <span>3.139</span></button>
+          <button data-tab="fcf" role="tab" aria-selected="false">FCF <span>2.473</span></button>
+        </div>
+        <div class="updated" id="updatedLabel">Son güncelleme · 10 Ara 2026, 20:00</div>
+      </div>
+
+      <div class="table-toolbar">
+        <div class="search-host">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+            <input id="tableSearch" type="search" placeholder="Şirket veya terim ara…" aria-label="Şirket, ticker veya terim ara" autocomplete="off" aria-expanded="false" aria-controls="tableSuggest">
+            <kbd>/</kbd>
+          </div>
+          <div class="suggest" id="tableSuggest" role="listbox" aria-label="Arama önerileri"></div>
+        </div>
+        <div class="chips" id="filterChips" role="group" aria-label="Filtreler">
+          <button class="chip on" data-filter="all">Tümü</button>
+          <button class="chip" data-filter="profit">Kâr edenler</button>
+          <button class="chip" data-filter="loss">Zarar edenler</button>
+          <button class="chip" data-filter="fcf">FCF pozitif</button>
+          <button class="chip" data-filter="favs">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8L3.5 9.7l5.9-.9z"/></svg>
+            Favorilerim <span class="count" id="chipFavCount">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead><tr id="theadRow"></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="emptyState">
+        <b>Sonuç bulunamadı</b>
+        Arama veya filtreyi değiştirerek tekrar deneyin.
+      </div>
+
+      <div class="table-foot">
+        <span id="rangeLabel">1–10 / 3.510 şirket</span>
+        <div class="pager" id="pager"></div>
+      </div>
+    </section>
+
+    <aside class="rail" aria-label="Yan panel">
+      <a class="term-card" href="sozluk/terim.html?id=fcf">
+        <div class="term-eyebrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>
+          Sözlük · Günün terimi
+        </div>
+        <h3>Serbest Nakit Akışı</h3>
+        <p>Şirketin yatırım harcamalarını çıkardıktan sonra elinde kalan nakit. Temettü, hisse geri alımı ve borç ödemesi için kullanılabilir.</p>
+        <span class="formula">FCF = İşletme nakit akışı − Capex</span>
+        <span class="term-link">
+          Sözlükte oku
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+
+      <section class="panel side-card">
+        <div class="side-head">
+          <h4>Gelir büyümesi</h4>
+          <span>12 ay</span>
+        </div>
+        <div id="leaders"></div>
+      </section>
+
+      <section class="panel side-card" id="communityCard">
+        <div class="side-head">
+          <h4>Topluluktan</h4>
+          <a href="topluluk/index.html">Tümü</a>
+        </div>
+        <a class="post" href="topluluk/index.html">
+          <span class="cat">Çeyreklik sonuçlar</span>
+          <span class="ttl">NVDA'da veri merkezi geliri beklentiyi aştı — marjlar ne diyor?</span>
+          <span class="meta">@deniz · 12 dk önce · 24 yanıt</span>
+        </a>
+        <a class="post" href="topluluk/index.html">
+          <span class="cat">Şirket analizleri</span>
+          <span class="ttl">GOOGL: reklam ve bulut tarafında FCF nasıl şekilleniyor?</span>
+          <span class="meta">@ege · 1 sa önce · 18 yanıt</span>
+        </a>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<div data-site-footer></div>
+
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>

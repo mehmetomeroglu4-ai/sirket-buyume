@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>finsozluk — Piyasalar · Veri terminali</title>
+<meta name="description" content="SEC EDGAR verisiyle piyasa nabzı: kâr eden şirketler, gelir büyümesi, FCF liderleri ve marj sıralamaları.">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/main.css">
+<script>
+  try {
+    const t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('finsozluk_theme');
+    if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+</head>
+<body data-page="markets" data-base="../">
+
+<div data-site-header></div>
+
+<main class="shell" id="top">
+  <div class="page-head">
+    <div>
+      <div class="crumb">Veri terminali <span>/</span> Piyasalar</div>
+      <div class="title-row">
+        <h1>Piyasalar</h1>
+        <span class="live"><i></i>SEC EDGAR</span>
+      </div>
+      <p class="lede">Tek tek şirketlerin ötesinde tablonun genişliği: kârlılık, büyüme, nakit üretimi ve marjlar.</p>
+    </div>
+    <div class="head-actions">
+      <a class="btn ghost" href="../index.html">Şirket tablosu
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <section class="stats market-strip" aria-label="Piyasa özeti">
+    <div class="stat">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5"/></svg></div>
+      <div class="label">Veri kapsamı</div>
+      <div class="value" id="mkCompanies">3.510</div>
+      <div class="sub"><span id="mkScanned">7.953</span> SEC kaydı tarandı</div>
+    </div>
+    <div class="stat">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.3h4a1.8 1.8 0 0 1 0 3.6h-3a1.8 1.8 0 0 0 0 3.6h4"/></svg></div>
+      <div class="label">Toplam net kâr</div>
+      <div class="value" id="mkTotal">—</div>
+      <div class="sub">Son 12 ay · tüm şirketler</div>
+    </div>
+    <div class="stat">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-9"/><path d="M15 6h5v5"/></svg></div>
+      <div class="label">Medyan büyüme</div>
+      <div class="value up" id="mkMedian">—</div>
+      <div class="sub">Yıllık net kâr değişimi</div>
+    </div>
+    <div class="stat">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2.5-5 5-5 7.5 0s5 5 7.5 0 3-4 3-4"/></svg></div>
+      <div class="label">FCF pozitif oranı</div>
+      <div class="value" id="mkFcfRatio">—</div>
+      <div class="sub" id="mkFcfSub">—</div>
+    </div>
+  </section>
+
+  <div class="market-grid">
+    <section class="panel market-card wide">
+      <div class="mkt-head">
+        <div>
+          <h2>Piyasa nabzı</h2>
+          <p>Kâr eden şirketlerin oranı, yükselişin ne kadar geniş bir tabana yayıldığını gösterir.</p>
+        </div>
+        <span class="updated" style="white-space:nowrap">Son güncelleme · <span id="mkUpdated">—</span></span>
+      </div>
+      <div class="breadth">
+        <div class="breadth-legend">
+          <span class="up"><b id="mkProfit">—</b> kâr eden</span>
+          <span class="down"><b id="mkLoss">—</b> zarar eden</span>
+        </div>
+        <div class="breadth-bar"><i id="mkBreadthBar" style="width:0%"></i></div>
+        <span class="breadth-legend"><b id="mkBreadth">—</b> kâr oranı</span>
+      </div>
+    </section>
+
+    <section class="panel market-card">
+      <div class="mkt-head">
+        <div><h2>En büyük net kâr</h2><p>Son 12 ay · USD</p></div>
+        <a href="../index.html?filter=profit">Tabloda gör</a>
+      </div>
+      <div id="mkTopProfit"></div>
+    </section>
+
+    <section class="panel market-card">
+      <div class="mkt-head">
+        <div><h2>En hızlı gelir büyümesi</h2><p>Geliri $1 Mr üzeri şirketler</p></div>
+        <a href="../index.html?tab=overview">Tabloda gör</a>
+      </div>
+      <div id="mkGrowth"></div>
+    </section>
+
+    <section class="panel market-card">
+      <div class="mkt-head">
+        <div><h2>FCF liderleri</h2><p>Son 12 ay serbest nakit akışı</p></div>
+        <a href="../index.html?tab=fcf">FCF tablosu</a>
+      </div>
+      <div id="mkFcf"></div>
+    </section>
+
+    <section class="panel market-card">
+      <div class="mkt-head">
+        <div><h2>En yüksek net marj</h2><p>Geliri $1 Mr üzeri şirketler</p></div>
+        <a href="../index.html?tab=overview">Tabloda gör</a>
+      </div>
+      <div id="mkMargins"></div>
+    </section>
+
+    <section class="panel market-card">
+      <div class="mkt-head">
+        <div><h2>En yüksek FCF marjı</h2><p>FCF / gelir · son 12 ay</p></div>
+        <a href="../index.html?tab=fcf">FCF tablosu</a>
+      </div>
+      <div id="mkFcfMargins"></div>
+    </section>
+
+    <section class="panel market-card">
+      <div class="mkt-head">
+        <div><h2>En büyük zarar</h2><p>Son 12 ay net kâr · USD</p></div>
+        <a href="../index.html?filter=loss">Tabloda gör</a>
+      </div>
+      <div id="mkLosses"></div>
+    </section>
+  </div>
+</main>
+
+<div data-site-footer></div>
+
+<script type="module" src="../assets/js/app.js"></script>
+</body>
+</html>

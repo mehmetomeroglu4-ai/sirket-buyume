@@ -1,0 +1,28 @@
+import { initAuth } from './core/auth.js';
+import { mountChrome } from './components/chrome.js';
+import { mountToast } from './components/toast.js';
+import { mountDrawer } from './components/drawer.js';
+import { initCompaniesPage } from './pages/companies.js';
+import { initMarketsPage } from './pages/markets.js';
+import { initGlossaryPage } from './pages/glossary.js';
+import { initTermPage } from './pages/term.js';
+import { initCommunityPage } from './pages/community.js';
+import { initPostPage } from './pages/post.js';
+
+const page = document.body.dataset.page;
+
+initAuth();
+mountChrome();
+mountToast();
+mountDrawer();
+
+const pages = {
+  companies: initCompaniesPage,
+  markets: initMarketsPage,
+  glossary: initGlossaryPage,
+  term: initTermPage,
+  community: initCommunityPage,
+  post: initPostPage
+};
+
+if (pages[page]) pages[page]();
