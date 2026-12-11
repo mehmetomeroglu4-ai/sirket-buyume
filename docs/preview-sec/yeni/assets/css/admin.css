@@ -204,3 +204,45 @@
  .public-banner-carousel-dots{bottom:8px}
 }
 @media(prefers-reduced-motion:reduce){.public-banner-carousel-track{transition:none}}
+
+
+/* Tüm reklam yerleşimleri için ortak otomatik kayan carousel */
+.public-banner-slot{position:relative;box-sizing:border-box;overflow:hidden}
+.public-banner-slot .public-banner-carousel-viewport{width:100%;height:100%;overflow:hidden}
+.public-banner-slot .public-banner-carousel-track{display:flex;width:100%;height:100%;transition:transform .55s cubic-bezier(.22,.7,.25,1)}
+.public-banner-slot .public-banner-carousel-slide{flex:0 0 100%;min-width:100%;height:100%;display:flex;align-items:stretch}
+.public-banner-slot .public-banner{width:100%!important;max-width:none!important;height:100%;min-height:0;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.public-banner-slot .public-banner-media{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.public-banner-slot .public-banner-media img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+.public-banner-slot-home_top{height:auto}
+.public-banner-slot-home_sidebar,.public-banner-slot-community,.public-banner-slot-glossary{width:100%;height:112px;margin:0 auto 14px;padding:5px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.public-banner-slot-home_sidebar .public-banner-carousel-viewport,.public-banner-slot-community .public-banner-carousel-viewport,.public-banner-slot-glossary .public-banner-carousel-viewport{height:100%}
+.public-banner-slot-site_top,.public-banner-slot-site_bottom{position:fixed;z-index:80;left:50%;transform:translateX(-50%);width:min(960px,calc(100vw - 32px));height:104px;padding:6px 36px 6px 6px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.2)}
+.public-banner-slot-site_top{top:0;border-radius:0 0 12px 12px}
+.public-banner-slot-site_bottom{bottom:0;border-radius:12px 12px 0 0}
+.public-banner-slot-side_left,.public-banner-slot-side_right{position:fixed;z-index:30;top:50%;transform:translateY(-50%);width:170px;height:min(620px,78vh);min-height:320px;padding:8px 8px 34px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.18)}
+.public-banner-slot-side_left{left:8px;animation:banner-slide-in-left .65s cubic-bezier(.2,.75,.25,1) both}
+.public-banner-slot-side_right{right:8px;animation:banner-slide-in-right .65s cubic-bezier(.2,.75,.25,1) both}
+.public-banner-slot-side_left .public-banner-carousel-viewport,.public-banner-slot-side_right .public-banner-carousel-viewport{height:100%}
+.public-banner-slot .public-banner-carousel-arrow{top:50%}
+.public-banner-slot .public-banner-carousel-dots{bottom:8px}
+.public-banner-slot-site_top .public-banner-carousel-dots,.public-banner-slot-site_bottom .public-banner-carousel-dots{bottom:7px}
+.public-banner-slot-side_left .public-banner-carousel-arrow,.public-banner-slot-side_right .public-banner-carousel-arrow{width:26px;height:34px;font-size:22px}
+.public-banner-slot-side_left .public-banner-label,.public-banner-slot-side_right .public-banner-label{left:6px;right:auto;top:6px}
+@media(min-width:1200px){
+ body.has-side-banner-left{padding-left:190px;box-sizing:border-box}
+ body.has-side-banner-right{padding-right:190px;box-sizing:border-box}
+}
+@media(max-width:1199px){
+ .public-banner-slot-side_left,.public-banner-slot-side_right{display:none}
+ body.has-side-banner-left,body.has-side-banner-right{padding-left:0!important;padding-right:0!important}
+}
+@media(max-width:900px){
+ .public-banner-slot-site_top,.public-banner-slot-site_bottom{width:calc(100vw - 16px);height:74px}
+}
+@media(max-width:760px){
+ .public-banner-slot-home_sidebar,.public-banner-slot-community,.public-banner-slot-glossary{height:90px}
+ .public-banner-slot-site_top,.public-banner-slot-site_bottom{height:64px}
+ .public-banner-slot .public-banner-carousel-arrow{width:25px;height:32px;font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){.public-banner-slot .public-banner-carousel-track{transition:none}.public-banner-slot-side_left,.public-banner-slot-side_right{animation:none!important}}
