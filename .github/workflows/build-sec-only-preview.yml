@@ -46,6 +46,8 @@ jobs:
           lim = int(os.environ.get("LIMIT") or 0) or None
           sec_only.main(out_dir="docs/preview-sec", template="preview-source/template_sec.html", limit=lim)
           PY
+      - name: Generate static SEO company pages and sitemap
+        run: python scripts/generate_seo_pages.py --input docs/preview-sec/data.json --site-dir docs/preview-sec/yeni --limit 500
       - name: Commit preview-sec only (live homepage untouched)
         run: |
           git config user.name "github-actions[bot]"
