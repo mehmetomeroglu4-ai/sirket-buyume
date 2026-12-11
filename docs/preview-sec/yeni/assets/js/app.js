@@ -13,7 +13,7 @@ import { initModerationPage } from './pages/moderation.js';
 import { initAdminPage } from './pages/admin.js?v=20261212-6';
 import { initPublicBanners } from './components/banners.js?v=20261212-9';
 import { ready, getUser } from './core/auth.js?v=20261212-2';
-import { getSiteSettings } from './core/site-settings.js?v=20261212-1';
+import { getSiteSettings } from './core/site-settings.js?v=20261212-2';
 
 const page = document.body.dataset.page;
 
