@@ -70,7 +70,9 @@ export function initAdminPage() {
   function bannerForm(b={}){
     const html=`<h3>${b.id?'Banner düzenle':'Yeni banner'}</h3><form id="adminBannerForm" class="fsz-form">
       <label>Başlık<input name="title" required maxlength="120" value="${esc(b.title||'')}"></label>
-      <label>Görsel URL<input name="image_url" type="url" required placeholder="https://…" value="${esc(b.image_url||'')}"></label>
+      <label>Banner görseli <input name="banner_file" type="file" accept="image/png,image/jpeg,image/webp"><small>PNG, JPG veya WebP · En fazla 5 MB. Yeni görsel seçmezsen mevcut görsel korunur.</small></label>
+      <div class="admin-upload-preview" id="bannerUploadPreview">${b.image_url?'<img src="'+esc(b.image_url)+'" alt="Mevcut banner önizlemesi">':'<span>Henüz görsel seçilmedi</span>'}</div>
+      <input name="image_url" type="hidden" value="${esc(b.image_url||'')}">
       <label>Hedef bağlantı<input name="target_url" type="url" placeholder="https://…" value="${esc(b.target_url||'')}"></label>
       <label>Konum<select name="placement"><option value="home_top" ${b.placement==='home_top'?'selected':''}>Ana sayfa üst</option><option value="home_sidebar" ${b.placement==='home_sidebar'?'selected':''}>Ana sayfa yan panel</option><option value="community" ${b.placement==='community'?'selected':''}>Topluluk</option><option value="glossary" ${b.placement==='glossary'?'selected':''}>Sözlük</option></select></label>
       <div class="admin-form-grid"><label>Başlangıç<input name="starts_at" type="datetime-local" value="${b.starts_at?new Date(b.starts_at).toISOString().slice(0,16):''}"></label><label>Bitiş<input name="ends_at" type="datetime-local" value="${b.ends_at?new Date(b.ends_at).toISOString().slice(0,16):''}"></label></div>
@@ -78,8 +80,21 @@ export function initAdminPage() {
       <button class="btn primary" type="submit">Kaydet</button><p id="bannerFormMsg" class="fsz-muted"></p></form>`;
     const modal=document.createElement('div');modal.className='fsz-modal';modal.innerHTML='<div class="fsz-modal-card" role="dialog" aria-modal="true">'+html+'<button class="fsz-modal-x" type="button">×</button></div>';document.body.append(modal);
     modal.querySelector('.fsz-modal-x').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove();});
+    const fileInput=modal.querySelector('[name="banner_file"]'), preview=modal.querySelector('#bannerUploadPreview');
+    fileInput.addEventListener('change',()=>{const file=fileInput.files?.[0];if(!file)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){fileInput.value='';preview.innerHTML='<span>Dosya PNG, JPG veya WebP olmalı ve 5 MB’ı aşmamalı.</span>';return;}const img=document.createElement('img');img.alt='Banner önizlemesi';img.src=URL.createObjectURL(file);preview.replaceChildren(img);});
     modal.querySelector('form').onsubmit=async e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));const msg=modal.querySelector('#bannerFormMsg'),btn=f.querySelector('[type=submit]');btn.disabled=true;msg.textContent='Kaydediliyor…';
-      const payload={title:v.title.trim(),image_url:v.image_url.trim(),target_url:v.target_url.trim()||null,placement:v.placement,is_active:f.elements.is_active.checked,starts_at:v.starts_at?new Date(v.starts_at).toISOString():null,ends_at:v.ends_at?new Date(v.ends_at).toISOString():null};
+      let imageUrl=v.image_url.trim();
+      const file=fileInput.files?.[0];
+      if(file){
+        if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){msg.textContent='Geçersiz dosya. PNG, JPG veya WebP ve en fazla 5 MB yükleyin.';btn.disabled=false;return;}
+        const ext=file.type==='image/jpeg'?'jpg':file.type==='image/png'?'png':'webp';
+        const path='banners/'+crypto.randomUUID()+'.'+ext;
+        const {error:uploadError}=await getClient().storage.from('site-banners').upload(path,file,{contentType:file.type,upsert:false});
+        if(uploadError){msg.textContent='Görsel yüklenemedi: '+uploadError.message;btn.disabled=false;return;}
+        imageUrl=getClient().storage.from('site-banners').getPublicUrl(path).data.publicUrl;
+      }
+      if(!imageUrl){msg.textContent='Lütfen bir banner görseli seçin.';btn.disabled=false;return;}
+      const payload={title:v.title.trim(),image_url:imageUrl,target_url:v.target_url.trim()||null,placement:v.placement,is_active:f.elements.is_active.checked,starts_at:v.starts_at?new Date(v.starts_at).toISOString():null,ends_at:v.ends_at?new Date(v.ends_at).toISOString():null};
       const q=b.id?getClient().from('site_banners').update(payload).eq('id',b.id):getClient().from('site_banners').insert(payload);
       const {error}=await q;btn.disabled=false;if(error){msg.textContent='Kaydedilemedi: '+error.message;return;}await audit(b.id?'banner_updated':'banner_created','banner',b.id||'new',{placement:payload.placement});modal.remove();loadBanners();loadBannerCounts();
     };
