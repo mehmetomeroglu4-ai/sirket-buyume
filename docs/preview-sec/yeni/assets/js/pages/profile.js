@@ -39,7 +39,7 @@ export function initProfilePage() {
 
     const [p, topics, comments, followers, following, relation] = await Promise.all([
       sb.from('community_profiles').select('user_id,username,display_name,bio,created_at').eq('user_id', targetId).maybeSingle(),
-      sb.from('topics').select('id,title,category,created_at').eq('user_id', targetId).order('created_at', { ascending: false }).limit(8),
+      sb.from('topics').select('id,title,category,created_at', { count: 'exact' }).eq('user_id', targetId).order('created_at', { ascending: false }).limit(8),
       sb.from('comments').select('id', { count: 'exact', head: true }).eq('user_id', targetId),
       sb.from('community_follows').select('follower_id', { count: 'exact', head: true }).eq('following_id', targetId),
       sb.from('community_follows').select('following_id', { count: 'exact', head: true }).eq('follower_id', targetId),
@@ -47,11 +47,13 @@ export function initProfilePage() {
     ]);
 
     const profile = p.data;
+    let fallbackUsername = '';
     if (!profile && !own) {
       const { data: latest } = await sb.from('topics').select('username').eq('user_id', targetId).order('created_at', { ascending: false }).limit(1).maybeSingle();
       if (!latest) { root.innerHTML = '<div class="feed-empty">Bu üye profili bulunamadı.</div>'; return; }
+      fallbackUsername = latest.username || '';
     }
-    const username = profile?.username || (own ? user.user_metadata?.username || user.email?.split('@')[0] : 'FinSözlük üyesi');
+    const username = profile?.username || (own ? user.user_metadata?.username || user.email?.split('@')[0] : fallbackUsername || 'FinSözlük üyesi');
     const display = profile?.display_name || username;
     const bio = profile?.bio || '';
     const posts = topics.data || [];
@@ -110,5 +112,5 @@ export function initProfilePage() {
     });
   };
 
-  ready.then(() => { start(); onUser(() => { started = false; start(); }); });
+  ready.then(() => { onUser(() => { started = false; start(); }); });
 }
