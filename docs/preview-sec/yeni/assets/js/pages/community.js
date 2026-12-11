@@ -3,6 +3,7 @@ import { esc } from '../core/format.js';
 import { openCompanyDrawer } from '../components/drawer.js';
 import { getClient, getUser, onUser, ready, openAuthModal, openModal, closeModal } from '../core/auth.js';
 import { showToast } from '../components/toast.js';
+import { getSiteSettings } from '../core/site-settings.js';
 
 export const CATS = ['Şirket analizleri', 'Çeyreklik sonuçlar', 'Yatırım fikirleri', 'Genel sohbet'];
 
@@ -38,7 +39,9 @@ function postCard(p, base) {
   </article>`;
 }
 
-export function openNewTopic(onDone) {
+export async function openNewTopic(onDone) {
+  const settings = await getSiteSettings();
+  if (!settings.community_posting_enabled) { showToast('Yeni gönderi oluşturma şu anda kapalı.'); return; }
   if (!getUser()) { openAuthModal('login'); return; }
   openModal(
     `<h3>Yeni gönderi</h3>
@@ -137,7 +140,8 @@ export function initCommunityPage() {
     setText('statReplies', all.reduce((a, p) => a + (p.comments && p.comments[0] ? p.comments[0].count : 0), 0).toLocaleString('tr-TR'));
   };
   const load = async () => {
-    if (!getUser()) {
+    const settings = await getSiteSettings();
+    if (settings.member_only_community && !getUser()) {
       feed.innerHTML = '<div class="feed-empty"><b>Topluluk üyelere özeldir.</b><p>Gönderileri ve yorumları görmek için giriş yapın.</p><button class="btn primary" id="communityLogin">Giriş yap / Kayıt ol</button></div>';
       feed.querySelector('#communityLogin')?.addEventListener('click', () => openAuthModal('login'));
       return;
@@ -207,7 +211,8 @@ export function initCommunityPreview() {
     }).join('');
   };
   const loadPreview = async () => {
-    if (!getUser()) {
+    const settings = await getSiteSettings();
+    if (settings.member_only_community && !getUser()) {
       host.innerHTML = '<div class="community-preview-empty">Topluluk gönderileri üyelere özeldir. <button class="btn ghost" id="previewLogin">Giriş yap</button></div>';
       host.querySelector('#previewLogin')?.addEventListener('click', () => openAuthModal('login'));
       return;
