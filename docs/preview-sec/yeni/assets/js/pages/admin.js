@@ -35,7 +35,7 @@ export function initAdminPage() {
   function overview(host){
     host.innerHTML=`<div class="admin-section-head"><div><h2>Genel bakış</h2><p>Yönetim alanlarının özeti</p></div><span class="admin-pill">Yönetici</span></div>
     <div class="admin-stat-grid"><article class="panel admin-stat"><span>Reklam banner’ları</span><b id="adminBannerCount">—</b><small>Tanımlı kayıt</small></article><article class="panel admin-stat"><span>Aktif reklamlar</span><b id="adminActiveBannerCount">—</b><small>Yayında</small></article><article class="panel admin-stat"><span>Topluluk bildirimleri</span><b id="adminReportCount">—</b><small>İnceleme kuyruğu</small></article></div>
-    <div class="panel admin-welcome"><h3>Kontrol merkezi hazır</h3><p>Sol menüden reklam alanlarını, topluluk bildirimlerini ve site ayarlarını yönetin. Üye yetkileri ve içerik yönetimi için sunucu taraflı güvenli işlemler ayrıca etkinleştirilecek.</p></div>`;
+    <div class="panel admin-welcome"><h3>Kontrol merkezi hazır</h3><p>Sol menüden reklam alanlarını, topluluk bildirimlerini ve site ayarlarını yönetin. Üye rolleri ve erişim engelleme işlemleri Supabase tarafında yetki kontrolleriyle korunur.</p></div>`;
     loadBannerCounts(); loadReportCount();
   }
   async function loadBannerCounts(){
