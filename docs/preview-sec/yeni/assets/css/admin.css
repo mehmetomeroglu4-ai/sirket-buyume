@@ -53,3 +53,14 @@
 .admin-upload-preview{min-height:90px;max-height:220px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px dashed var(--line);border-radius:10px;background:var(--surface-2);color:var(--muted);font-size:12px}
 .admin-upload-preview img{display:block;max-width:100%;max-height:210px;object-fit:contain}
 .admin-banner-row .admin-banner-preview img{max-width:100%;max-height:100%;object-fit:cover}
+
+
+/* Admin modules */
+.admin-member-list,.admin-term-list,.admin-report-list{display:grid;gap:10px;margin-top:14px}
+.admin-member-row,.admin-term-row,.admin-report-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px;margin-bottom:10px}
+.admin-member-row>div,.admin-term-row>div,.admin-report-row>div{display:grid;gap:5px;min-width:0}
+.admin-member-row small,.admin-term-row small,.admin-report-row small{color:var(--muted,#718096);font-size:12px;overflow-wrap:anywhere}
+.admin-member-row select,.admin-report-row select{max-width:170px;min-width:125px;padding:9px;border:1px solid var(--line,#dce2e8);border-radius:9px;background:var(--surface,#fff);color:inherit}
+#memberSearch{width:100%;padding:12px;border:1px solid var(--line,#dce2e8);border-radius:10px;background:var(--surface,#fff);color:inherit;margin-bottom:10px}
+.admin-term-row .btn,.admin-member-row .btn{flex-shrink:0}
+@media(max-width:700px){.admin-member-row,.admin-term-row,.admin-report-row{align-items:flex-start;flex-wrap:wrap}.admin-member-row select{flex:1}.admin-member-row .btn{width:100%}}
