@@ -246,7 +246,11 @@ export function mountChrome() {
   }
 
   const footerHost = document.querySelector('[data-site-footer]');
-  if (footerHost) footerHost.innerHTML = footerHTML(base);\n  if (page === 'history') {\n    window.addEventListener('fsz:language', e => localizeHistoryChrome(e.detail?.lang || 'tr'));\n    localizeHistoryChrome(localStorage.getItem('sirket-lang') === 'en' ? 'en' : 'tr');\n  }
+  if (footerHost) footerHost.innerHTML = footerHTML(base);
+  if (page === 'history') {
+    window.addEventListener('fsz:language', e => localizeHistoryChrome(e.detail?.lang || 'tr'));
+    localizeHistoryChrome(localStorage.getItem('sirket-lang') === 'en' ? 'en' : 'tr');
+  }
 
   const favs = favCount();
   document.querySelectorAll('[data-fav-count]').forEach(el => {
