@@ -257,9 +257,12 @@ function translateSite(lang) {
   document.documentElement.lang = en ? 'en' : 'tr';
   const btn = document.getElementById('languageBtn');
   if (btn) {
-    btn.textContent = en ? 'TR' : 'EN';
-    btn.setAttribute('aria-label', en ? 'Türkçeye geç' : 'Switch to English');
-    btn.title = en ? 'Türkçe' : 'English';
+    const label = en ? 'TR' : 'EN';
+    const aria = en ? 'Türkçeye geç' : 'Switch to English';
+    const title = en ? 'Türkçe' : 'English';
+    if (btn.textContent !== label) btn.textContent = label;
+    if (btn.getAttribute('aria-label') !== aria) btn.setAttribute('aria-label', aria);
+    if (btn.title !== title) btn.title = title;
   }
   if (document.body.dataset.page === 'companies') {
     document.title = en ? 'finsozluk — Companies · Financial data terminal' : 'finsozluk — Şirketler · Finansal veri terminali';
@@ -276,15 +279,18 @@ function initLanguageToggle() {
   btn.addEventListener('click', () => apply(currentLanguage() === 'en' ? 'tr' : 'en'));
   translateSite(currentLanguage());
   if (!window.__fszLanguageObserver) {
+    let translatingMutations = false;
     window.__fszLanguageObserver = new MutationObserver(() => {
-      translateSite(currentLanguage());
+      if (translatingMutations) return;
+      translatingMutations = true;
+      // Yalnızca sonradan eklenen/güncellenen DOM içeriğini izle.
+      // Kendi çeviri yazımlarımızın tekrar gözlemlenmesini engeller.
+      queueMicrotask(() => {
+        translateSite(currentLanguage());
+        translatingMutations = false;
+      });
     });
-    // Sayfa modülleri sonradan içerik eklediğinde veya metni güncellediğinde
-    // seçili dil yeni içeriklere de otomatik uygulanır.
-    window.__fszLanguageObserver.observe(document.body, {
-      childList: true, characterData: true, attributes: true, subtree: true,
-      attributeFilter: ['placeholder', 'aria-label', 'title']
-    });
+    window.__fszLanguageObserver.observe(document.body, { childList: true, subtree: true });
   }
 }
 
