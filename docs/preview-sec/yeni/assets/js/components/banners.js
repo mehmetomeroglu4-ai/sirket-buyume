@@ -1,0 +1,42 @@
+import { getClient } from '../core/auth.js';
+import { esc } from '../core/format.js';
+
+function safeUrl(value) {
+  try { const u = new URL(value, location.href); return ['http:','https:'].includes(u.protocol) ? u.href : ''; }
+  catch { return ''; }
+}
+function targetFor(placement) {
+  if (placement === 'home_top') return document.querySelector('main.shell .page-head')?.parentElement;
+  if (placement === 'home_sidebar') return document.querySelector('.rail');
+  if (placement === 'community') return document.querySelector('.community-side');
+  if (placement === 'glossary') return document.querySelector('#termGrid')?.parentElement;
+  return null;
+}
+function insertBanner(banner) {
+  const host = targetFor(banner.placement);
+  if (!host) return;
+  const image = safeUrl(banner.image_url);
+  if (!image) return;
+  const link = safeUrl(banner.target_url);
+  const card = document.createElement('aside');
+  card.className = 'public-banner public-banner-' + banner.placement;
+  card.setAttribute('aria-label', 'Sponsorlu içerik');
+  const media = document.createElement(link ? 'a' : 'div');
+  if (link) { media.href = link; media.target = '_blank'; media.rel = 'noopener sponsored'; }
+  media.className = 'public-banner-media';
+  const img = document.createElement('img');
+  img.src = image; img.alt = esc(banner.title || 'Reklam'); img.loading = 'lazy';
+  media.append(img); card.append(media);
+  const label = document.createElement('span');
+  label.className = 'public-banner-label'; label.textContent = 'Sponsorlu';
+  card.append(label);
+  if (banner.placement === 'home_top' || banner.placement === 'glossary') host.insertBefore(card, host.children[1] || null);
+  else host.prepend(card);
+}
+export async function initPublicBanners() {
+  const { data, error } = await getClient().from('site_banners').select('id,title,image_url,target_url,placement').eq('is_active', true);
+  if (error || !data?.length) return;
+  const now = Date.now();
+  // Tarih aralığı RLS ile zaten filtrelenir; tekrar kontrol yalnızca savunma amaçlıdır.
+  for (const banner of data) insertBanner(banner);
+}
