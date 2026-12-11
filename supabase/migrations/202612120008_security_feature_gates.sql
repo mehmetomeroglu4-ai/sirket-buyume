@@ -52,6 +52,9 @@ $$;
 revoke all on function public.get_public_site_settings() from public;
 grant execute on function public.get_public_site_settings() to anon, authenticated;
 
+grant select on public.topics, public.comments, public.likes to anon, authenticated;
+grant insert, update, delete on public.topics, public.comments, public.likes to authenticated;
+
 -- Enforce new account creation policy inside the Auth database, not just in UI.
 -- Existing accounts can still sign in. Supabase Auth provider configuration
 -- remains the authoritative switch for disabling an already-enabled OAuth provider.
@@ -111,12 +114,9 @@ create policy fsz_topics_update_gate on public.topics as restrictive
   for update to authenticated
   using (
     auth.uid() is not null
-    and public.fsz_site_setting_bool('community_posting_enabled', true)
+    and auth.uid() is not null
   )
-  with check (
-    auth.uid() is not null
-    and public.fsz_site_setting_bool('community_posting_enabled', true)
-  );
+  with check (auth.uid() is not null);
 drop policy if exists fsz_topics_delete_gate on public.topics;
 create policy fsz_topics_delete_gate on public.topics as restrictive
   for delete to authenticated
@@ -147,12 +147,9 @@ create policy fsz_comments_update_gate on public.comments as restrictive
   for update to authenticated
   using (
     auth.uid() is not null
-    and public.fsz_site_setting_bool('community_comments_enabled', true)
+    and auth.uid() is not null
   )
-  with check (
-    auth.uid() is not null
-    and public.fsz_site_setting_bool('community_comments_enabled', true)
-  );
+  with check (auth.uid() is not null);
 drop policy if exists fsz_comments_delete_gate on public.comments;
 create policy fsz_comments_delete_gate on public.comments as restrictive
   for delete to authenticated
