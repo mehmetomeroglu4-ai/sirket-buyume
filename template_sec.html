@@ -106,8 +106,15 @@ body.community-mode #community{display:block!important}
 <section id="community" style="display:none"></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<p id="dataLoading" class="note" style="text-align:center;padding:24px">Veriler yükleniyor… / Loading data…</p>
 <script>
-const DATA = /*__DATA__*/null;
+fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
+ window.__DATA__=d; const el=document.getElementById('app'), sc=document.createElement('script'); sc.textContent=el.textContent;
+ document.body.appendChild(sc); const l=document.getElementById('dataLoading'); if(l) l.remove();
+}).catch(e=>{ const l=document.getElementById('dataLoading'); if(l) l.textContent='Veri yüklenemedi, sayfayı yenileyin. / Could not load data, please refresh.'; console.error(e); });
+</script>
+<script type="text/plain" id="app">
+const DATA = window.__DATA__ || /*__DATA__*/null;
 const $ = s => document.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function money(n){ if(n==null) return '—'; const a=Math.abs(n), s=n<0?'-':'';
