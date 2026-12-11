@@ -31,26 +31,28 @@ function createBannerCard(banner, placement = banner.placement) {
   card.append(label);
   return card;
 }
-function insertHomeTopCarousel(banners) {
-  const host = targetFor('home_top');
-  if (!host || !banners.length) return;
+function insertPlacementCarousel(placement, banners) {
+  const host = targetFor(placement);
   const valid = banners.filter(b => safeUrl(b.image_url));
-  if (!valid.length) return;
+  if (!host || !valid.length) return;
+  const global = ['site_top','site_bottom','side_left','side_right'].includes(placement);
   const wrap = document.createElement('section');
-  wrap.className = 'public-banner-carousel';
-  wrap.setAttribute('aria-label','Ana sayfa reklamları');
+  wrap.className = 'public-banner-carousel public-banner-slot public-banner-slot-' + placement;
+  wrap.setAttribute('aria-label', 'Reklam alanı: ' + placement);
   const viewport = document.createElement('div');
   viewport.className = 'public-banner-carousel-viewport';
   const track = document.createElement('div');
   track.className = 'public-banner-carousel-track';
-  valid.forEach((banner,i) => {
+  valid.forEach(banner => {
     const slide = document.createElement('div');
     slide.className = 'public-banner-carousel-slide';
-    slide.append(createBannerCard(banner,'home_top'));
+    const card = createBannerCard(banner, placement);
+    if (card) slide.append(card);
     track.append(slide);
   });
   viewport.append(track);
   wrap.append(viewport);
+
   if (valid.length > 1) {
     const prev = document.createElement('button');
     prev.type='button'; prev.className='public-banner-carousel-arrow prev';
@@ -60,7 +62,7 @@ function insertHomeTopCarousel(banners) {
     next.setAttribute('aria-label','Sonraki reklam'); next.textContent='›';
     const dots = document.createElement('div'); dots.className='public-banner-carousel-dots';
     let index=0;
-    const go = (n) => {
+    const go = n => {
       index=(n+valid.length)%valid.length;
       track.style.transform='translateX(-'+(index*100)+'%)';
       [...dots.children].forEach((d,i)=>{d.classList.toggle('active',i===index);d.setAttribute('aria-current',i===index?'true':'false');});
@@ -69,38 +71,35 @@ function insertHomeTopCarousel(banners) {
       const dot=document.createElement('button');dot.type='button';dot.className='public-banner-carousel-dot';
       dot.setAttribute('aria-label',(i+1)+'. reklama git');dot.addEventListener('click',()=>go(i));dots.append(dot);
     });
-    prev.addEventListener('click',()=>go(index-1)); next.addEventListener('click',()=>go(index+1));
+    prev.addEventListener('click',()=>go(index-1));
+    next.addEventListener('click',()=>go(index+1));
     wrap.append(prev,next,dots);
     let timer=setInterval(()=>go(index+1),5000);
-    wrap.addEventListener('mouseenter',()=>clearInterval(timer));
-    wrap.addEventListener('mouseleave',()=>{clearInterval(timer);timer=setInterval(()=>go(index+1),5000);});
-    wrap.addEventListener('focusin',()=>clearInterval(timer));
-    wrap.addEventListener('focusout',()=>{clearInterval(timer);timer=setInterval(()=>go(index+1),5000);});
+    const pause=()=>{if(timer){clearInterval(timer);timer=null;}};
+    const resume=()=>{if(!timer)timer=setInterval(()=>go(index+1),5000);};
+    wrap.addEventListener('mouseenter',pause);
+    wrap.addEventListener('mouseleave',resume);
+    wrap.addEventListener('focusin',pause);
+    wrap.addEventListener('focusout',e=>{if(!wrap.contains(e.relatedTarget))resume();});
+    document.addEventListener('visibilitychange',()=>document.hidden?pause():resume());
     go(0);
   }
-  host.insertBefore(wrap,host.children[1]||null);
-}
-function insertBanner(banner) {
-  if (banner.placement === 'home_top') return;
-  const host = targetFor(banner.placement);
-  if (!host) return;
-  const card = createBannerCard(banner);
-  if (!card) return;
-  if (['site_top','site_bottom','side_left','side_right'].includes(banner.placement)) {
-    const close = document.createElement('button');
-    close.type = 'button'; close.className = 'public-banner-close'; close.setAttribute('aria-label','Reklamı kapat'); close.textContent = '×';
-    close.addEventListener('click', () => {
-      card.remove();
-      if (!document.querySelector('.public-banner-side_left')) document.body.classList.remove('has-side-banner-left');
-      if (!document.querySelector('.public-banner-side_right')) document.body.classList.remove('has-side-banner-right');
+  if (global) {
+    const close=document.createElement('button');
+    close.type='button';close.className='public-banner-close';
+    close.setAttribute('aria-label','Reklam alanını kapat');close.textContent='×';
+    close.addEventListener('click',()=>{
+      wrap.remove();
+      if(placement==='side_left')document.body.classList.remove('has-side-banner-left');
+      if(placement==='side_right')document.body.classList.remove('has-side-banner-right');
     });
-    card.append(close);
-    if (banner.placement === 'side_left') document.body.classList.add('has-side-banner-left');
-    if (banner.placement === 'side_right') document.body.classList.add('has-side-banner-right');
-    if (['side_left','side_right'].includes(banner.placement) && host.querySelector('.public-banner-' + banner.placement)) return;
-    host.append(card);
-  } else if (banner.placement === 'glossary') host.insertBefore(card, host.children[1] || null);
-  else host.prepend(card);
+    wrap.append(close);
+    if(placement==='side_left')document.body.classList.add('has-side-banner-left');
+    if(placement==='side_right')document.body.classList.add('has-side-banner-right');
+  }
+  if (placement==='home_top' || placement==='glossary') host.insertBefore(wrap,host.children[1]||null);
+  else if (global) host.append(wrap);
+  else host.prepend(wrap);
 }
 async function insertAnnouncements(client) {
   const { data, error } = await client.from('site_announcements').select('id,title,body,audience,published_at').eq('is_published', true).order('published_at', { ascending: false }).limit(3);
@@ -134,6 +133,8 @@ export async function initPublicBanners() {
     return;
   }
   if (!data?.length) return;
-  insertHomeTopCarousel(data.filter(b => b.placement === 'home_top'));
-  for (const banner of data) insertBanner(banner);
+  const placements = [...new Set(data.map(b => b.placement))];
+  for (const placement of placements) {
+    insertPlacementCarousel(placement, data.filter(b => b.placement === placement));
+  }
 }
