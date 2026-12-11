@@ -64,3 +64,5 @@
 #memberSearch{width:100%;padding:12px;border:1px solid var(--line,#dce2e8);border-radius:10px;background:var(--surface,#fff);color:inherit;margin-bottom:10px}
 .admin-term-row .btn,.admin-member-row .btn{flex-shrink:0}
 @media(max-width:700px){.admin-member-row,.admin-term-row,.admin-report-row{align-items:flex-start;flex-wrap:wrap}.admin-member-row select{flex:1}.admin-member-row .btn{width:100%}}
+
+.public-announcements{display:grid;gap:10px;margin:16px 0}.public-announcement{padding:14px 16px;border:1px solid var(--line,#dce2e8);border-radius:12px;background:var(--surface,#fff)}.public-announcement strong{display:block;margin-bottom:5px}.public-announcement p{margin:0;color:var(--muted,#718096);line-height:1.55;white-space:pre-wrap}
