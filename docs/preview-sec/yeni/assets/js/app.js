@@ -11,7 +11,9 @@ import { initPostPage } from './pages/post.js';
 import { initProfilePage } from './pages/profile.js';
 import { initModerationPage } from './pages/moderation.js';
 import { initAdminPage } from './pages/admin.js?v=20261212-6';
-import { initPublicBanners } from './components/banners.js?v=20261212-8';
+import { initPublicBanners } from './components/banners.js?v=20261212-9';
+import { ready, getUser } from './core/auth.js';
+import { getSiteSettings } from './core/site-settings.js';
 
 const page = document.body.dataset.page;
 
@@ -19,7 +21,6 @@ initAuth();
 mountChrome();
 mountToast();
 mountDrawer();
-initPublicBanners();
 
 const pages = {
   companies: initCompaniesPage,
@@ -33,5 +34,17 @@ const pages = {
   admin: initAdminPage
 };
 
-if (pages[page]) pages[page]();
-if (page === 'companies') initCommunityPreview();
+async function startApp() {
+  await ready;
+  const settings = await getSiteSettings();
+  const user = getUser();
+  const privileged = ['admin', 'super_admin'].includes(user?.app_metadata?.role);
+  if (settings.maintenance_mode && !privileged) {
+    document.body.innerHTML = `<main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg,#f5f7fb);color:var(--text,#182230)"><section style="max-width:620px;text-align:center;background:var(--panel,#fff);padding:40px;border:1px solid var(--line,#e5e7eb);border-radius:20px"><h1 style="margin:0 0 12px">${settings.site_name || 'FinSözlük'}</h1><p style="font-size:18px;line-height:1.7">${String(settings.maintenance_message || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</p></section></main>`;
+    return;
+  }
+  initPublicBanners();
+  if (pages[page]) pages[page]();
+  if (page === 'companies') initCommunityPreview();
+}
+startApp();
