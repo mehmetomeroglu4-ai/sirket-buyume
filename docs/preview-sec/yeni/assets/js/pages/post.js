@@ -4,7 +4,7 @@ import { esc, tile } from '../core/format.js';
 import { openCompanyDrawer } from '../components/drawer.js';
 import { getClient, getUser, onUser, ready, openAuthModal } from '../core/auth.js';
 import { showToast } from '../components/toast.js';
-import { ago, initialsOf, tickersIn } from './community.js';
+import { ago, initialsOf, tickersIn, openCommunityReport } from './community.js';
 
 function bindTickers(scope) {
   scope.querySelectorAll('[data-ticker]').forEach(btn =>
@@ -49,8 +49,9 @@ export function initPostPage() {
     const tickers = tks.map(x => `<button class="mini-ticker" data-ticker="${esc(x)}">${esc(x)}</button>`).join('');
 
     const replyHTML = r => `<div class="reply" data-id="${r.id}"><span class="pc-avatar">${esc(initialsOf(r.username))}</span>
-      <div><div class="reply-meta"><b>${esc(r.username)}</b> <span>· ${esc(ago(r.created_at))}</span>
-      ${getUser() && getUser().id === r.user_id ? '<button class="reply-del" data-del="' + r.id + '">Sil</button>' : ''}</div>
+      <div><div class="reply-meta"><b>${esc(r.username)}</b> <a class="profile-inline-link" href="${base}topluluk/profil.html?id=${encodeURIComponent(r.user_id)}">Profili</a> <span>· ${esc(ago(r.created_at))}</span>
+      ${getUser() && getUser().id === r.user_id ? '<button class="reply-del" data-del="' + r.id + '">Sil</button>' : ''}
+      ${getUser() && getUser().id !== r.user_id ? '<button class="reply-del" data-report-comment="' + r.id + '">Bildir</button>' : ''}</div>
       <p>${esc(r.body)}</p></div></div>`;
 
     const draw = () => {
@@ -62,7 +63,7 @@ export function initPostPage() {
           <h1>${esc(topic.title)}</h1>
           <div class="post-meta">
             <span class="pc-avatar lg">${esc(initialsOf(topic.username))}</span>
-            <span><b>${esc(topic.username)}</b></span><span class="dot"></span>
+            <span><a class="profile-inline-link" href="${base}topluluk/profil.html?id=${encodeURIComponent(topic.user_id)}"><b>${esc(topic.username)}</b></a></span><span class="dot"></span>
             <span>${esc(ago(topic.created_at))}</span><span class="dot"></span>
             <span>${comments.length} yanıt</span>
           </div>
@@ -71,7 +72,7 @@ export function initPostPage() {
         <div class="post-body">${topic.body.split(/\n{2,}|\n/).filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('')}</div>
         <div class="post-actions">
           <button class="btn ghost ${liked ? 'on' : ''}" id="likePost">Faydalı <span id="likeCount">${likes.length}</span></button>
-          ${me && me.id === topic.user_id ? '<button class="btn ghost" id="delPost">Sil</button>' : ''}
+          ${me && me.id === topic.user_id ? '<button class="btn ghost" id="delPost">Sil</button>' : '<button class="btn ghost" id="reportPost">Bildir</button>'}
         </div>
         <section class="replies" aria-label="Yanıtlar">
           <div class="replies-head"><h2>Yanıtlar <span>${comments.length}</span></h2></div>
@@ -93,6 +94,8 @@ export function initPostPage() {
         likes = liked ? likes.filter(x => x.user_id !== u.id) : [...likes, { user_id: u.id }];
         draw();
       };
+      document.getElementById('reportPost')?.addEventListener('click', () => openCommunityReport('topic', id));
+      root.querySelectorAll('[data-report-comment]').forEach(b => b.addEventListener('click', () => openCommunityReport('comment', b.dataset.reportComment)));
       document.getElementById('delPost')?.addEventListener('click', async () => {
         if (!confirm('Gönderi silinsin mi?')) return;
         const r = await sb.from('topics').delete().eq('id', id);
