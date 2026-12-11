@@ -171,6 +171,7 @@ export function openAuthModal(mode = 'login') {
        <label>Şifre<input name="pw" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" required minlength="8" placeholder="En az 8 karakter"></label>
        ${reg ? '<label>Şifre (tekrar)<input name="pw2" type="password" autocomplete="new-password" required minlength="8"></label>' : ''}
        <button class="btn primary" type="submit" style="width:100%">${reg ? 'Hesap oluştur' : 'Giriş yap'}</button>
+       ${!reg ? '<p style="text-align:right;margin:8px 0 0"><button class="fsz-link" id="fszForgot" type="button">Şifremi unuttum</button></p>' : ''}
        <p id="fszAuthMsg" class="fsz-muted" aria-live="polite"></p>
      </form>
      <p class="fsz-muted" style="text-align:center">${reg ? 'Zaten üye misin?' : 'Hesabın yok mu?'}
@@ -179,6 +180,7 @@ export function openAuthModal(mode = 'login') {
       onMount(m) {
         const switchBtn = m.querySelector('#fszSwitch');
         const googleBtn = m.querySelector('#fszGoogleAuth');
+        const forgotBtn = m.querySelector('#fszForgot');
         const authForm = m.querySelector('#fszAuth');
         const authMsg = m.querySelector('#fszAuthMsg');
         if (reg) authForm.querySelector('[type="submit"]').disabled = true;
@@ -197,6 +199,20 @@ export function openAuthModal(mode = 'login') {
           }
         });
         switchBtn.onclick = () => openAuthModal(reg ? 'login' : 'register');
+        if (forgotBtn) forgotBtn.onclick = async () => {
+          const emailInput = authForm.querySelector('[name="email"]');
+          const email = emailInput?.value.trim();
+          if (!email) { authMsg.textContent = 'Şifre yenileme bağlantısı için önce e-posta adresini gir.'; emailInput?.focus(); return; }
+          if (!client) { authMsg.textContent = 'Üyelik servisine ulaşılamadı. Sayfayı yenileyip tekrar dene.'; return; }
+          forgotBtn.disabled = true; authMsg.textContent = 'Şifre yenileme bağlantısı gönderiliyor…';
+          try {
+            const redirectTo = new URL('reset-password.html', document.querySelector('body')?.dataset.base ? new URL(document.querySelector('body').dataset.base, location.href) : location.href).href;
+            const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo });
+            if (error) throw error;
+            authMsg.textContent = 'E-posta adresin kayıtlıysa şifre yenileme bağlantısı gönderildi. Gelen kutunu ve spam klasörünü kontrol et.';
+          } catch (err) { console.error('Şifre yenileme e-postası gönderilemedi:', err); authMsg.textContent = authError(err); }
+          finally { forgotBtn.disabled = false; }
+        };
         m.querySelector('#fszGoogleAuth').onclick = async () => {
           const googleBtn = m.querySelector('#fszGoogleAuth');
           const msg = m.querySelector('#fszAuthMsg');
