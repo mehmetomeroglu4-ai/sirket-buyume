@@ -1,5 +1,6 @@
 import { getClient, ready } from '../core/auth.js';
 import { esc } from '../core/format.js';
+import { getSiteSettings } from '../core/site-settings.js';
 
 function safeUrl(value) {
   try { const u = new URL(value, location.href); return ['http:','https:'].includes(u.protocol) ? u.href : ''; }
@@ -123,7 +124,9 @@ export async function initPublicBanners() {
   await ready;
   const client = getClient();
   if (!client) return;
-  await insertAnnouncements(client);
+  const settings = await getSiteSettings();
+  if (settings.announcements_enabled) await insertAnnouncements(client);
+  if (!settings.banner_ads_enabled) return;
   const { data, error } = await client
     .from('site_banners')
     .select('id,title,image_url,target_url,placement')
