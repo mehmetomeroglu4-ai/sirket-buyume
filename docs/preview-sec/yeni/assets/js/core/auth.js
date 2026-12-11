@@ -52,7 +52,13 @@ function authError(e) {
 
 export async function initAuth() {
   try {
-    const mod = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+    let mod;
+    try {
+      mod = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+    } catch (cdnError) {
+      console.warn('Birinci Supabase CDN kaynağına ulaşılamadı; yedek kaynak deneniyor.', cdnError);
+      mod = await import('https://esm.sh/@supabase/supabase-js@2');
+    }
     client = mod.createClient(SB_URL, SB_KEY);
     const { data } = await client.auth.getSession();
     setUser(data.session && data.session.user);
