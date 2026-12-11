@@ -11,7 +11,7 @@ import { initPostPage } from './pages/post.js';
 import { initProfilePage } from './pages/profile.js';
 import { initModerationPage } from './pages/moderation.js';
 import { initAdminPage } from './pages/admin.js?v=20261212-6';
-import { initPublicBanners } from './components/banners.js?v=20261212-4';
+import { initPublicBanners } from './components/banners.js?v=20261212-8';
 
 const page = document.body.dataset.page;
 
