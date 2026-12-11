@@ -33,6 +33,47 @@ const min=Math.min(0,...vals),max=Math.max(...vals),w=900,h=320,left=65,right=20
 let svg='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+t('chart')+'">';for(let k=0;k<5;k++){let v=min+(max-min)*k/4,yy=y(v);svg+='<line x1="'+left+'" x2="'+(w-right)+'" y1="'+yy+'" y2="'+yy+'" stroke="currentColor" opacity=".14"/><text x="'+(left-8)+'" y="'+(yy+4)+'" text-anchor="end" font-size="11" fill="currentColor">'+(Math.abs(v)>=1e9?(v/1e9).toFixed(1)+'B':Math.round(v))+'</text>'}allYears.forEach((yr,i)=>{svg+='<text x="'+x(i)+'" y="'+(h-15)+'" text-anchor="middle" font-size="11" fill="currentColor">'+yr+'</text>'});const currentMetric=$('#metric').value;const metricLabel=$('#metric').selectedOptions[0]?.textContent||currentMetric;const esc=v=>String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));data.forEach(s=>{let pts=s.p.map(p=>[x(allYears.indexOf(p.year)),y(p.value),p]);if(pts.length>1)svg+='<polyline fill="none" stroke="'+colors[s.i]+'" stroke-width="3" points="'+pts.map(p=>p.slice(0,2).join(',')).join(' ')+'"/>';pts.forEach(([px,py,p])=>{const shown=$('#indexed').checked?p.value.toLocaleString(lang==='tr'?'tr-TR':'en-US',{maximumFractionDigits:1})+' (index)':fmt(p.value,metric);const tip=esc(label(s.r)+' · '+p.year+' · '+metricLabel+' · '+shown);svg+='<circle cx="'+px+'" cy="'+py+'" r="11" fill="'+colors[s.i]+'" stroke="var(--card)" stroke-width="2" tabindex="0" data-tip="'+tip+'" style="cursor:help"></circle>'})});svg+='</svg>';$('#chart').innerHTML=svg;
 const head=[t('year'),...selected.map(label)];$('#thead').innerHTML='<tr>'+head.map(v=>'<th>'+v+'</th>').join('')+'</tr>';$('#tbody').innerHTML=allYears.slice().reverse().map(yr=>'<tr><td>'+yr+'</td>'+data.map(s=>{const p=s.p.find(x=>x.year===yr);return '<td>'+fmt(p?.value,metric)+'</td>'}).join('')+'</tr>').join('')}
 
+function lockFinancialHistory(){
+  authEpoch++;
+  authUser=null;
+  rows=[];
+  selected=[];
+  historyCache={};
+  loadInProgress=false;
+  $('#companies').innerHTML='';
+  $('#company').value='';
+  $('#selected').innerHTML='';
+  $('#legend').innerHTML='';
+  $('#chart').innerHTML='';
+  $('#thead').innerHTML='';
+  $('#tbody').innerHTML='';
+  $('#status').textContent='';
+  hideChartTip();
+  $('#authPanel').hidden=false;
+  $('#appContent').hidden=true;
+  $('#logout').hidden=true;
+  $('#memberLabel').textContent='';
+}
+
+function showAuth(user){
+  if(!user){
+    lockFinancialHistory();
+    return;
+  }
+  if(!user.email_confirmed_at){
+    lockFinancialHistory();
+    $('#authMessage').textContent=t('verify');
+    return;
+  }
+  authEpoch++;
+  authUser=user;
+  $('#authPanel').hidden=true;
+  $('#appContent').hidden=false;
+  $('#logout').hidden=false;
+  $('#memberLabel').textContent=authUser.email||'Member';
+  init();
+}
+
 function bindPage(){
   $('#add').addEventListener('click',addCompany);
   $('#company').addEventListener('keydown',e=>{if(e.key==='Enter')addCompany()});
