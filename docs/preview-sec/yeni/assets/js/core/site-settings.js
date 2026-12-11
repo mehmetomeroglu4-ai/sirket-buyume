@@ -29,7 +29,7 @@ export async function getSiteSettings({ refresh = false } = {}) {
     const values = { ...SITE_SETTING_DEFAULTS };
     const client = getClient();
     if (!client) { cached = values; return values; }
-    const { data, error } = await client.from('site_settings').select('key,value');
+    const { data, error } = await client.rpc('get_public_site_settings');
     if (error) {
       console.warn('Site ayarları alınamadı; varsayılanlar kullanılacak:', error.message);
       cached = values;
