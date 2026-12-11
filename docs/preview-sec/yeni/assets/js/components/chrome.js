@@ -113,6 +113,44 @@ function footerHTML(base) {
 </div>`;
 }
 
+function localizeHistoryChrome(lang) {
+  if (document.body.dataset.page !== 'history') return;
+  const en = lang === 'en';
+  const navLabels = en
+    ? ['Markets', 'Companies', 'Glossary', 'Community', 'Financial History']
+    : ['Piyasalar', 'Şirketler', 'Sözlük', 'Topluluk', 'Finansal Geçmiş'];
+  document.querySelectorAll('.main-nav a').forEach((a, i) => { if (navLabels[i]) a.textContent = navLabels[i]; });
+  const set = (selector, value) => { const el = document.querySelector(selector); if (el) el.textContent = value; };
+  const search = document.getElementById('globalSearch');
+  if (search) {
+    search.placeholder = en ? 'Search companies or terms…' : 'Şirket veya terim ara…';
+    search.setAttribute('aria-label', en ? 'Search company, ticker or term' : 'Şirket, ticker veya terim ara');
+  }
+  const suggest = document.getElementById('globalSuggest');
+  if (suggest) suggest.setAttribute('aria-label', en ? 'Search suggestions' : 'Arama önerileri');
+  const account = document.getElementById('accountBtn');
+  if (account && !getUser()) account.setAttribute('aria-label', en ? 'Sign in' : 'Giriş yap');
+  const fav = document.querySelector('.account-menu a[href*="filter=favs"]');
+  if (fav) fav.childNodes.forEach(n => { if (n.nodeType === Node.TEXT_NODE && n.textContent.trim()) n.textContent = en ? ' My favorites ' : ' Favorilerim '; });
+  const glossary = document.querySelector('.account-menu a[href*="sozluk/index.html"]');
+  if (glossary) glossary.lastChild.textContent = en ? ' Glossary' : ' Sözlük';
+  set('#amThemeLabel', en ? (getTheme() === 'dark' ? 'Light theme' : 'Dark theme') : (getTheme() === 'dark' ? 'Açık tema' : 'Koyu tema'));
+  const classic = document.querySelector('.account-menu a[href*="../index.html"]');
+  if (classic) classic.textContent = en ? 'Classic view' : 'Klasik görünüm';
+  set('#amLogout', en ? 'Sign out' : 'Çıkış yap');
+  const footLeft = document.querySelector('.foot .left');
+  if (footLeft) {
+    const spans = footLeft.querySelectorAll('span');
+    if (spans[0]) spans[0].textContent = en ? spans[0].textContent.replace(' şirket', ' companies') : spans[0].textContent.replace(' companies', ' şirket');
+    if (spans[2]) spans[2].textContent = en ? spans[2].textContent.replace('Son güncelleme', 'Last updated') : spans[2].textContent.replace('Last updated', 'Son güncelleme');
+  }
+  const links = document.querySelectorAll('.foot-links a');
+  const labels = en ? ['Glossary', 'Community', 'Financial History', 'SEC EDGAR'] : ['Sözlük', 'Topluluk', 'Finansal Geçmiş', 'SEC EDGAR'];
+  links.forEach((a, i) => { if (labels[i]) a.textContent = labels[i]; });
+  const disclaimer = document.querySelector('.foot-links span');
+  if (disclaimer) disclaimer.textContent = en ? 'Not investment advice' : 'Yatırım tavsiyesi değildir';
+}
+
 export function mountChrome() {
   const base = document.body.dataset.base || '';
   const page = document.body.dataset.page || '';
@@ -124,7 +162,7 @@ export function mountChrome() {
   }
 
   const footerHost = document.querySelector('[data-site-footer]');
-  if (footerHost) footerHost.innerHTML = footerHTML(base);
+  if (footerHost) footerHost.innerHTML = footerHTML(base);\n  if (page === 'history') {\n    window.addEventListener('fsz:language', e => localizeHistoryChrome(e.detail?.lang || 'tr'));\n    localizeHistoryChrome(localStorage.getItem('sirket-lang') === 'en' ? 'en' : 'tr');\n  }
 
   const favs = favCount();
   document.querySelectorAll('[data-fav-count]').forEach(el => {
