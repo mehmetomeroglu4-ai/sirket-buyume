@@ -52,19 +52,37 @@ function authError(e) {
 
 export async function initAuth() {
   try {
-    let mod;
-    try {
-      mod = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-    } catch (cdnError) {
-      console.warn('Birinci Supabase CDN kaynağına ulaşılamadı; yedek kaynak deneniyor.', cdnError);
-      mod = await import('https://esm.sh/@supabase/supabase-js@2');
+    const sources = [
+      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm',
+      'https://esm.sh/@supabase/supabase-js@2'
+    ];
+    let lastError = null;
+    for (const source of sources) {
+      try {
+        const mod = await import(source);
+        client = mod.createClient(SB_URL, SB_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        });
+        break;
+      } catch (error) {
+        lastError = error;
+        console.warn('Supabase istemcisi bu CDN kaynağından başlatılamadı.', error);
+      }
     }
-    client = mod.createClient(SB_URL, SB_KEY);
-    const { data } = await client.auth.getSession();
-    setUser(data.session && data.session.user);
-    client.auth.onAuthStateChange((_ev, sess) => setUser(sess && sess.user));
+    if (!client) throw lastError || new Error('Supabase istemcisi oluşturulamadı.');
+
+    // Oturum okuma hatası istemcinin kendisini devre dışı bırakmamalı.
+    client.auth.onAuthStateChange((_event, session) => setUser(session && session.user));
+    try {
+      const { data, error } = await client.auth.getSession();
+      if (error) console.warn('Mevcut oturum okunamadı; giriş yine de kullanılabilir.', error);
+      setUser(data?.session?.user || null);
+    } catch (sessionError) {
+      console.warn('Mevcut oturum okunamadı; giriş yine de kullanılabilir.', sessionError);
+      setUser(null);
+    }
   } catch (e) {
-    console.warn('Üyelik servisine ulaşılamadı', e);
+    console.error('Supabase üyelik istemcisi başlatılamadı.', e);
     client = null;
     setUser(null);
   } finally {
