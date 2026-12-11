@@ -253,3 +253,12 @@
  position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
  transform:none!important;z-index:1!important;box-shadow:none!important;
 }
+
+
+/* Fix: side banner carousels must remain visible on wide desktop screens. */
+@media(min-width:1200px){
+  .public-banner-slot-side_left,
+  .public-banner-slot-side_right{display:block!important}
+  body.has-side-banner-left{padding-left:190px!important;box-sizing:border-box}
+  body.has-side-banner-right{padding-right:190px!important;box-sizing:border-box}
+}
