@@ -227,23 +227,32 @@ function translateSite(lang) {
   const en = lang === 'en';
   const reverse = Object.fromEntries(Object.entries(PAGE_TRANSLATIONS).map(([tr, value]) => [value, tr]));
   const dict = en ? PAGE_TRANSLATIONS : reverse;
+  // Metin düğümleri çoğu sayfada tek kelimeden değil, birden fazla parçadan
+  // oluşabiliyor. Bu nedenle yalnızca birebir eşleşme değil, bilinen ifadeleri
+  // uzun olandan kısaya doğru metnin içinde de çeviriyoruz.
+  const pairs = Object.entries(dict).sort((a, b) => b[0].length - a[0].length);
+  const translateText = value => {
+    let result = value;
+    for (const [source, target] of pairs) {
+      if (source && result.includes(source)) result = result.split(source).join(target);
+    }
+    return result;
+  };
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
   nodes.forEach(node => {
-    const raw = node.nodeValue;
-    const trimmed = raw.trim();
-    if (!trimmed) return;
-    const translated = dict[trimmed];
-    if (translated) node.nodeValue = raw.replace(trimmed, translated);
+    if (!node.nodeValue || !node.nodeValue.trim()) return;
+    const translated = translateText(node.nodeValue);
+    if (translated !== node.nodeValue) node.nodeValue = translated;
   });
-  document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(el => {
-    const val = dict[el.getAttribute('placeholder')];
-    if (val) el.setAttribute('placeholder', val);
-  });
-  document.querySelectorAll('[aria-label]').forEach(el => {
-    const val = dict[el.getAttribute('aria-label')];
-    if (val) el.setAttribute('aria-label', val);
+  document.querySelectorAll('input[placeholder],textarea[placeholder],[aria-label],[title]').forEach(el => {
+    for (const attr of ['placeholder', 'aria-label', 'title']) {
+      const value = el.getAttribute(attr);
+      if (!value) continue;
+      const translated = translateText(value);
+      if (translated !== value) el.setAttribute(attr, translated);
+    }
   });
   document.documentElement.lang = en ? 'en' : 'tr';
   const btn = document.getElementById('languageBtn');
@@ -268,9 +277,14 @@ function initLanguageToggle() {
   translateSite(currentLanguage());
   if (!window.__fszLanguageObserver) {
     window.__fszLanguageObserver = new MutationObserver(() => {
-      if (currentLanguage() === 'en') translateSite('en');
+      translateSite(currentLanguage());
     });
-    window.__fszLanguageObserver.observe(document.body, { childList: true, subtree: true });
+    // Sayfa modülleri sonradan içerik eklediğinde veya metni güncellediğinde
+    // seçili dil yeni içeriklere de otomatik uygulanır.
+    window.__fszLanguageObserver.observe(document.body, {
+      childList: true, characterData: true, attributes: true, subtree: true,
+      attributeFilter: ['placeholder', 'aria-label', 'title']
+    });
   }
 }
 
