@@ -120,10 +120,7 @@ create policy fsz_topics_update_gate on public.topics as restrictive
 drop policy if exists fsz_topics_delete_gate on public.topics;
 create policy fsz_topics_delete_gate on public.topics as restrictive
   for delete to authenticated
-  using (
-    auth.uid() is not null
-    and public.fsz_site_setting_bool('community_posting_enabled', true)
-  );
+  using (auth.uid() is not null);
 
 drop policy if exists fsz_comments_public_read on public.comments;
 create policy fsz_comments_public_read on public.comments
@@ -153,10 +150,7 @@ create policy fsz_comments_update_gate on public.comments as restrictive
 drop policy if exists fsz_comments_delete_gate on public.comments;
 create policy fsz_comments_delete_gate on public.comments as restrictive
   for delete to authenticated
-  using (
-    auth.uid() is not null
-    and public.fsz_site_setting_bool('community_comments_enabled', true)
-  );
+  using (auth.uid() is not null);
 
 drop policy if exists fsz_likes_public_read on public.likes;
 create policy fsz_likes_public_read on public.likes
