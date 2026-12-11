@@ -3,7 +3,7 @@ import { showToast } from './toast.js';
 import { getTheme, toggleTheme, favCount, getFavs } from '../core/store.js';
 import { UPDATED, ROWS } from '../data/rows.js';
 import { fmtDateTime } from '../core/format.js';
-import { getUser, onUser, signOut, openAuthModal, username, initials } from '../core/auth.js?v=20261212-3';
+import { getUser, onUser, signOut, openAuthModal, username, initials } from '../core/auth.js?v=20261212-5';
 
 const LOGO = `
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
