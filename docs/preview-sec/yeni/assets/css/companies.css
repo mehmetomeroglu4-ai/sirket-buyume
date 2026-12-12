@@ -168,7 +168,7 @@
 
   .side-card{padding:15px 16px}
   .side-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-  .side-head h4{font-size:12px;font-weight:700;margin:0;letter-spacing:-.015em}
+  .side-head h3{font-size:12px;font-weight:700;margin:0;letter-spacing:-.015em}
   .side-head span{font-size:9.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
   .side-head a{font-size:10.5px;color:var(--brand);text-decoration:none;font-weight:600}
   .side-head a:hover{text-decoration:underline}
