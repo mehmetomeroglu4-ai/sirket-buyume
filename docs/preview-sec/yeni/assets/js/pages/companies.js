@@ -23,7 +23,7 @@ function isFinancialCompany(r) {
 }
 
 function fcfValue(r) {
-  return isFinancialCompany(r) || !r.fcf ? null : r.fcf.fcf;
+  return isFinancialCompany(r) || !r.fcf || r.fcf.stale ? null : r.fcf.fcf;
 }
 
 function revenueValue(r) {
@@ -61,7 +61,7 @@ const TABS = {
     ]
   },
   fcf: {
-    rows: () => ROWS.filter(r => !isFinancialCompany(r) && r.fcf && r.fcf.fcf != null),
+    rows: () => ROWS.filter(r => !isFinancialCompany(r) && r.fcf && !r.fcf.stale && r.fcf.fcf != null),
     sort: { key: 'fcfv', dir: -1 },
     cols: [
       { id: 'fcfv', label: 'FCF (12A)', type: 'money', value: r => r.fcf.fcf, sortable: true },
@@ -284,7 +284,7 @@ function renderStats() {
         ? pcts[(pcts.length - 1) / 2]
         : (pcts[pcts.length / 2 - 1] + pcts[pcts.length / 2]) / 2)
     : null;
-  const fcfRows = ROWS.filter(r => !isFinancialCompany(r) && r.fcf && r.fcf.fcf != null);
+  const fcfRows = ROWS.filter(r => !isFinancialCompany(r) && r.fcf && !r.fcf.stale && r.fcf.fcf != null);
   const fcfPos = fcfRows.filter(r => r.fcf.fcf > 0).length;
 
   const setText = (id, value) => {
@@ -313,6 +313,7 @@ function renderLeaders() {
   const leaders = ROWS.filter(
     r =>
       r.rev &&
+      !r.rev.stale &&
       r.rev.pct != null &&
       r.rev.pct > 0 &&
       r.rev.pct < 999 &&
@@ -372,7 +373,7 @@ function exportCSV() {
         r.ttm ?? '',
         r.pct ?? '',
         revenueValue(r) ?? '',
-        !isFinancialCompany(r) && !isFinancialCompany(r) && r.fcf ? r.fcf.fcf ?? '' : ''
+        !isFinancialCompany(r) && !isFinancialCompany(r) && r.fcf && !r.fcf.stale ? r.fcf.fcf ?? '' : ''
       ]
         .map(x => `"${String(x).replace(/"/g, '""')}"`)
         .join(';')
