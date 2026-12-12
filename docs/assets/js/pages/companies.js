@@ -50,8 +50,8 @@ const TABS = {
     cols: [
       { id: 'last', label: 'Son çeyrek', help: [71], type: 'money', value: r => r.q.last.val, sortable: true },
       { id: 'lastPct', label: 'Çeyreklik değişim', help: [68], type: 'chg', value: r => r.q.last.pct, sortable: true },
-      { id: 'rev', label: 'Gelir (12A)', type: 'money', value: r => (r.rev ? r.rev.rev : null), sortable: true, cls: 'col-rev' },
-      { id: 'fcf', label: 'FCF (12A)', type: 'money', value: r => (r.fcf ? r.fcf.fcf : null), sortable: true, cls: 'col-fcf' },
+      { id: 'rev', label: 'Gelir (12A)', help: [18, 70], type: 'money', value: r => (r.rev ? r.rev.rev : null), sortable: true, cls: 'col-rev' },
+      { id: 'fcf', label: 'FCF (12A)', help: [53, 70], type: 'money', value: r => (r.fcf ? r.fcf.fcf : null), sortable: true, cls: 'col-fcf' },
       { id: 'trend', label: 'Trend', type: 'spark', cls: 'col-trend' }
     ]
   },
@@ -59,7 +59,7 @@ const TABS = {
     rows: () => ROWS.filter(r => r.fcf && r.fcf.fcf != null),
     sort: { key: 'fcfv', dir: -1 },
     cols: [
-      { id: 'fcfv', label: 'FCF (12A)', type: 'money', value: r => r.fcf.fcf, sortable: true },
+      { id: 'fcfv', label: 'FCF (12A)', help: [53, 70], type: 'money', value: r => r.fcf.fcf, sortable: true },
       { id: 'margin', label: 'FCF marjı', help: [36], type: 'ratio', value: fcfMargin, sortable: true },
       { id: 'ocf', label: 'Nakit akışı', help: [51], type: 'money', value: r => r.fcf.ocf, sortable: true, cls: 'col-rev' },
       { id: 'capex', label: 'Capex', help: [52], type: 'money', value: r => r.fcf.capex, sortable: true, cls: 'col-fcf' },
