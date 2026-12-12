@@ -20,21 +20,22 @@ function fromLive(j) {
       sicDescription: r.sicDescription ?? null,
       v: r.ttm,
       p: r1(r.pct),
+      tr: r.trend || null,
       e: r.ttmEnd,
       s: !!r.stale,
       r: r.rank,
       hk: r.historyAvailable ? r.historyKey : null,
       q: r.q
         ? {
-            l: r.q.last ? [r.q.last.q, r.q.last.val, r1(r.q.last.pct)] : null,
-            a: (r.q.quarters || []).map(x => [x.q, x.val, r1(x.pct)])
+            l: r.q.last ? [r.q.last.q, r.q.last.val, r1(r.q.last.pct), r.q.last.trend || null] : null,
+            a: (r.q.quarters || []).map(x => [x.q, x.val, r1(x.pct), x.trend || null])
           }
         : null,
       rv: r.rev
         ? { v: r.rev.rev, p: r1(r.rev.pct), om: r.rev.om, nm: r.rev.nm, e: r.rev.end, stale: !!r.rev.stale }
         : null,
       fc: r.fcf
-        ? { v: r.fcf.fcf, p: r1(r.fcf.pct), o: r.fcf.ocf, c: r.fcf.capex, e: r.fcf.end, stale: !!r.fcf.stale }
+        ? { v: r.fcf.fcf, p: r1(r.fcf.pct), tr: r.fcf.trend || null, o: r.fcf.ocf, c: r.fcf.capex, e: r.fcf.end, stale: !!r.fcf.stale }
         : null
     }))
   };
@@ -71,15 +72,15 @@ export const ROWS = (DATA.rows || []).map(r => ({
   rank: r.r,
   q: r.q
     ? {
-        last: r.q.l ? { q: r.q.l[0], val: r.q.l[1], pct: r.q.l[2] } : null,
-        quarters: (r.q.a || []).map(x => ({ q: x[0], val: x[1], pct: x[2] }))
+        last: r.q.l ? { q: r.q.l[0], val: r.q.l[1], pct: r.q.l[2], trend: r.q.l[3] || null } : null,
+        quarters: (r.q.a || []).map(x => ({ q: x[0], val: x[1], pct: x[2], trend: x[3] || null }))
       }
     : null,
   rev: r.rv
     ? { rev: r.rv.v, pct: r.rv.p, om: r.rv.om, nm: r.rv.nm, end: r.rv.e, stale: !!r.rv.stale }
     : null,
   fcf: r.fc
-    ? { fcf: r.fc.v, pct: r.fc.p, ocf: r.fc.o, capex: r.fc.c, end: r.fc.e, stale: !!r.fc.stale }
+    ? { fcf: r.fc.v, pct: r.fc.p, trend: r.fc.tr || null, ocf: r.fc.o, capex: r.fc.c, end: r.fc.e, stale: !!r.fc.stale }
     : null
 }));
 
