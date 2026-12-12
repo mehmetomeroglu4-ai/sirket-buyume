@@ -46,10 +46,14 @@ function insertPlacementCarousel(placement, banners) {
   viewport.className = 'public-banner-carousel-viewport';
   const track = document.createElement('div');
   track.className = 'public-banner-carousel-track';
-  valid.forEach(banner => {
+  valid.forEach((banner, slideIndex) => {
     const slide = document.createElement('div');
     slide.className = 'public-banner-carousel-slide';
     const card = createBannerCard(banner, placement);
+    if (card && placement === 'home_top' && slideIndex > 0) {
+      const image = card.querySelector('img');
+      if (image) { image.loading = 'lazy'; image.fetchPriority = 'low'; }
+    }
     if (card) slide.append(card);
     track.append(slide);
   });
