@@ -127,6 +127,7 @@ export function initProfilePage() {
           .eq('user_id', user.id);
         btn.disabled = false;
         if (result.error) { msg.textContent = 'Profil bilgileri kaydedilemedi. Tekrar deneyin.'; return; }
+        window.dispatchEvent(new CustomEvent('fsz:profile-updated'));
         showToast('Profil güncellendi.'); started = false; start();
       };
     });
