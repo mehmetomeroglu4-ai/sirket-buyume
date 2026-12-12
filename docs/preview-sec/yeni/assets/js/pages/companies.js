@@ -1,4 +1,4 @@
-import { ROWS, STATS, UPDATED } from '../data/rows.js?v=20261212-audit5';
+import { ROWS, STATS, UPDATED } from '../data/rows.js?v=20261212-audit6';
 import {
   $,
   $$,
