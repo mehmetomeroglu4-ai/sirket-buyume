@@ -177,7 +177,7 @@ function mountMarketTicker() {
     if(usdTry) items.push(quote('USD/TRY',usdTry,4));
     if(usdTry&&eurUsd) items.push(quote('EUR/TRY',usdTry/eurUsd,4));
     if(usdTry&&gbpUsd) items.push(quote('GBP/TRY',usdTry/gbpUsd,4));
-    const gram=Number(gold?.xau?.price_try_per_gram ?? gold?.xau?.try_per_gram ?? gold?.gold?.try_per_gram ?? gold?.prices?.XAU_TRY_GRAM ?? gold?.xau_try_gram);
+    const gram=Number(gold?.xau?.price_try_per_gram ?? gold?.xau?.try_per_gram ?? gold?.gold?.try_per_gram ?? gold?.prices?.XAU_TRY_GRAM ?? gold?.xau_try_gram ?? (gold?.xau?.currency==='TRY' && gold?.xau?.unit==='gram' ? gold?.xau?.price : NaN));
     const ounce=Number(gold?.spot_try_oz ?? gold?.xau?.price_try_per_oz ?? gold?.xau?.try_per_oz ?? gold?.gold?.try_per_oz ?? gold?.prices?.XAU_TRY_OZ);
     const spotUsd=Number(gold?.spot_usd_oz ?? gold?.xau?.price);
     if(Number.isFinite(gram)&&gram>0) items.push(quote('GRAM ALTIN',gram,2));
