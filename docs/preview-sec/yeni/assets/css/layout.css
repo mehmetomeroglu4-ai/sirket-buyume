@@ -200,4 +200,5 @@
 .market-quote:hover strong{color:var(--brand)}
 .market-quote small{font-size:9px;font-weight:700}
 .market-up{color:#16a36a}.market-down{color:#e05252}
-\n.market-quote .market-date{font-size:8px;color:var(--muted);font-weight:500}.market-quote .market-stale{color:#d97706;font-weight:800}\n
+
+.market-quote .market-date{font-size:8px;color:var(--muted);font-weight:500}.market-quote .market-stale{color:#d97706;font-weight:800}
