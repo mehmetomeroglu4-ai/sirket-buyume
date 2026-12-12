@@ -1,4 +1,4 @@
-import { initAuth, getClient, ready } from './core/auth.js?v=20261212-9';
+import { initAuth, getClient, ready } from './core/auth.js?v=20261212-10';
 
 const form = document.querySelector('#resetForm');
 const message = document.querySelector('#resetMessage');
