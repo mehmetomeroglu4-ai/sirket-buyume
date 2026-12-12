@@ -22,6 +22,14 @@ REVOKE TRUNCATE, TRIGGER, REFERENCES ON TABLE
   public.site_settings
 FROM anon, authenticated;
 
+-- Allow authenticated users to submit reports and read only rows permitted by RLS.
+GRANT INSERT, SELECT ON TABLE public.community_reports TO authenticated;
+
+-- Moderators/admins can update only moderation fields; RLS still restricts rows.
+GRANT UPDATE (status, reviewed_at)
+ON TABLE public.community_reports
+TO authenticated;
+
 -- Keep the financial-history eligibility check available only to signed-in users.
 REVOKE ALL ON FUNCTION public.is_verified_financial_history_member()
 FROM PUBLIC;
