@@ -49,6 +49,10 @@ function headerHTML(base, page) {
       <span class="word"><span class="fin">fin</span><span class="soz">sozluk</span></span>
     </a>
     <nav class="main-nav" aria-label="Ana menü">${navHTML(page, base)}</nav>
+    <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Menüyü aç" aria-controls="mobileNav" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobil menü" hidden>${navHTML(page, base)}</nav>
     <div class="header-tools">
       <div class="search-host">
         <div class="search-mini">
@@ -214,6 +218,24 @@ function initHeader(base) {
   const searchInput = document.getElementById('globalSearch');
   const searchPanel = document.getElementById('globalSuggest');
   const themeLabel = document.getElementById('amThemeLabel');
+  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+  const mobileNav = document.getElementById('mobileNav');
+  const closeMobileNav = () => {
+    if (!mobileNav || !mobileMenuBtn) return;
+    mobileNav.hidden = true;
+    mobileMenuBtn.setAttribute('aria-expanded', 'false');
+    mobileMenuBtn.setAttribute('aria-label', 'Menüyü aç');
+  };
+  mobileMenuBtn?.addEventListener('click', e => {
+    e.stopPropagation();
+    const open = mobileNav.hidden;
+    mobileNav.hidden = !open;
+    mobileMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    mobileMenuBtn.setAttribute('aria-label', open ? 'Menüyü kapat' : 'Menüyü aç');
+  });
+  mobileNav?.addEventListener('click', e => {
+    if (e.target.closest('a')) closeMobileNav();
+  });
 
   const syncThemeLabel = () => {
     if (themeLabel) themeLabel.textContent = getTheme() === 'dark' ? 'Açık tema' : 'Koyu tema';
@@ -306,10 +328,11 @@ function initHeader(base) {
   document.addEventListener('pointerdown', e => {
     if (!e.target.closest('.account')) closeAccount();
     if (!e.target.closest('.search-host')) closeAllSuggestions();
+    if (!e.target.closest('.mobile-nav') && !e.target.closest('.mobile-menu-btn')) closeMobileNav();
   });
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeAccount();
+    if (e.key === 'Escape') { closeAccount(); closeMobileNav(); }
   });
 
   /* global arama */
