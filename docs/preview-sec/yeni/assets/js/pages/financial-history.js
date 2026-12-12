@@ -1,4 +1,5 @@
-import { initAuth, ready, getClient, onUser, signOut as sharedSignOut } from '../core/auth.js';
+import { initAuth, ready, getClient, onUser, signOut as sharedSignOut } from '../core/auth.js?v=20261212-9';
+import { getSiteSettings } from '../core/site-settings.js?v=20261212-5';
 import { mountChrome } from '../components/chrome.js';
 import { mountToast } from '../components/toast.js';
 import { mountDrawer } from '../components/drawer.js';
@@ -80,6 +81,25 @@ function showAuth(user){
 }
 
 function bindPage(){
+  getSiteSettings().then(settings=>{ $('#googleLogin').hidden=!settings.google_login_enabled; });
+  $('#googleLogin').addEventListener('click',async()=>{
+    const btn=$('#googleLogin');btn.disabled=true;$('#authMessage').textContent='Google hesabına yönlendiriliyorsun…';
+    try{
+      const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href,queryParams:{access_type:'offline',prompt:'select_account'}}});
+      if(error)throw error;
+    }catch(err){$('#authMessage').textContent=t('genericLoginError')+' '+(err?.message||'');console.warn('Google OAuth failed:',err);btn.disabled=false;}
+  });
+  $('#forgotPassword').addEventListener('click',async()=>{
+    const email=$('#secureEmail').value.trim();
+    if(!email){$('#authMessage').textContent=t('fillBoth');$('#secureEmail').focus();return;}
+    const btn=$('#forgotPassword');btn.disabled=true;$('#authMessage').textContent='Şifre yenileme bağlantısı gönderiliyor…';
+    try{
+      const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:new URL('reset-password.html',location.href).href});
+      if(error)throw error;
+      $('#authMessage').textContent='Şifre yenileme bağlantısı e-posta adresinize gönderildiyse gelen kutunuza ulaşacaktır.';
+    }catch(err){$('#authMessage').textContent=t('genericLoginError')+' '+(err?.message||'');}
+    finally{btn.disabled=false;}
+  });
   $('#add').addEventListener('click',addCompany);
   $('#company').addEventListener('keydown',e=>{if(e.key==='Enter')addCompany()});
   $('#years').addEventListener('change',render);
