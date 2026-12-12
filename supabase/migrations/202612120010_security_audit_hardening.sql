@@ -2,13 +2,24 @@
 -- Records the manual Supabase hardening verified during the read-only audit.
 -- Safe to re-run: REVOKE/GRANT and CREATE OR REPLACE are idempotent.
 
--- Remove non-row-level privileges from client roles on community tables.
+-- Remove non-row-level privileges from client roles on all audited public tables.
+-- The 14 tables below were checked after the REVOKE; anon/authenticated have
+-- no TRUNCATE, TRIGGER or REFERENCES privileges on them.
 REVOKE TRUNCATE, TRIGGER, REFERENCES ON TABLE
   public.topics,
   public.comments,
   public.likes,
   public.favorites,
-  public.community_reports
+  public.community_reports,
+  public.admin_audit_logs,
+  public.community_follows,
+  public.community_profiles,
+  public.profiles,
+  public.reports,
+  public.site_announcements,
+  public.site_banners,
+  public.site_glossary_terms,
+  public.site_settings
 FROM anon, authenticated;
 
 -- Keep the financial-history eligibility check available only to signed-in users.
