@@ -60,19 +60,19 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           html = """<!doctype html>
-<html lang="tr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,follow">
-<title>FinSözlük — Yeni sürüme yönlendiriliyorsunuz</title>
-<link rel="canonical" href="https://mehmetomeroglu4-ai.github.io/sirket-buyume/preview-sec/yeni/">
-<meta http-equiv="refresh" content="0;url=yeni/">
-<script>location.replace(new URL('yeni/', location.href).href);</script>
-</head>
-<body><p>FinSözlük'ün güncel sürümüne yönlendiriliyorsunuz. <a href="yeni/">Devam etmek için tıklayın.</a></p></body>
-</html>
-"""
+          <html lang="tr">
+          <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <meta name="robots" content="noindex,follow">
+          <title>FinSözlük — Yeni sürüme yönlendiriliyorsunuz</title>
+          <link rel="canonical" href="https://mehmetomeroglu4-ai.github.io/sirket-buyume/preview-sec/yeni/">
+          <meta http-equiv="refresh" content="0;url=yeni/">
+          <script>location.replace(new URL('yeni/', location.href).href);</script>
+          </head>
+          <body><p>FinSözlük'ün güncel sürümüne yönlendiriliyorsunuz. <a href="yeni/">Devam etmek için tıklayın.</a></p></body>
+          </html>
+          """
           Path("docs/preview-sec/index.html").write_text(html, encoding="utf-8")
           PY
       - name: Commit preview-sec only (live homepage untouched)
