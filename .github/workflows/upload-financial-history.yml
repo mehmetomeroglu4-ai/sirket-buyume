@@ -1,9 +1,10 @@
 name: Upload private financial history
 
 on:
-  push:
-    paths:
-      - "docs/preview-sec/data.json"
+  workflow_run:
+    workflows: ["Build SEC-only US list preview"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -15,6 +16,7 @@ concurrency:
 
 jobs:
   upload:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
