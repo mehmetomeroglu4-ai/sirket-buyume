@@ -38,5 +38,15 @@ class SelectSeoRows(unittest.TestCase):
             seo.select_seo_rows(rows, 2)
 
 
+
+class RenderPages(unittest.TestCase):
+    def test_company_and_directory_pages_are_indexable(self):
+        row = {"name": "Example Inc.", "ticker": "EXM", "cik": "1", "ttm": 100}
+        company_html = seo.render_company(row, "2026-12-12T00:00:00+00:00")
+        directory_html = seo.render_directory([row], "2026-12-12T00:00:00+00:00")
+        self.assertNotIn('noindex', company_html.lower())
+        self.assertNotIn('noindex', directory_html.lower())
+
+
 if __name__ == "__main__":
     unittest.main()
