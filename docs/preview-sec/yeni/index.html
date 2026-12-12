@@ -72,7 +72,7 @@
     <div class="stat">
       <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2.5-5 5-5 7.5 0s5 5 7.5 0 3-4 3-4"/></svg></div>
       <div class="label">FCF pozitif</div>
-      <div class="value"><span id="statFcf">1.603</span> <em>/ <span id="statFcfTotal">2.473</span></em></div>
+      <div class="value"><span id="statFcf">—</span> <em>/ <span id="statFcfTotal">—</span></em></div>
       <div class="bar"><i id="fcfBar" style="width:65%"></i></div>
     </div>
   </section>
@@ -81,9 +81,9 @@
     <section class="panel table-panel" aria-label="Şirket listesi">
       <div class="tabs-row">
         <div class="segmented" role="tablist" aria-label="Görünüm">
-          <button class="on" data-tab="overview" role="tab" aria-selected="true">Genel bakış <span>3.510</span></button>
-          <button data-tab="quarterly" role="tab" aria-selected="false">Çeyreklik <span>3.139</span></button>
-          <button data-tab="fcf" role="tab" aria-selected="false">FCF <span>2.473</span></button>
+          <button class="on" data-tab="overview" role="tab" aria-selected="true">Genel bakış <span id="tabOverviewCount">—</span></button>
+          <button data-tab="quarterly" role="tab" aria-selected="false">Çeyreklik <span id="tabQuarterlyCount">—</span></button>
+          <button data-tab="fcf" role="tab" aria-selected="false">FCF <span id="tabFcfCount">—</span></button>
         </div>
         <div class="updated" id="updatedLabel">Son güncelleme · 10 Ara 2026, 20:00</div>
       </div>
@@ -93,7 +93,7 @@
           <div class="search-box">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
             <input id="tableSearch" type="search" role="combobox" aria-autocomplete="list" placeholder="Şirket veya terim ara…" aria-label="Şirket, ticker veya terim ara" autocomplete="off" aria-expanded="false" aria-controls="tableSuggest">
-            <kbd>/</kbd>
+            <kbd aria-label="Arama kısayolu: eğik çizgi">/</kbd>
           </div>
           <div class="suggest" id="tableSuggest" role="listbox" aria-label="Arama önerileri"></div>
         </div>
@@ -169,6 +169,7 @@
     <h3>Finansal veriler ve piyasa göstergeleri</h3>
     <p>Şirket finansallarını incelemek için <a href="sirketler/">şirket dizinini</a> kullanabilir, <a href="piyasalar/">piyasalar sayfasında</a> döviz ve emtia göstergelerini takip edebilir, finans terimlerinin açıklamaları için <a href="sozluk/">FinSözlük sözlüğüne</a> göz atabilirsiniz. Piyasa göstergeleri ile şirket finansalları farklı kaynaklardan gelebilir; her veri setinin kaynak ve güncelleme tarihini ayrı değerlendirin.</p>
     <p class="seo-disclaimer">FinSözlük bilgilendirme ve eğitim amaçlıdır; yatırım tavsiyesi veya alım-satım önerisi sunmaz. Yatırım kararı vermeden önce şirketlerin resmî raporlarını inceleyin.</p>
+    <p class="seo-disclaimer">Bu sayfadaki bilgiler yatırım tavsiyesi değildir. Veriler SEC EDGAR'dan alınır, hatalar olabilir.</p>
   </section>
 </main>
 
