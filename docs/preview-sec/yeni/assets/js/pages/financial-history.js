@@ -1,5 +1,5 @@
 import { initAuth, ready, getClient, onUser, signOut as sharedSignOut } from '../core/auth.js?v=20261212-9';
-import { getSiteSettings } from '../core/site-settings.js?v=20261212-5';
+import { getSiteSettings } from '../core/site-settings.js?v=20261212-6';
 import { mountChrome } from '../components/chrome.js';
 import { mountToast } from '../components/toast.js';
 import { mountDrawer } from '../components/drawer.js';
