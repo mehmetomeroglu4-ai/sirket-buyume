@@ -8,7 +8,7 @@ import { initGlossaryPage } from './pages/glossary.js?v=20261212-4';
 import { initTermPage } from './pages/term.js';
 import { initCommunityPage, initCommunityPreview } from './pages/community.js?v=20261212-4';
 import { initPostPage } from './pages/post.js?v=20261212-4';
-import { initProfilePage } from './pages/profile.js?v=20261212-1';
+import { initProfilePage } from './pages/profile.js?v=20261212-2';
 import { initModerationPage } from './pages/moderation.js?v=20261212-1';
 import { initAdminPage } from './pages/admin.js?v=20261212-10';
 import { initPublicBanners } from './components/banners.js?v=20261212-12';
