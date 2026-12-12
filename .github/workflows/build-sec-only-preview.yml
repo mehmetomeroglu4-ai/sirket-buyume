@@ -46,6 +46,15 @@ jobs:
           lim = int(os.environ.get("LIMIT") or 0) or None
           sec_only.main(out_dir="docs/preview-sec", template="preview-source/template_sec.html", limit=lim)
           PY
+      - name: Checkout SEO page generator
+        uses: actions/checkout@v4
+        with:
+          ref: feature/seo-static-company-pages
+          path: seo-source
+      - name: Test and generate noindex SEO pages
+        run: |
+          python seo-source/tests/test_generate_seo_pages.py
+          python seo-source/scripts/generate_seo_pages.py --input docs/preview-sec/data.json --site-dir docs/preview-sec/yeni --limit 500
       - name: Commit preview-sec only (live homepage untouched)
         run: |
           git config user.name "github-actions[bot]"
