@@ -31,7 +31,7 @@ function fromLive(j) {
           }
         : null,
       rv: r.rev
-        ? { v: r.rev.rev, p: r1(r.rev.pct), om: r.rev.om, nm: r.rev.nm, e: r.rev.end }
+        ? { v: r.rev.rev, p: r1(r.rev.pct), om: r.rev.om, nm: r.rev.nm, e: r.rev.end, stale: !!r.rev.stale }
         : null,
       fc: r.fcf
         ? { v: r.fcf.fcf, p: r1(r.fcf.pct), o: r.fcf.ocf, c: r.fcf.capex, e: r.fcf.end }
@@ -75,7 +75,7 @@ export const ROWS = (DATA.rows || []).map(r => ({
       }
     : null,
   rev: r.rv
-    ? { rev: r.rv.v, pct: r.rv.p, om: r.rv.om, nm: r.rv.nm, end: r.rv.e }
+    ? { rev: r.rv.v, pct: r.rv.p, om: r.rv.om, nm: r.rv.nm, end: r.rv.e, stale: !!r.rv.stale }
     : null,
   fcf: r.fc
     ? { fcf: r.fc.v, pct: r.fc.p, ocf: r.fc.o, capex: r.fc.c, end: r.fc.e }
