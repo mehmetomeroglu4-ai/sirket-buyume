@@ -57,7 +57,7 @@ function headerHTML(base, page) {
       <div class="search-host">
         <div class="search-mini">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
-          <input id="globalSearch" type="search" placeholder="Şirket veya terim ara…" aria-label="Şirket, ticker veya terim ara" autocomplete="off" aria-expanded="false" aria-controls="globalSuggest">
+          <input id="globalSearch" type="search" role="combobox" aria-autocomplete="list" placeholder="Şirket veya terim ara…" aria-label="Şirket, ticker veya terim ara" autocomplete="off" aria-expanded="false" aria-controls="globalSuggest">
           <kbd>⌘K</kbd>
         </div>
         <div class="suggest" id="globalSuggest" role="listbox" aria-label="Arama önerileri"></div>
@@ -194,6 +194,7 @@ function mountMarketTicker() {
     }
     const clone = items.cloneNode(true);
     clone.setAttribute('aria-hidden','true');
+    clone.querySelectorAll('a,button,input,[tabindex]').forEach(el => el.setAttribute('tabindex','-1'));
     clone.classList.add('market-ticker-clone');
     track.appendChild(clone);
     track.classList.toggle('is-moving', entries.length > 2 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
