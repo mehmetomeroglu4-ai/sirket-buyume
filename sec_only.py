@@ -222,6 +222,12 @@ def collect(prior_year=2025, workers=4, limit=None, top=3510, log=print, history
     # SIC sorgusunu yalnızca yayımlanacak top-N şirket için yap; tam kataloğun
     # her satırına fazladan SEC isteği atıp derlemeyi gereksiz yere uzatma.
     def attach_sic(row):
+        # SIC yalnızca hesaplanmış FCF'si olan satırlarda gerekli; diğerleri için
+        # ek SEC isteği atma.
+        if not row.get("fcf"):
+            row["sic"] = None
+            row["sicDescription"] = None
+            return row
         try:
             _throttle()
             submission = sec.get_json(f"{sec.BASE}/submissions/CIK{row['cik']}.json")
