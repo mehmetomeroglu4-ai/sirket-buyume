@@ -1,11 +1,9 @@
 #!/usr/bin/env node
 /**
- * Uploads docs/preview-sec/data.json and history/*.json to a PRIVATE Supabase bucket.
- * Run from the repository root. Never commit or share the service-role key.
- *
- * SUPABASE_URL="https://YOUR_PROJECT.supabase.co" \
- * SUPABASE_SERVICE_ROLE_KEY="YOUR_SERVICE_ROLE_KEY" \
- * node scripts/upload-financial-history.mjs
+ * Uploads the public company catalog and, when present, local history JSON files
+ * to the PRIVATE Supabase bucket. The legacy public history directory has been
+ * retired; existing private history objects remain in Supabase Storage.
+ * Never commit or share the service-role key.
  */
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -19,7 +17,13 @@ if (!url.startsWith('https://') || !key) {
   process.exit(1);
 }
 const jobs = [{ local: path.join(base, 'data.json'), remote: 'data.json' }];
-for (const name of await readdir(path.join(base, 'history'))) {
+let historyNames = [];
+try {
+  historyNames = await readdir(path.join(base, 'history'));
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
+for (const name of historyNames) {
   if (name.endsWith('.json')) jobs.push({ local: path.join(base, 'history', name), remote: 'history/' + name });
 }
 let next = 0, done = 0, failed = [];
@@ -51,8 +55,8 @@ async function worker() {
     catch (e) { failed.push({ file: jobs[i].remote, error: String(e) }); console.error('FAILED', jobs[i].remote, String(e)); }
   }
 }
-console.log('Yüklenecek dosya:', jobs.length, 'Toplam katalog + geçmiş.');
+console.log('Yüklenecek dosya:', jobs.length, historyNames.length ? 'katalog + geçmiş.' : 'yalnızca katalog; geçmiş dosyaları zaten özel depoda tutuluyor.');
 await Promise.all(Array.from({ length: 8 }, worker));
 console.log('Başarılı:', done, 'Hatalı:', failed.length);
 if (failed.length) process.exit(2);
-console.log('Yükleme tamamlandı. Özel bucket içeriği doğrulanabilir.');
+console.log('Yükleme tamamlandı.');
