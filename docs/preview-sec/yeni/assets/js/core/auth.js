@@ -6,7 +6,7 @@ import { ROWS } from '../data/rows.js';
 import { getFavs, mergeFavs } from './store.js';
 import { esc } from './format.js';
 import { showToast } from '../components/toast.js';
-import { getSiteSettings } from './site-settings.js?v=20261212-5';
+import { getSiteSettings } from './site-settings.js?v=20261212-6';
 
 const SB_URL = 'https://hqiiirazqmqvromdahre.supabase.co';
 const SB_KEY = 'sb_publishable_XqaKBaUFDSk3kxHG3pT6Yw_QzXu6_4M';
@@ -191,7 +191,7 @@ export function openAuthModal(mode = 'login') {
           forgotBtn.disabled = true;
           authMsg.textContent = 'Bağlantı gönderiliyor…';
           try {
-            const redirectTo = new URL('../../reset-password.html', import.meta.url).href;
+            const redirectTo = new URL('../../../reset-password.html', import.meta.url).href;
             const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo });
             if (error) throw error;
             authMsg.textContent = 'Şifre yenileme bağlantısı bu e-posta adresi için gönderilebildiyse gelen kutuna ulaşacaktır. Spam klasörünü de kontrol et.';
