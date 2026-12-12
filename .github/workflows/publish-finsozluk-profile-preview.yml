@@ -1,4 +1,4 @@
-name: Publish FinSozluk profile changes to test preview
+name: Publish FinSozluk profile changes to test preview (account menu fix)
 
 on:
   push:
