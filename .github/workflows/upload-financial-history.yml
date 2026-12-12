@@ -6,44 +6,55 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/upload-financial-history.yml"
 
 permissions:
   contents: write
 
 concurrency:
-  group: financial-history-private-upload
+  group: financial-history-private
   cancel-in-progress: false
 
 jobs:
   upload:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: "20"
 
-      - name: Check required secret
+      - name: Check whether private upload secret is configured
+        id: check
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          if [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
-            echo "::error::GitHub repository secret SUPABASE_SERVICE_ROLE_KEY is not configured."
-            exit 1
+          if [ -n "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::SUPABASE_SERVICE_ROLE_KEY is missing; existing private history remains, but the new catalog/history cannot be synced."
           fi
 
       - name: Upload catalog and company histories to private Supabase Storage
+        id: upload
+        if: steps.check.outputs.present == 'true'
         env:
           SUPABASE_URL: https://hqiiirazqmqvromdahre.supabase.co
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node scripts/upload-financial-history.mjs
 
-      - name: Remove public history artifacts after private upload
+      - name: Remove public history artifacts after private upload or safe fallback
+        if: always() && (steps.check.outputs.present == 'false' || steps.upload.outcome == 'success')
         run: |
           if [ -d docs/preview-sec/history ]; then
             rm -rf docs/preview-sec/history
