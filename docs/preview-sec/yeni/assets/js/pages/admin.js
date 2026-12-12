@@ -4,6 +4,25 @@ import { esc } from '../core/format.js';
 const isAdmin = u => ['admin','super_admin'].includes(u?.app_metadata?.role);
 const fmt = v => v ? new Date(v).toLocaleString('tr-TR') : '—';
 
+async function optimizeBannerFile(file) {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / bitmap.width, 900 / bitmap.height);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext('2d');
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.82));
+    if (!blob || blob.size >= file.size) return file;
+    const baseName = file.name.replace(/\\.[^.]+$/, '');
+    return new File([blob], baseName + '.webp', { type: 'image/webp', lastModified: Date.now() });
+  } catch {
+    return file;
+  }
+}
+
 export function initAdminPage() {
   const root = document.getElementById('adminRoot');
   if (!root) return;
@@ -70,7 +89,7 @@ export function initAdminPage() {
   function bannerForm(b={}){
     const html=`<h3>${b.id?'Banner düzenle':'Yeni banner'}</h3><form id="adminBannerForm" class="fsz-form">
       <label>Başlık<input name="title" required maxlength="120" value="${esc(b.title||'')}"></label>
-      <label>Banner görseli <input name="banner_file" type="file" accept="image/png,image/jpeg,image/webp"><small>PNG, JPG veya WebP · En fazla 5 MB. Yeni görsel seçmezsen mevcut görsel korunur.</small></label>
+      <label>Banner görseli <input name="banner_file" type="file" accept="image/png,image/jpeg,image/webp"><small>PNG, JPG veya WebP · En fazla 5 MB. Yükleme sırasında uygun görseller WebP olarak küçültülür.</small></label>
       <div class="admin-upload-preview" id="bannerUploadPreview">${b.image_url?'<img src="'+esc(b.image_url)+'" alt="Mevcut banner önizlemesi">':'<span>Henüz görsel seçilmedi</span>'}</div>
       <input name="image_url" type="hidden" value="${esc(b.image_url||'')}">
       <label>Hedef bağlantı<input name="target_url" type="url" placeholder="https://…" value="${esc(b.target_url||'')}"></label>
@@ -87,9 +106,10 @@ export function initAdminPage() {
       const file=fileInput.files?.[0];
       if(file){
         if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){msg.textContent='Geçersiz dosya. PNG, JPG veya WebP ve en fazla 5 MB yükleyin.';btn.disabled=false;return;}
-        const ext=file.type==='image/jpeg'?'jpg':file.type==='image/png'?'png':'webp';
+        const optimizedFile = await optimizeBannerFile(file);
+        const ext=optimizedFile.type==='image/jpeg'?'jpg':optimizedFile.type==='image/png'?'png':'webp';
         const path='banners/'+crypto.randomUUID()+'.'+ext;
-        const {error:uploadError}=await getClient().storage.from('site-banners').upload(path,file,{contentType:file.type,upsert:false});
+        const {error:uploadError}=await getClient().storage.from('site-banners').upload(path,optimizedFile,{contentType:optimizedFile.type,cacheControl:'31536000',upsert:false});
         if(uploadError){msg.textContent='Görsel yüklenemedi: '+uploadError.message;btn.disabled=false;return;}
         imageUrl=getClient().storage.from('site-banners').getPublicUrl(path).data.publicUrl;
       }
