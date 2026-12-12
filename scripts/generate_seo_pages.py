@@ -152,7 +152,7 @@ def main():
     rows, seen_tickers, seen_ciks = [], set(), set()
     for row in source_rows:
         ticker = str(row.get("ticker") or "").strip().upper()
-        cik = re.sub(r"\\D", "", str(row.get("cik") or "")).zfill(10)
+        cik = re.sub(r"\D", "", str(row.get("cik") or "")).zfill(10)
         try:
             net_income = float(row.get("ttm"))
         except (TypeError, ValueError):
