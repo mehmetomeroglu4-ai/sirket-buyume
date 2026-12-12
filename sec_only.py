@@ -237,7 +237,8 @@ def collect(prior_year=2025, workers=4, limit=None, top=3510, log=print, history
             row["sic"] = None
             row["sicDescription"] = None
             log(f"  {row['ticker']} SIC bilgisi alınamadı: {e}")
-        if is_financial_sic(row.get("sic")):
+        if not row.get("sic") or is_financial_sic(row.get("sic")):
+            # SIC doğrulanamıyorsa FCF'yi yanlışlıkla finans şirketine atfetme.
             row["fcf"] = None
         return row
 
