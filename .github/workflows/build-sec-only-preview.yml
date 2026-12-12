@@ -82,6 +82,59 @@ jobs:
         run: |
           python seo-source/tests/test_generate_seo_pages.py
           python seo-source/scripts/generate_seo_pages.py --input docs/preview-sec/data.json --site-dir docs/preview-sec/yeni --limit 500
+      - name: Publish SEC app at the main FinSözlük URL
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import shutil
+
+          source = Path("docs/preview-sec/yeni")
+          target = Path("docs")
+          if not (source / "index.html").is_file():
+              raise SystemExit("SEC uygulama çıktısı bulunamadı; ana site güncellenmedi.")
+
+          # Uygulama dosyalarını kök adrese kopyala; önizleme klasörü korunur.
+          for item in source.iterdir():
+              destination = target / item.name
+              if item.is_dir():
+                  shutil.copytree(item, destination, dirs_exist_ok=True)
+              else:
+                  shutil.copy2(item, destination)
+
+          # Canlı SEC veri dosyasını kök uygulamanın beklediği konuma kopyala.
+          shutil.copy2("docs/preview-sec/data.json", "docs/data.json")
+
+          # Kök dizine taşınan veri modülünün göreli yolunu düzelt.
+          rows = target / "assets/js/data/rows.js"
+          rows.write_text(
+              rows.read_text(encoding="utf-8").replace("../../../../data.json", "../../../data.json"),
+              encoding="utf-8"
+          )
+
+          # Eski görünüm bağlantısı artık aynı ana uygulamanın kök adresine dönsün.
+          chrome = target / "assets/js/components/chrome.js"
+          if chrome.is_file():
+              source_text = chrome.read_text(encoding="utf-8")
+              source_text = source_text.replace(
+                  'href="\${base}../index.html">Klasik görünüm</a>',
+                  'href="\${base}index.html">Ana sayfa</a>'
+              )
+              chrome.write_text(source_text, encoding="utf-8")
+
+          # SEO canonical, sitemap ve robots adreslerini ana site köküne taşı.
+          old_url = "https://mehmetomeroglu4-ai.github.io/sirket-buyume/preview-sec/yeni/"
+          new_url = "https://mehmetomeroglu4-ai.github.io/sirket-buyume/"
+          text_suffixes = {".html", ".xml", ".txt", ".js", ".json", ".webmanifest"}
+          for path in target.rglob("*"):
+              if not path.is_file() or "preview-sec" in path.parts or path.suffix.lower() not in text_suffixes:
+                  continue
+              try:
+                  text = path.read_text(encoding="utf-8")
+              except UnicodeDecodeError:
+                  continue
+              if old_url in text:
+                  path.write_text(text.replace(old_url, new_url), encoding="utf-8")
+          PY
       - name: Keep legacy preview route pointing to current app
         run: |
           python - <<'PY'
@@ -106,11 +159,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/preview-sec/
+          git add docs/
           if git diff --cached --quiet; then
             echo "unchanged"
           else
-            git commit -m "Build SEC-only US list preview"
+            git commit -m "Publish SEC-only FinSozluk app at main URL"
             git fetch origin main
             git rebase origin/main
             git push origin HEAD:main
