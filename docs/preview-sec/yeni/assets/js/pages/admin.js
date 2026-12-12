@@ -142,6 +142,7 @@ export function initAdminPage() {
     ];
     const fieldHtml=([key,label,type,options])=>{
       const id='setting_'+key;
+      if(type==='toggle' && key==='member_only_community')return '<label class="admin-setting-option"><span><b>'+esc(label)+'</b><small>Güvenlik politikası nedeniyle daima açık; ziyaretçiler topluluk içeriklerini göremez.</small></span><input id="'+id+'" type="checkbox" checked disabled></label>';
       if(type==='toggle')return '<label class="admin-setting-option"><span><b>'+esc(label)+'</b><small>'+esc(key.replaceAll('_',' '))+'</small></span><input id="'+id+'" type="checkbox"></label>';
       if(type==='select')return '<label class="admin-setting-field"><span>'+esc(label)+'</span><select id="'+id+'">'+options.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select></label>';
       if(type==='textarea')return '<label class="admin-setting-field"><span>'+esc(label)+'</span><textarea id="'+id+'" rows="3" maxlength="500"></textarea></label>';
@@ -156,17 +157,17 @@ export function initAdminPage() {
       const {data,error}=await getClient().from('site_settings').select('key,value').in('key',keys);
       if(error){msg.textContent='Ayarlar okunamadı: '+error.message;return;}
       const values={...defaults};(data||[]).forEach(x=>{if(keys.includes(x.key))values[x.key]=x.value;});
-      keys.forEach(key=>{const el=host.querySelector('#setting_'+key);if(!el)return;if(el.type==='checkbox')el.checked=values[key]===true||values[key]==='true';else el.value=values[key]??'';});
+      keys.forEach(key=>{const el=host.querySelector('#setting_'+key);if(!el)return;if(key==='member_only_community'){el.checked=true;return;}if(el.type==='checkbox')el.checked=values[key]===true||values[key]==='true';else el.value=values[key]??'';});
       msg.textContent='Ayarlar yüklendi.';
     };
     host.querySelector('#saveSettings').onclick=async()=>{
       const msg=host.querySelector('#settingsMsg'),btn=host.querySelector('#saveSettings');btn.disabled=true;msg.textContent='Kaydediliyor…';
-      const values=keys.map(key=>{const el=host.querySelector('#setting_'+key);return {key,value:el.type==='checkbox'?el.checked:el.value.trim()};});
+      const values=keys.map(key=>{const el=host.querySelector('#setting_'+key);return {key,value:key==='member_only_community'?true:(el.type==='checkbox'?el.checked:el.value.trim())};});
       const {error}=await getClient().from('site_settings').upsert(values,{onConflict:'key'});
       btn.disabled=false;msg.textContent=error?'Kaydedilemedi: '+error.message:'Ayarlar başarıyla kaydedildi.';
       if(!error)await audit('site_settings_updated','settings','global',{keys});
     };
-    host.querySelector('#resetSettings').onclick=()=>{if(!confirm('Tüm alanlar varsayılan değerlere döndürülsün mü?'))return;keys.forEach(key=>{const el=host.querySelector('#setting_'+key);if(el.type==='checkbox')el.checked=defaults[key];else el.value=defaults[key];});host.querySelector('#settingsMsg').textContent='Varsayılan değerler yüklendi. Kalıcı olması için Kaydet’e basın.';};
+    host.querySelector('#resetSettings').onclick=()=>{if(!confirm('Tüm alanlar varsayılan değerlere döndürülsün mü?'))return;keys.forEach(key=>{const el=host.querySelector('#setting_'+key);if(el.type==='checkbox')el.checked=key==='member_only_community'?true:defaults[key];else el.value=defaults[key];});host.querySelector('#settingsMsg').textContent='Varsayılan değerler yüklendi. Kalıcı olması için Kaydet’e basın.';};
     load();
   }
   async function logs(host){
