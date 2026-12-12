@@ -145,54 +145,62 @@ function mountMarketTicker() {
   if (document.querySelector('.market-ticker')) return;
   const host = document.querySelector('[data-site-header]');
   if (!host) return;
+  const base = document.body.dataset.base || '';
   const ticker = document.createElement('section');
   ticker.className = 'market-ticker';
-  ticker.setAttribute('aria-label', 'Döviz ve değerli metal göstergeleri');
-  ticker.innerHTML = '<div class="market-ticker-inner"><div class="market-ticker-label"><span class="market-live-dot"></span><b>PİYASALAR</b></div><div class="market-ticker-viewport"><div class="market-ticker-track"><div class="market-ticker-items" data-market-items><span class="market-quote"><b>USD/TRY</b><strong>Yükleniyor…</strong></span><span class="market-quote"><b>EUR/TRY</b><strong>Yükleniyor…</strong></span><span class="market-quote"><b>GRAM ALTIN</b><strong>Yükleniyor…</strong></span></div></div></div><div class="market-ticker-meta" data-market-meta>Veriler alınıyor</div></div>';
+  ticker.setAttribute('aria-label', 'Resmî döviz, kıymetli maden ve petrol verileri');
+  ticker.innerHTML = '<div class="market-ticker-inner"><div class="market-ticker-label"><span class="market-live-dot"></span><b>PİYASALAR</b></div><div class="market-ticker-viewport"><div class="market-ticker-track"><div class="market-ticker-items" data-market-items><span class="market-quote"><b>RESMÎ PİYASA VERİLERİ</b><strong>Yükleniyor…</strong></span></div></div></div><div class="market-ticker-meta" data-market-meta>Kaynak veriler yükleniyor</div></div>';
   host.insertAdjacentElement('afterend', ticker);
-  const fmt = (v, d) => new Intl.NumberFormat('tr-TR', {minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
-  const quote = (label, value, digits) => '<span class="market-quote"><b>' + label + '</b><strong>' + fmt(value,digits) + '</strong></span>';
-  const setItems = html => {
-    const el = ticker.querySelector('[data-market-items]');
-    el.innerHTML = html;
-    const clone = el.cloneNode(true);
-    clone.setAttribute('aria-hidden','true');
-    clone.classList.add('market-ticker-clone');
+  const fmt = (v, digits) => new Intl.NumberFormat('tr-TR', {minimumFractionDigits:digits,maximumFractionDigits:digits}).format(v);
+  const render = data => {
     const track = ticker.querySelector('.market-ticker-track');
     track.querySelector('.market-ticker-clone')?.remove();
+    const items = ticker.querySelector('[data-market-items]');
+    items.replaceChildren();
+    const entries = Object.values(data.items || {});
+    entries.forEach(item => {
+      const link = document.createElement('a');
+      link.className = 'market-quote';
+      link.href = item.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.title = item.source + ' · ' + item.date;
+      const label = document.createElement('b');
+      label.textContent = item.label;
+      const value = document.createElement('strong');
+      value.textContent = fmt(item.value, item.digits || 2) + (item.unit === 'TRY/gr' ? ' ₺' : item.unit === 'USD/varil' ? ' $' : '');
+      link.append(label, value);
+      if (item.change !== null && item.change !== undefined && item.change !== 0) {
+        const delta = document.createElement('small');
+        delta.className = item.change > 0 ? 'market-up' : 'market-down';
+        delta.textContent = (item.change > 0 ? '▲ ' : '▼ ') + fmt(Math.abs(item.change), item.digits || 2);
+        link.append(delta);
+      }
+      items.append(link);
+    });
+    if (!entries.length) {
+      const empty = document.createElement('span');
+      empty.className = 'market-quote';
+      empty.textContent = 'Piyasa verisi şu anda alınamıyor';
+      items.append(empty);
+    }
+    const clone = items.cloneNode(true);
+    clone.setAttribute('aria-hidden','true');
+    clone.classList.add('market-ticker-clone');
     track.appendChild(clone);
-    track.classList.toggle('is-moving', !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    track.classList.toggle('is-moving', entries.length > 2 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const updated = data.updated_at ? new Date(data.updated_at).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}) : '—';
+    ticker.querySelector('[data-market-meta]').textContent = 'Resmî kaynaklar · Son kontrol ' + updated;
   };
   const update = async () => {
-    const meta = ticker.querySelector('[data-market-meta]');
-    const tasks = await Promise.allSettled([
-      fetch('https://api.frankfurter.dev/v2/rates?base=USD&quotes=TRY,EUR,GBP',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('FX '+r.status);return r.json();}),
-      fetch('https://xaus.com/api/v1/spot?currency=TRY&unit=gram&compact=1',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Gold '+r.status);return r.json();})
-    ]);
-    const rows = tasks[0].status === 'fulfilled' && Array.isArray(tasks[0].value) ? tasks[0].value : [];
-    const gold = tasks[1].status === 'fulfilled' ? tasks[1].value : null;
-    const rate = code => rows.find(x=>x.quote===code)?.rate;
-    const usdTry=rate('TRY'), eurUsd=rate('EUR'), gbpUsd=rate('GBP');
-    const items=[];
-    if(usdTry) items.push(quote('USD/TRY',usdTry,4));
-    if(usdTry&&eurUsd) items.push(quote('EUR/TRY',usdTry/eurUsd,4));
-    if(usdTry&&gbpUsd) items.push(quote('GBP/TRY',usdTry/gbpUsd,4));
-    const gram=Number(gold?.xau?.price_try_per_gram ?? gold?.xau?.try_per_gram ?? gold?.gold?.try_per_gram ?? gold?.prices?.XAU_TRY_GRAM ?? gold?.xau_try_gram ?? (gold?.xau?.currency==='TRY' && gold?.xau?.unit==='gram' ? gold?.xau?.price : NaN));
-    const ounce=Number(gold?.spot_try_oz ?? gold?.xau?.price_try_per_oz ?? gold?.xau?.try_per_oz ?? gold?.gold?.try_per_oz ?? gold?.prices?.XAU_TRY_OZ);
-    const spotUsd=Number(gold?.spot_usd_oz ?? gold?.xau?.price);
-    if(Number.isFinite(gram)&&gram>0) items.push(quote('GRAM ALTIN',gram,2));
-    else if(Number.isFinite(ounce)&&ounce>0) items.push(quote('GRAM ALTIN',ounce/31.1034768,2));
-    if(Number.isFinite(spotUsd)&&spotUsd>0) items.push(quote('ONS ALTIN · USD',spotUsd,2));
-    if(items.length) {
-      setItems(items.join(''));
-      const fxDate=rows[0]?.date || 'son yayımlanan referans';
-      const goldTime=gold?.data_state?.as_of || gold?.updated_at || gold?.xau?.as_of;
-      const stale=gold?.data_state?.status==='stale' ? ' · Altın verisi gecikmeli' : '';
-      meta.textContent='Kur: ECB / Frankfurter ('+fxDate+') · Altın: XAUS'+(goldTime?' '+new Date(goldTime).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'')+stale;
-    } else meta.textContent='Piyasa verisine şu anda ulaşılamıyor';
+    const response = await fetch(base + 'data/market-data.json?ts=' + Date.now(), {cache:'no-store'});
+    if (!response.ok) throw new Error('Market data ' + response.status);
+    render(await response.json());
   };
-  update().catch(()=>{ticker.querySelector('[data-market-meta]').textContent='Piyasa verisine şu anda ulaşılamıyor';});
-  window.setInterval(()=>update().catch(()=>{}),120000);
+  update().catch(() => {
+    ticker.querySelector('[data-market-meta]').textContent = 'Resmî piyasa verisi henüz yayımlanmadı';
+  });
+  window.setInterval(() => update().catch(() => {}), 300000);
 }
 
 function initHeader(base) {
