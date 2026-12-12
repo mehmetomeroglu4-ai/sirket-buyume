@@ -48,7 +48,7 @@
 
 <section id="authPanel" class="panel" style="max-width:460px;margin:28px auto">
 <h2 id="authTitle">Üye girişi gerekli</h2><p class="muted" id="authInfo">Finansal Geçmiş alanına erişmek için mevcut Şirket Büyüme hesabınızla giriş yapın.</p>
-<form id="secureLogin"><label class="muted" for="secureEmail" id="emailLabel">E-posta</label><input id="secureEmail" type="email" autocomplete="username" required style="display:block;width:100%;margin:6px 0 12px"><label class="muted" for="securePassword" id="passwordLabel">Şifre</label><input id="securePassword" type="password" autocomplete="current-password" minlength="8" required style="display:block;width:100%;margin:6px 0 12px"><button class="primary" type="submit" id="loginButton">Giriş yap</button><button type="button" id="registerButton">Hesap oluştur</button><p id="authMessage" class="note" aria-live="polite"></p></form></section>
+<form id="secureLogin"><label class="muted" for="secureEmail" id="emailLabel">E-posta</label><input id="secureEmail" type="email" autocomplete="username" required style="display:block;width:100%;margin:6px 0 12px"><label class="muted" for="securePassword" id="passwordLabel">Şifre</label><input id="securePassword" type="password" autocomplete="current-password" minlength="8" required style="display:block;width:100%;margin:6px 0 12px"><button type="button" id="googleLogin" hidden style="margin:0 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink);font-weight:600">Google ile giriş yap</button><p class="muted" style="margin:0 0 10px">veya e-posta ile</p><button class="primary" type="submit" id="loginButton">Giriş yap</button><button type="button" id="registerButton">Hesap oluştur</button><button type="button" id="forgotPassword" style="border:0;background:transparent;color:var(--brand);padding:8px 0">Şifremi unuttum</button><p id="authMessage" class="note" aria-live="polite"></p></form></section>
 <div id="appContent" hidden>
 <section class="panel"><div class="controls">
 <label><span id="companyLabel">Şirket ara ve ekle</span><input id="company" list="companies" placeholder="Şirket adı veya sembol"><datalist id="companies"></datalist></label>
@@ -66,5 +66,5 @@
 
 </main>
 <div data-site-footer></div>
-<script type="module" src="assets/js/pages/financial-history.js"></script>
+<script type="module" src="assets/js/pages/financial-history.js?v=20261212-2"></script>
 </body></html>
