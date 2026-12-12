@@ -16,6 +16,17 @@ def number(value):
         n=float(s)
         return n if n>0 else None
     except ValueError:return None
+def xml_date(root):
+    candidates=[]
+    for node in root.iter():
+        tag=str(node.tag).upper()
+        if "GUN" in tag or "TARIH" in tag or "DATE" in tag:
+            if node.text:candidates.append(node.text.strip())
+            candidates.extend(str(v).strip() for v in node.attrib.values())
+    for value in candidates:
+        match=re.search(r"(20\d{2}-\d{2}-\d{2}|\d{2}\.\d{2}\.\d{4}|\d{2}/\d{2}/20\d{2})",value)
+        if match:return match.group(1)
+    return None
 def main():
     try:old=json.loads(OUT.read_text(encoding="utf-8")).get("items",{})
     except Exception:old={}
