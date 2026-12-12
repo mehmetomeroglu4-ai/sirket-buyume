@@ -256,7 +256,11 @@ function renderStats() {
   const pcts = ROWS.map(r => r.pct)
     .filter(v => v != null && Math.abs(v) < 999)
     .sort((a, b) => a - b);
-  const median = pcts.length ? pcts[Math.floor(pcts.length / 2)] : null;
+  const median = pcts.length
+    ? (pcts.length % 2
+        ? pcts[(pcts.length - 1) / 2]
+        : (pcts[pcts.length / 2 - 1] + pcts[pcts.length / 2]) / 2)
+    : null;
   const fcfRows = ROWS.filter(r => r.fcf && r.fcf.fcf != null);
   const fcfPos = fcfRows.filter(r => r.fcf.fcf > 0).length;
 
@@ -292,7 +296,12 @@ function renderLeaders() {
     .sort((a, b) => b.rev.pct - a.rev.pct)
     .slice(0, 3);
 
-  const max = leaders.length ? leaders[0].rev.pct : 1;
+  if (!leaders.length) {
+    host.innerHTML = '<div class="community-preview-empty">Şu anda karşılaştırma ölçütlerini karşılayan gelir büyümesi verisi bulunmuyor.</div>';
+    return;
+  }
+
+  const max = leaders[0].rev.pct;
   host.innerHTML = leaders
     .map(
       r => `<button class="leader" data-ticker="${esc(r.ticker)}">
@@ -411,6 +420,17 @@ export function initCompaniesPage() {
       syncChips();
       renderTable();
     });
+  });
+
+  /* Klavye kısayolu: / tuşu aramaya odaklanır. Metin alanlarında normal yazımı engellemez. */
+  document.addEventListener('keydown', e => {
+    if (e.key !== '/' || e.altKey || e.ctrlKey || e.metaKey) return;
+    const target = e.target;
+    if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+    if (!tableSearch) return;
+    e.preventDefault();
+    tableSearch.focus();
+    tableSearch.select();
   });
 
   /* arama */
