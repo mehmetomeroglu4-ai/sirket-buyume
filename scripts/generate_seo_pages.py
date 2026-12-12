@@ -77,7 +77,14 @@ def render_company(row, updated):
     fcf_end = esc((row.get("fcf") or {}).get("end") or "—")
     quarter = row.get("q") or {}
     lastq = quarter.get("last") or {}
-    quarter_label = esc(lastq.get("q") or "—")
+    quarter_number = lastq.get("q")
+    fiscal_end = str(quarter.get("fyEnd") or lastq.get("end") or "")
+    fiscal_year = fiscal_end[:4] if re.match(r"^\d{4}-\d{2}-\d{2}$", fiscal_end) else ""
+    if quarter_number in (1, 2, 3, 4):
+        quarter_text = f"{fiscal_year} mali yılı {quarter_number}. çeyrek" if fiscal_year else f"{quarter_number}. çeyrek"
+    else:
+        quarter_text = "Dönem bilgisi bulunmuyor"
+    quarter_label = esc(quarter_text)
     quarter_value = money(lastq.get("val"))
     quarter_change = percent(lastq.get("pct"))
     canonical = SITE_URL + "sirket/" + slug + "/"
