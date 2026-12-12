@@ -4,16 +4,9 @@ import csv, datetime as dt, json, time, urllib.request, xml.etree.ElementTree as
 from pathlib import Path
 OUT=Path("docs/preview-sec/yeni/data/market-data.json")
 UA="FinSozlukMarketData/1.1 (+https://mehmetomeroglu4-ai.github.io/sirket-buyume/)"
-def get(url,timeout=60):
-    last=None
-    for attempt in range(3):
-        try:
-            req=urllib.request.Request(url,headers={"User-Agent":UA,"Accept":"*/*"})
-            with urllib.request.urlopen(req,timeout=timeout) as response:return response.read()
-        except Exception as exc:
-            last=exc
-            if attempt<2:time.sleep(2*(attempt+1))
-    raise last
+def get(url,timeout=22):
+    req=urllib.request.Request(url,headers={"User-Agent":UA,"Accept":"*/*"})
+    with urllib.request.urlopen(req,timeout=timeout) as response:return response.read()
 def number(value):
     if value is None:return None
     s=str(value).strip().replace(" ","")
