@@ -194,6 +194,10 @@ export function initCommunityPreview() {
   if (!host) return;
   const base = document.body.dataset.base || '';
   let requestId = 0;
+  const withTimeout = (promise, ms) => new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('İstek zaman aşımına uğradı')), ms);
+    promise.then(value => { clearTimeout(timer); resolve(value); }, error => { clearTimeout(timer); reject(error); });
+  });
 
   const renderPreview = rows => {
     if (!rows.length) {
@@ -217,7 +221,7 @@ export function initCommunityPreview() {
     const currentRequest = ++requestId;
     host.innerHTML = '<div class="community-preview-empty">Topluluk gönderileri yükleniyor…</div>';
     try {
-      const settings = await getSiteSettings().catch(() => ({}));
+      const settings = await withTimeout(getSiteSettings(), 6000).catch(() => ({}));
       if (currentRequest !== requestId) return;
       if (settings.member_only_community && !getUser()) {
         host.innerHTML = '<div class="community-preview-empty">Topluluk gönderileri yalnızca üyelere açıktır. <button class="btn ghost" id="previewLogin">Giriş yap</button></div>';
@@ -231,9 +235,12 @@ export function initCommunityPreview() {
         return;
       }
 
-      const { data, error } = await sb.from('topics')
-        .select('id,username,category,title,created_at,comments(count)')
-        .order('created_at', { ascending: false }).limit(2);
+      const { data, error } = await withTimeout(
+        sb.from('topics')
+          .select('id,username,category,title,created_at,comments(count)')
+          .order('created_at', { ascending: false }).limit(2),
+        12000
+      );
       if (currentRequest !== requestId) return;
       if (error) throw error;
       renderPreview(data || []);
