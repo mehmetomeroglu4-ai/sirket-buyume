@@ -3,7 +3,7 @@ name: Build SEC-only US list preview
 on:
   push:
     paths:
-      - ".github/workflows/build-sec-only-preview.yml"
+      - ".github/workflows/build-sec-preview.trigger"
   workflow_dispatch:
     inputs:
       limit:
@@ -13,6 +13,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: sec-only-preview-build
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -46,6 +50,29 @@ jobs:
           lim = int(os.environ.get("LIMIT") or 0) or None
           sec_only.main(out_dir="docs/preview-sec", template="preview-source/template_sec.html", limit=lim)
           PY
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check private history upload secret
+        id: storage_secret
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -n "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::SUPABASE_SERVICE_ROLE_KEY is missing; financial history remains at the last private sync."
+          fi
+      - name: Upload current catalog and history to private Supabase Storage
+        if: steps.storage_secret.outputs.present == 'true'
+        env:
+          SUPABASE_URL: https://hqiiirazqmqvromdahre.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/upload-financial-history.mjs
+      - name: Remove local history artifacts before public commit
+        run: rm -rf docs/preview-sec/history
       - name: Checkout SEO page generator
         uses: actions/checkout@v4
         with:
