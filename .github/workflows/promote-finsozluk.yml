@@ -1,10 +1,7 @@
 name: Promote FinSozluk preview to production
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'docs/preview-sec/yeni/**'
+  # Production promotion is intentionally manual to protect live-only fixes.
   workflow_dispatch:
 
 permissions:
