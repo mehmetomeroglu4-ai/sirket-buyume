@@ -1,0 +1,89 @@
+name: Promote FinSozluk preview to production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: promote-finsozluk-production
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message != 'Promote FinSozluk preview to production root'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Promote preview files and production SEO URLs
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+
+          docs = Path("docs")
+          source = docs / "preview-sec" / "yeni"
+          if not (source / "index.html").is_file():
+              raise SystemExit("Preview index.html is missing")
+          if not (source / "sitemap.xml").is_file():
+              raise SystemExit("Preview sitemap.xml is missing")
+
+          # Copy the complete tested preview to the GitHub Pages document root.
+          shutil.copytree(source, docs, dirs_exist_ok=True)
+
+          preview_url = "https://mehmetomeroglu4-ai.github.io/sirket-buyume/preview-sec/yeni/"
+          production_url = "https://mehmetomeroglu4-ai.github.io/sirket-buyume/"
+
+          changed = 0
+          for path in docs.rglob("*"):
+              if not path.is_file() or "preview-sec" in path.relative_to(docs).parts:
+                  continue
+              try:
+                  content = path.read_text(encoding="utf-8")
+              except (UnicodeDecodeError, OSError):
+                  continue
+              updated = content.replace(preview_url, production_url)
+              if updated != content:
+                  path.write_text(updated, encoding="utf-8")
+                  changed += 1
+
+          # Ensure robots.txt advertises the production sitemap.
+          robots = docs / "robots.txt"
+          robots.write_text(
+              "User-agent: *\nAllow: /\n\n"
+              f"Sitemap: {production_url}sitemap.xml\n",
+              encoding="utf-8"
+          )
+
+          # Fail closed if any canonical URL or sitemap entry still points at preview.
+          index = (docs / "index.html").read_text(encoding="utf-8")
+          sitemap = (docs / "sitemap.xml").read_text(encoding="utf-8")
+          if preview_url in index or preview_url in sitemap:
+              raise SystemExit("Preview URL remains in production homepage or sitemap")
+          if production_url not in index or production_url not in sitemap:
+              raise SystemExit("Production canonical or sitemap URL is missing")
+
+          company_pages = list((docs / "sirket").glob("*/index.html"))
+          if len(company_pages) < 450:
+              raise SystemExit(f"Expected at least 450 company SEO pages, found {len(company_pages)}")
+          print(f"Promoted {len(company_pages)} company SEO pages; rewrote {changed} files.")
+          PY
+
+      - name: Commit production site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          if git diff --cached --quiet; then
+            echo "Production root already matches preview."
+          else
+            git commit -m "Promote FinSozluk preview to production root"
+            git push
+          fi
