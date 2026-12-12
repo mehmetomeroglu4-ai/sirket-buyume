@@ -92,7 +92,7 @@ def render_company(row, updated):
     sec_link = f"https://www.sec.gov/edgar/browse/?CIK={cik}" if cik else "https://www.sec.gov/edgar/search/"
     return f"""<!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{name} ({ticker}) Finansal Verileri ve Net Kârı | FinSözlük</title>
+<title>{ticker} Finansal Verileri ve Net Kâr | FinSözlük</title>
 <meta name="description" content="{esc(description)}">
 <link rel="canonical" href="{canonical}">
 <meta property="og:type" content="article"><meta property="og:title" content="{name} ({ticker}) finansal verileri">
