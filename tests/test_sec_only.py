@@ -68,6 +68,14 @@ class SelectTop(unittest.TestCase):
         self.assertEqual([r["ttm"] for r in out], [20, 10, -2, -900])
 
 
+class FinancialSIC(unittest.TestCase):
+    def test_financial_sic_ranges(self):
+        for sic in (6021, 6022, 6141, 6211, 6311, 6331, 6411, 6712, 6799, "6021"):
+            self.assertTrue(so.is_financial_sic(sic), sic)
+        for sic in (1000, 2834, 3571, 7372, 679, None, "unknown"):
+            self.assertFalse(so.is_financial_sic(sic), sic)
+
+
 class Funds(unittest.TestCase):
     def test_fund_filter(self):
         for n in ("Spdr Gold Trust", "iShares Bitcoin Trust ETF", "United States Oil Fund, LP", "Sprott Physical Silver Trust"):
