@@ -25,7 +25,9 @@ function createBannerCard(banner, placement = banner.placement) {
   if (link) { media.href = link; media.target = '_blank'; media.rel = 'noopener sponsored'; }
   media.className = 'public-banner-media';
   const img = document.createElement('img');
-  img.src = image; img.alt = esc(banner.title || 'Reklam'); img.loading = 'lazy';
+  img.src = image; img.alt = esc(banner.title || 'Reklam'); img.decoding = 'async';
+  img.loading = placement === 'home_top' ? 'eager' : 'lazy';
+  if (placement === 'home_top') img.fetchPriority = 'high';
   media.append(img); card.append(media);
   const label = document.createElement('span');
   label.className = 'public-banner-label'; label.textContent = 'Sponsorlu';
@@ -98,7 +100,11 @@ function insertPlacementCarousel(placement, banners) {
     if(placement==='side_left')document.body.classList.add('has-side-banner-left');
     if(placement==='side_right')document.body.classList.add('has-side-banner-right');
   }
-  if (placement==='home_top' || placement==='glossary') host.insertBefore(wrap,host.children[1]||null);
+  if (placement === 'home_top') {
+    const reserve = host.querySelector(':scope > #homeBannerReserve');
+    if (reserve) reserve.replaceWith(wrap);
+    else host.insertBefore(wrap, host.children[1] || null);
+  } else if (placement === 'glossary') host.insertBefore(wrap,host.children[1]||null);
   else if (global) host.append(wrap);
   else host.prepend(wrap);
 }
@@ -126,16 +132,18 @@ export async function initPublicBanners() {
   if (!client) return;
   const settings = await getSiteSettings();
   if (settings.announcements_enabled) await insertAnnouncements(client);
-  if (!settings.banner_ads_enabled) return;
+  if (!settings.banner_ads_enabled) { document.getElementById('homeBannerReserve')?.remove(); return; }
   const { data, error } = await client
     .from('site_banners')
     .select('id,title,image_url,target_url,placement')
     .eq('is_active', true);
   if (error) {
+    document.getElementById('homeBannerReserve')?.remove();
     console.warn('Banner kayıtları alınamadı:', error.message);
     return;
   }
-  if (!data?.length) return;
+  if (!data?.length) { document.getElementById('homeBannerReserve')?.remove(); return; }
+  if (!data.some(b => b.placement === 'home_top')) document.getElementById('homeBannerReserve')?.remove();
   const placements = [...new Set(data.map(b => b.placement))];
   for (const placement of placements) {
     insertPlacementCarousel(placement, data.filter(b => b.placement === placement));
