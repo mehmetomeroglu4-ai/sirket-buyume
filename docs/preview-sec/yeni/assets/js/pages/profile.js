@@ -116,6 +116,11 @@ export function initProfilePage() {
               : 'Kullanıcı adı güncellenemedi. Lütfen tekrar deneyin.';
             return;
           }
+          // Veritabanı adı güncellendi; üst menü bu alanı Supabase oturum metadata'sından okur.
+          const metadataResult = await sb.auth.updateUser({ data: { username: nextUsername } });
+          if (metadataResult.error) {
+            console.warn('Kullanıcı adı oturum bilgisine aktarılamadı:', metadataResult.error);
+          }
         }
         const result = await sb.from('community_profiles')
           .update({ display_name: v.display_name.trim(), bio: v.bio.trim() })
