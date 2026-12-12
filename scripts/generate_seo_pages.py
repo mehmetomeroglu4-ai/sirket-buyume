@@ -88,7 +88,6 @@ def render_company(row, updated):
 <title>{name} ({ticker}) Finansal Verileri ve Net Kârı | FinSözlük</title>
 <meta name="description" content="{esc(description)}">
 <link rel="canonical" href="{canonical}">
-<meta name="robots" content="noindex,nofollow">
 <meta property="og:type" content="article"><meta property="og:title" content="{name} ({ticker}) finansal verileri">
 <meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{canonical}">
 <script type="application/ld+json">{{"@context":"https://schema.org","@type":"Dataset","name":"{name} ({ticker}) finansal verileri","description":"SEC EDGAR bildirimlerinden derlenen finansal göstergeler.","url":"{canonical}","dateModified":"{esc(updated)}","temporalCoverage":"{net_end}","isAccessibleForFree":true,"creator":{{"@type":"Organization","name":"FinSözlük"}}}}</script>
@@ -128,7 +127,7 @@ def render_directory(rows, updated):
     return f"""<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SEC Verisine Göre İlk 500 ABD Şirketi | FinSözlük</title>
 <meta name="description" content="SEC EDGAR verilerine göre net kârı en yüksek ilk 500 ABD şirketinin finansal sayfaları.">
-<link rel="canonical" href="{SITE_URL}sirketler/"><meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="{SITE_URL}sirketler/">
 <style>body{{margin:0;background:#0b1220;color:#edf3fb;font:16px/1.6 system-ui}}main{{max-width:960px;margin:auto;padding:30px 20px}}a{{color:#55b8ff}}li{{padding:8px 0;border-bottom:1px solid #26364d}}.muted{{color:#9aabc1}}</style></head>
 <body><main><a href="../index.html">← FinSözlük</a><h1>SEC Verisine Göre Net Kârı En Yüksek 500 ABD Şirketi</h1>
 <p class="muted">SEC EDGAR verileri · Net kâra göre azalan sıralama · Son güncelleme: {date_label(updated)}</p><ol>{''.join(links)}</ol>
