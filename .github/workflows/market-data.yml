@@ -36,7 +36,9 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
             cp "$snapshot" docs/preview-sec/yeni/data/market-data.json
-            git add docs/preview-sec/yeni/data/market-data.json
+            mkdir -p docs/data
+            cp "$snapshot" docs/data/market-data.json
+            git add docs/preview-sec/yeni/data/market-data.json docs/data/market-data.json
             if git diff --cached --quiet; then
               echo "Market snapshot is already current."
               exit 0
