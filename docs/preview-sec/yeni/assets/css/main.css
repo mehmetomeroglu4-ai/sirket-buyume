@@ -393,6 +393,9 @@
   .star-btn.on{opacity:1;color:var(--gold)}
   .star-btn.on svg{fill:currentColor}
 
+  .community-preview-empty{padding:12px;color:var(--muted);font-size:12px;line-height:1.55}
+  #fcfNote{margin:10px 0;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);font-size:12px;line-height:1.55}
+  #fcfNote[hidden]{display:none!important}
   .empty{display:none;padding:64px 20px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.6}
   .empty b{display:block;color:var(--ink);font-size:14px;margin-bottom:4px}
 
