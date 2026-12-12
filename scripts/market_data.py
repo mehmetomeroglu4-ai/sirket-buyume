@@ -1,48 +1,74 @@
 #!/usr/bin/env python3
-import csv,datetime as dt,json,urllib.request,xml.etree.ElementTree as ET
+"""Fetch dated official market observations for FinSozluk's public ticker."""
+import csv, datetime as dt, json, time, urllib.request, xml.etree.ElementTree as ET
 from pathlib import Path
 OUT=Path("docs/preview-sec/yeni/data/market-data.json")
-UA="FinSozlukMarketData/1.0"
-def get(url):
- r=urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":UA}),timeout=25);return r.read()
-def number(v):
- if not v:return None
- s=str(v).strip().replace(" ","")
- if "," in s:s=s.replace(".","").replace(",",".")
- try:
-  n=float(s);return n if n>0 else None
- except:return None
+UA="FinSozlukMarketData/1.1 (+https://mehmetomeroglu4-ai.github.io/sirket-buyume/)"
+def get(url,timeout=60):
+    last=None
+    for attempt in range(3):
+        try:
+            req=urllib.request.Request(url,headers={"User-Agent":UA,"Accept":"*/*"})
+            with urllib.request.urlopen(req,timeout=timeout) as response:return response.read()
+        except Exception as exc:
+            last=exc
+            if attempt<2:time.sleep(2*(attempt+1))
+    raise last
+def number(value):
+    if value is None:return None
+    s=str(value).strip().replace(" ","")
+    if not s:return None
+    if "," in s:s=s.replace(".","").replace(",",".")
+    try:
+        n=float(s)
+        return n if n>0 else None
+    except ValueError:return None
 def main():
- old={}
- try:old=json.loads(OUT.read_text()).get("items",{})
- except:pass
- items={}
- def put(k,label,v,unit,date,source,url,digits):
-  if v is not None:items[k]={"label":label,"value":v,"unit":unit,"date":date,"source":source,"url":url,"digits":digits}
- try:
-  root=ET.fromstring(get("https://www.tcmb.gov.tr/kurlar/today.xml"));date=root.attrib.get("Tarih",dt.date.today().isoformat())
-  for code,label in [("USD","USD/TRY"),("EUR","EUR/TRY"),("GBP","GBP/TRY")]:
-   node=root.find(".//Currency[@CurrencyCode='%s']"%code)
-   val=number(node.findtext("ForexSelling") if node is not None else None)
-   put(code,label,val,"TRY",date,"TCMB","https://www.tcmb.gov.tr/kurlar/today.xml",4)
- except Exception as e:print("TCMB:",e)
- try:
-  root=ET.fromstring(get("https://www.borsaistanbul.com/referans-fiyatlari.php?op=generateReferansFiyatlariXML"));date=root.findtext(".//IGE_GUN") or dt.date.today().isoformat()
-  for tag,key,label in [("altindeger","XAU","GRAM ALTIN"),("gumusdeger","XAG","GRAM GÜMÜŞ"),("platindeger","XPT","GRAM PLATİN"),("paladyumdeger","XPD","GRAM PALADYUM")]:
-   kg=number(root.findtext(".//"+tag));put(key,label,kg/1000 if kg else None,"TRY/gr",date,"Borsa İstanbul","https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",2)
- except Exception as e:print("BIST:",e)
- try:
-  rows=list(csv.DictReader(get("https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU,DCOILWTICO").decode("utf-8-sig").splitlines()))
-  for col,key,label in [("DCOILBRENTEU","BRENT","BRENT PETROL"),("DCOILWTICO","WTI","WTI PETROL")]:
-   found=next(((r["DATE"],number(r.get(col))) for r in reversed(rows) if number(r.get(col))),None)
-   if found:put(key,label,found[1],"USD/varil",found[0],"EIA · FRED","https://fred.stlouisfed.org/series/"+col,2)
- except Exception as e:print("EIA:",e)
- for k,v in old.items():
-  if k not in items:items[k]=v
- for k,v in items.items():
-  prev=old.get(k,{}).get("value");v["change"]=round(v["value"]-prev,8) if prev is not None else None
- OUT.parent.mkdir(parents=True,exist_ok=True)
- OUT.write_text(json.dumps({"updated_at":dt.datetime.now(dt.timezone.utc).isoformat(),"items":items},ensure_ascii=False,indent=2)+"\n")
- print("Market observations:",len(items))
- if not items:raise SystemExit("No observations")
+    try:old=json.loads(OUT.read_text(encoding="utf-8")).get("items",{})
+    except Exception:old={}
+    items={}
+    checked=dt.datetime.now(dt.timezone.utc).isoformat()
+    def put(key,label,value,unit,date,source,url,digits):
+        if value is not None:
+            items[key]={"label":label,"value":value,"unit":unit,"date":date,"source":source,"url":url,"digits":digits,"fetched_at":checked,"stale":False}
+    # TCMB daily indicative foreign-exchange rates.
+    try:
+        root=ET.fromstring(get("https://www.tcmb.gov.tr/kurlar/today.xml"))
+        date=root.attrib.get("Tarih") or dt.date.today().isoformat()
+        for code,label in [("USD","USD/TRY"),("EUR","EUR/TRY"),("GBP","GBP/TRY")]:
+            node=root.find(".//Currency[@CurrencyCode='%s']"%code)
+            value=number(node.findtext("ForexSelling") if node is not None else None)
+            put(code,label,value,"TRY",date,"TCMB","https://www.tcmb.gov.tr/kurlar/today.xml",4)
+    except Exception as exc:print("TCMB unavailable:",exc)
+    # Borsa Istanbul reference prices are TRY per kilogram; display the derived TRY/gram.
+    try:
+        root=ET.fromstring(get("https://www.borsaistanbul.com/referans-fiyatlari.php?op=generateReferansFiyatlariXML"))
+        date=root.findtext(".//IGE_GUN") or dt.date.today().isoformat()
+        for tag,key,label in [("altindeger","XAU","GRAM ALTIN"),("gumusdeger","XAG","GRAM GÜMÜŞ"),("platindeger","XPT","GRAM PLATİN"),("paladyumdeger","XPD","GRAM PALADYUM")]:
+            per_kg=number(root.findtext(".//"+tag))
+            put(key,label,per_kg/1000 if per_kg else None,"TRY/gr",date,"Borsa İstanbul","https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",2)
+    except Exception as exc:print("BIST unavailable:",exc)
+    # EIA daily spot series distributed by FRED. Fetch independently to avoid one slow series blocking the other.
+    for series,key,label in [("DCOILBRENTEU","BRENT","BRENT PETROL"),("DCOILWTICO","WTI","WTI PETROL")]:
+        try:
+            url="https://fred.stlouisfed.org/graph/fredgraph.csv?id="+series+"&cosd="+(dt.date.today()-dt.timedelta(days=120)).isoformat()
+            rows=list(csv.DictReader(get(url).decode("utf-8-sig").splitlines()))
+            found=next(((row.get("DATE"),number(row.get(series))) for row in reversed(rows) if number(row.get(series)) is not None),None)
+            if found:put(key,label,found[1],"USD/varil",found[0],"EIA · FRED","https://fred.stlouisfed.org/series/"+series,2)
+            else:print(series+": no recent observation")
+        except Exception as exc:print(series+" unavailable:",exc)
+    # Preserve outages transparently: old values keep their original observation date and are marked stale.
+    for key,entry in old.items():
+        if key not in items:
+            entry=dict(entry)
+            entry["stale"]=True
+            entry["change"]=None
+            items[key]=entry
+    for key,entry in items.items():
+        previous=old.get(key,{})
+        entry["change"]=round(entry["value"]-previous["value"],8) if not entry.get("stale") and previous.get("value") is not None else None
+    OUT.parent.mkdir(parents=True,exist_ok=True)
+    OUT.write_text(json.dumps({"updated_at":checked,"items":items},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print("Market observations:",len(items),"fresh:",sum(not v.get("stale") for v in items.values()))
+    if not items:raise SystemExit("No observations available")
 if __name__=="__main__":main()
