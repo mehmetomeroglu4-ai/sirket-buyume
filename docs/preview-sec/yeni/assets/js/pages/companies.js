@@ -30,6 +30,13 @@ function revenueValue(r) {
   return r.rev && !r.rev.stale ? r.rev.rev : null;
 }
 
+function growthHTML(value, trend) {
+  if (value != null) return chgHTML(value);
+  if (trend === 'lp') return '<span class="chg up">Zarardan kâra</span>';
+  if (trend === 'pl') return '<span class="chg down">Kârdan zarara</span>';
+  return chgHTML(null);
+}
+
 const TABS = {
   overview: {
     rows: () => ROWS,
@@ -38,7 +45,7 @@ const TABS = {
       { id: 'ttm', label: 'Net kâr (12A)', type: 'money', value: r => r.ttm, sortable: true },
       { id: 'rev', label: 'Gelir (12A)', type: 'money', value: revenueValue, sortable: true, cls: 'col-rev' },
       { id: 'fcf', label: 'FCF (12A)', type: 'money', value: fcfValue, sortable: true, cls: 'col-fcf' },
-      { id: 'pct', label: 'Değişim', type: 'chg', value: r => r.pct, sortable: true },
+      { id: 'pct', label: 'Değişim', type: 'chg', value: r => r.pct, trend: r => r.trend, sortable: true },
       { id: 'trend', label: 'Trend', type: 'spark', cls: 'col-trend' }
     ]
   },
@@ -47,9 +54,9 @@ const TABS = {
     sort: { key: 'last', dir: -1 },
     cols: [
       { id: 'last', label: 'Son çeyrek', type: 'money', value: r => r.q.last.val, sortable: true },
-      { id: 'lastPct', label: 'Çeyreklik değişim', type: 'chg', value: r => r.q.last.pct, sortable: true },
+      { id: 'lastPct', label: 'Çeyreklik değişim', type: 'chg', value: r => r.q.last.pct, trend: r => r.q.last.trend, sortable: true },
       { id: 'rev', label: 'Gelir (12A)', type: 'money', value: revenueValue, sortable: true, cls: 'col-rev' },
-      { id: 'fcf', label: 'FCF (12A)', type: 'money', value: r => (r.fcf ? r.fcf.fcf : null), sortable: true, cls: 'col-fcf' },
+      { id: 'fcf', label: 'FCF (12A)', type: 'money', value: fcfValue, sortable: true, cls: 'col-fcf' },
       { id: 'trend', label: 'Trend', type: 'spark', cls: 'col-trend' }
     ]
   },
@@ -61,6 +68,7 @@ const TABS = {
       { id: 'margin', label: 'FCF marjı', type: 'ratio', value: fcfMargin, sortable: true },
       { id: 'ocf', label: 'Nakit akışı', type: 'money', value: r => r.fcf.ocf, sortable: true, cls: 'col-rev' },
       { id: 'capex', label: 'Capex', type: 'money', value: r => r.fcf.capex, sortable: true, cls: 'col-fcf' },
+      { id: 'fcfChange', label: 'Yıllık değişim', type: 'chg', value: r => r.fcf.pct, trend: r => r.fcf.trend, sortable: true },
       { id: 'trend', label: 'Trend', type: 'spark', cls: 'col-trend' }
     ]
   }
@@ -201,7 +209,7 @@ function renderTable() {
       const cells = cols
         .map(c => {
           if (c.type === 'money') return `<td class="${c.cls || ''} value">${money(c.value(r))}</td>`;
-          if (c.type === 'chg') return `<td class="${c.cls || ''}">${chgHTML(c.value(r))}</td>`;
+          if (c.type === 'chg') return `<td class="${c.cls || ''}">${c.trend ? growthHTML(c.value(r), c.trend(r)) : chgHTML(c.value(r))}</td>`;
           if (c.type === 'ratio') return `<td class="${c.cls || ''} value">${ratio(c.value(r))}</td>`;
           if (c.type === 'spark') return `<td class="${c.cls || ''}">${sparkline(r)}</td>`;
           return `<td class="${c.cls || ''}"></td>`;
@@ -269,7 +277,7 @@ function renderStats() {
   const ttms = ROWS.map(r => r.ttm).filter(v => v != null);
   const total = ttms.reduce((a, b) => a + b, 0);
   const pcts = ROWS.map(r => r.pct)
-    .filter(v => v != null && Math.abs(v) < 999)
+    .filter((v, i) => v != null && Math.abs(v) < 999 && !ROWS[i].stale)
     .sort((a, b) => a - b);
   const median = pcts.length
     ? (pcts.length % 2
