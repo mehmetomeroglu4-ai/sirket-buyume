@@ -30,6 +30,12 @@ function revenueValue(r) {
   return r.rev && !r.rev.stale ? r.rev.rev : null;
 }
 
+function safeFcfMargin(r) {
+  return r.fcf && !r.fcf.stale && r.rev && !r.rev.stale && r.rev.rev
+    ? (r.fcf.fcf / r.rev.rev) * 100
+    : null;
+}
+
 function growthHTML(value, trend) {
   if (value != null) return chgHTML(value);
   if (trend === 'lp') return '<span class="chg up">Zarardan kâra</span>';
@@ -65,7 +71,7 @@ const TABS = {
     sort: { key: 'fcfv', dir: -1 },
     cols: [
       { id: 'fcfv', label: 'FCF (12A)', type: 'money', value: r => r.fcf.fcf, sortable: true },
-      { id: 'margin', label: 'FCF marjı', type: 'ratio', value: fcfMargin, sortable: true },
+      { id: 'margin', label: 'FCF marjı', type: 'ratio', value: safeFcfMargin, sortable: true },
       { id: 'ocf', label: 'Nakit akışı', type: 'money', value: r => r.fcf.ocf, sortable: true, cls: 'col-rev' },
       { id: 'capex', label: 'Capex', type: 'money', value: r => r.fcf.capex, sortable: true, cls: 'col-fcf' },
       { id: 'fcfChange', label: 'Yıllık değişim', type: 'chg', value: r => r.fcf.pct, trend: r => r.fcf.trend, sortable: true },
