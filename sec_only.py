@@ -155,6 +155,7 @@ def collect(prior_year=2025, workers=4, limit=None, top=3510, log=print, history
         if row:
             # SIC kodu şirketin SEC submissions kaydından alınır; ad eşleştirmesine göre daha güvenilirdir.
             try:
+                _throttle()
                 submission = sec.get_json(f"{sec.BASE}/submissions/CIK{info['cik']}.json")
                 row["sic"] = submission.get("sic")
                 row["sicDescription"] = submission.get("sicDescription")
