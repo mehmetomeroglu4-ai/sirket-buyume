@@ -1,0 +1,25 @@
+name: Preview static-site load test
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/loadtest-preview.js"
+      - ".github/workflows/load-test-preview.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  k6-load-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Run staged k6 load test against preview only
+        uses: grafana/k6-action@v0.3.1
+        with:
+          filename: scripts/loadtest-preview.js
+        env:
+          BASE_URL: https://mehmetomeroglu4-ai.github.io/sirket-buyume/preview-sec/yeni
