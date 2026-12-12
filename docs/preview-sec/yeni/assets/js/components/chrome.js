@@ -116,6 +116,7 @@ function footerHTML(base) {
       <a href="${base}financial-history.html">Finansal Geçmiş</a>
       <a href="https://www.sec.gov/edgar" target="_blank" rel="noopener">SEC EDGAR</a>
       <span>Yatırım tavsiyesi değildir</span>
+      <span>Özgün içerikler: <a href="https://creativecommons.org/licenses/by/4.0/deed.tr" target="_blank" rel="license noopener">CC BY 4.0</a> · SEC ve üçüncü taraf içerikler hariçtir</span>
     </div>
   </footer>
 </div>`;
