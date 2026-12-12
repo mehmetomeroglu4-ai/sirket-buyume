@@ -4,7 +4,7 @@ import { esc, tile } from '../core/format.js';
 import { openCompanyDrawer } from '../components/drawer.js';
 import { getClient, getUser, onUser, ready, openAuthModal } from '../core/auth.js?v=20261212-10';
 import { showToast } from '../components/toast.js';
-import { getSiteSettings } from '../core/site-settings.js?v=20261212-5';
+import { getSiteSettings } from '../core/site-settings.js?v=20261212-6';
 import { ago, initialsOf, tickersIn, openCommunityReport } from './community.js';
 
 function bindTickers(scope) {
