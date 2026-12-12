@@ -270,6 +270,9 @@ function renderStats() {
   };
 
   setText('statCompanies', ROWS.length.toLocaleString('tr-TR'));
+  setText('tabOverviewCount', ROWS.length.toLocaleString('tr-TR'));
+  setText('tabQuarterlyCount', ROWS.filter(r => r.q && r.q.last && r.q.last.val != null).length.toLocaleString('tr-TR'));
+  setText('tabFcfCount', fcfRows.length.toLocaleString('tr-TR'));
   setText('statScanned', (STATS.total || 0).toLocaleString('tr-TR'));
   setText('statTotal', money(total));
   setText('statMedian', pct(median));
