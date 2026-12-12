@@ -174,18 +174,10 @@ def collect(prior_year=2025, workers=4, limit=None, top=3510, log=print, history
                 row["q"] = None
                 log(f"  {info['ticker']} çeyreklik: {e}")
         if row:
-            # SIC kodu şirketin SEC submissions kaydından alınır; ad eşleştirmesine göre daha güvenilirdir.
-            try:
-                _throttle()
-                submission = sec.get_json(f"{sec.BASE}/submissions/CIK{info['cik']}.json")
-                row["sic"] = submission.get("sic")
-                row["sicDescription"] = submission.get("sicDescription")
-            except Exception as e:  # noqa: BLE001
-                row["sic"] = None
-                row["sicDescription"] = None
-                log(f"  {info['ticker']} SIC bilgisi alınamadı: {e}")
+            # Ön eleme: isimden açıkça finans şirketi olanları FCF dışında tut.
+            # Kalanların SIC doğrulaması top-N seçiminden sonra yapılır.
             row["fcf"] = None
-            if not is_financial_sic(row.get("sic")) and not secf.is_financial_like(row["name"]):
+            if not secf.is_financial_like(row["name"]):
                 try:
                     row["fcf"] = secf.analyze_fcf(payload, prior_year=prior_year)
                 except Exception as e:  # noqa: BLE001
@@ -226,6 +218,26 @@ def collect(prior_year=2025, workers=4, limit=None, top=3510, log=print, history
     kept = [r for r in rows if not is_fund_like(r["name"])]
     stats["excluded_funds"] = len(rows) - len(kept)
     rows = select_top(kept, top)
+
+    # SIC sorgusunu yalnızca yayımlanacak top-N şirket için yap; tam kataloğun
+    # her satırına fazladan SEC isteği atıp derlemeyi gereksiz yere uzatma.
+    def attach_sic(row):
+        try:
+            _throttle()
+            submission = sec.get_json(f"{sec.BASE}/submissions/CIK{row['cik']}.json")
+            row["sic"] = submission.get("sic")
+            row["sicDescription"] = submission.get("sicDescription")
+        except Exception as e:  # noqa: BLE001
+            row["sic"] = None
+            row["sicDescription"] = None
+            log(f"  {row['ticker']} SIC bilgisi alınamadı: {e}")
+        if is_financial_sic(row.get("sic")):
+            row["fcf"] = None
+        return row
+
+    with ThreadPoolExecutor(workers) as ex:
+        rows = list(ex.map(attach_sic, rows))
+
     from datetime import date as _date
     for r in rows:  # çeyreklik veri yıllıktan çok eskiyse (yarıyıllık raporlayanlar) gösterme
         q = r.get("q")
