@@ -135,22 +135,11 @@ def render_directory(rows, updated):
 <p>Veri kaynağı SEC EDGAR'dır. Bu içerik yatırım tavsiyesi değildir; veriler hata veya gecikme içerebilir.</p></main></body></html>"""
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--input", required=True)
-    parser.add_argument("--site-dir", required=True)
-    parser.add_argument("--limit", type=int, default=500)
-    args = parser.parse_args()
-    with open(args.input, encoding="utf-8") as f:
-        payload = json.load(f)
-    source_rows = payload.get("rows") or []
-    if not source_rows:
-        raise SystemExit("SEC veri dosyasında şirket satırı bulunamadı; SEO sayfaları üretilmedi.")
-
-    # Yalnızca SEC kimliği ve net kârı bulunan gerçek şirketleri al.
-    # Ticker ve CIK tekrarları statik sayfa/sitemap çakışmasına yol açmamalı.
+def select_seo_rows(source_rows, limit):
+    """SEC kimliği/net kârı doğrulanmış benzersiz şirketleri net kâra göre seç."""
     rows, seen_tickers, seen_ciks = [], set(), set()
-    for row in source_rows:
+    for source in source_rows or []:
+        row = dict(source)
         ticker = str(row.get("ticker") or "").strip().upper()
         cik = re.sub(r"\D", "", str(row.get("cik") or "")).zfill(10)
         try:
@@ -165,15 +154,30 @@ def main():
         rows.append(row)
         seen_tickers.add(ticker)
         seen_ciks.add(cik)
-
-    # Ana liste SEC net kârına göre azalan sıralıdır; burada da açıkça garanti et.
     rows.sort(key=lambda row: row["ttm"], reverse=True)
-    limit = max(1, args.limit)
+    limit = max(1, int(limit))
     if len(rows) < limit:
-        raise SystemExit(
+        raise ValueError(
             f"Yalnızca {len(rows)} geçerli SEC şirketi bulundu; istenen {limit} sayfa üretilemedi."
         )
-    rows = rows[:limit]
+    return rows[:limit]
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", required=True)
+    parser.add_argument("--site-dir", required=True)
+    parser.add_argument("--limit", type=int, default=500)
+    args = parser.parse_args()
+    with open(args.input, encoding="utf-8") as f:
+        payload = json.load(f)
+    source_rows = payload.get("rows") or []
+    if not source_rows:
+        raise SystemExit("SEC veri dosyasında şirket satırı bulunamadı; SEO sayfaları üretilmedi.")
+    try:
+        rows = select_seo_rows(source_rows, args.limit)
+    except ValueError as exc:
+        raise SystemExit(str(exc))
     updated = payload.get("updated") or datetime.now(timezone.utc).isoformat()
     company_root = os.path.join(args.site_dir, "sirket")
     os.makedirs(company_root, exist_ok=True)
