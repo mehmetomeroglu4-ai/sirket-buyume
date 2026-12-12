@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fetch dated official market observations for FinSozluk's public ticker."""
-import csv, datetime as dt, json, time, urllib.request, xml.etree.ElementTree as ET
+import csv, datetime as dt, json, re, urllib.request, xml.etree.ElementTree as ET
 from pathlib import Path
 OUT=Path("docs/preview-sec/yeni/data/market-data.json")
 UA="FinSozlukMarketData/1.1 (+https://mehmetomeroglu4-ai.github.io/sirket-buyume/)"
@@ -36,7 +36,7 @@ def main():
     # Borsa Istanbul reference prices are TRY per kilogram; display the derived TRY/gram.
     try:
         root=ET.fromstring(get("https://www.borsaistanbul.com/referans-fiyatlari.php?op=generateReferansFiyatlariXML"))
-        date=root.findtext(".//IGE_GUN") or dt.date.today().isoformat()
+        date=xml_date(root)
         for tag,key,label in [("altindeger","XAU","GRAM ALTIN"),("gumusdeger","XAG","GRAM GÜMÜŞ"),("platindeger","XPT","GRAM PLATİN"),("paladyumdeger","XPD","GRAM PALADYUM")]:
             per_kg=number(root.findtext(".//"+tag))
             put(key,label,per_kg/1000 if per_kg else None,"TRY/gr",date,"Borsa İstanbul","https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",2)
@@ -46,7 +46,7 @@ def main():
         try:
             url="https://fred.stlouisfed.org/graph/fredgraph.csv?id="+series+"&cosd="+(dt.date.today()-dt.timedelta(days=120)).isoformat()
             rows=list(csv.DictReader(get(url).decode("utf-8-sig").splitlines()))
-            found=next(((row.get("DATE"),number(row.get(series))) for row in reversed(rows) if number(row.get(series)) is not None),None)
+            found=next(((row.get("DATE") or row.get("observation_date"),number(row.get(series))) for row in reversed(rows) if number(row.get(series)) is not None),None)
             if found:put(key,label,found[1],"USD/varil",found[0],"EIA · FRED","https://fred.stlouisfed.org/series/"+series,2)
             else:print(series+": no recent observation")
         except Exception as exc:print(series+" unavailable:",exc)
