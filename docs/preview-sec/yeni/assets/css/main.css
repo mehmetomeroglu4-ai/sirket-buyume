@@ -18,3 +18,13 @@
 }
 .header-tools .lang-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--surface-2,rgba(85,184,255,.08))}
 
+
+/* SEO content and reserved banner space */
+.home-banner-reserve{height:clamp(112px,14vw,168px);width:100%}
+.seo-content{max-width:1100px;margin:36px auto 28px;padding:24px 28px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text);line-height:1.75}
+.seo-content h2{margin:0 0 12px;font-size:clamp(20px,2.4vw,26px)}
+.seo-content h3{margin:22px 0 6px;font-size:17px}
+.seo-content p{max-width:900px;color:var(--muted);margin:8px 0}
+.seo-content a{color:var(--accent,var(--brand));text-decoration:underline;text-underline-offset:3px}
+.seo-content .seo-disclaimer{font-size:13px;margin-top:18px}
+@media(max-width:640px){.seo-content{margin:24px 0;padding:18px 16px}.home-banner-reserve{height:108px}}
