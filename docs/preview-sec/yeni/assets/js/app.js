@@ -2,7 +2,7 @@ import { initAuth } from './core/auth.js?v=20261212-10';
 import { mountChrome } from './components/chrome.js?v=20261212-22';
 import { mountToast } from './components/toast.js';
 import { mountDrawer } from './components/drawer.js?v=20261212-2';
-import { initCompaniesPage } from './pages/companies.js?v=20261212-audit7';
+import { initCompaniesPage } from './pages/companies.js?v=20261212-audit8';
 import { initMarketsPage } from './pages/markets.js';
 import { initGlossaryPage } from './pages/glossary.js?v=20261212-5';
 import { initTermPage } from './pages/term.js';
