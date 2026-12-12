@@ -180,7 +180,12 @@ def main():
     updated = payload.get("updated") or datetime.now(timezone.utc).isoformat()
     company_root = os.path.join(args.site_dir, "sirket")
     os.makedirs(company_root, exist_ok=True)
-    urls = [SITE_URL]
+    # Public, useful landing pages: keep member-only/admin pages out of the sitemap.
+    urls = [
+        SITE_URL,
+        SITE_URL + "piyasalar/",
+        SITE_URL + "sozluk/",
+    ]
     for row in rows:
         slug = safe_ticker(row.get("ticker"))
         if not slug:
@@ -195,7 +200,6 @@ def main():
     with open(os.path.join(directory, "index.html"), "w", encoding="utf-8") as f:
         f.write(render_directory(rows, updated))
     urls.append(SITE_URL + "sirketler/")
-    urls.append(SITE_URL + "sozluk/index.html")
     sitemap = Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     for url in urls:
         item = SubElement(sitemap, "url")
