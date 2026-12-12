@@ -169,7 +169,11 @@ function mountMarketTicker() {
       label.textContent = item.label;
       const value = document.createElement('strong');
       value.textContent = fmt(item.value, item.digits || 2) + (item.unit === 'TRY/gr' ? ' ₺' : item.unit === 'USD/varil' ? ' $' : '');
-      link.append(label, value);\n      const date = document.createElement('small');\n      date.className = item.stale ? 'market-date market-stale' : 'market-date';\n      date.textContent = (item.stale ? 'ESKİ · ' : '') + String(item.date || '');\n      link.append(date);
+      link.append(label, value);
+      const date = document.createElement('small');
+      date.className = item.stale ? 'market-date market-stale' : 'market-date';
+      date.textContent = (item.stale ? 'ESKİ · ' : '') + String(item.date || '');
+      link.append(date);
       if (item.change !== null && item.change !== undefined && item.change !== 0) {
         const delta = document.createElement('small');
         delta.className = item.change > 0 ? 'market-up' : 'market-down';
