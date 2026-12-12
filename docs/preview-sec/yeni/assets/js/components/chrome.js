@@ -69,6 +69,10 @@ function headerHTML(base, page) {
             <span class="avatar sm" id="amAvatar">?</span>
             <div><b id="amName">—</b><span id="amEmail"></span></div>
           </div>
+          <a role="menuitem" id="amProfile" href="${base}topluluk/profil.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.5 3.4-5.2 7-5.2s6.2 1.7 7 5.2"/></svg>
+            Profilim
+          </a>
           <a role="menuitem" href="${base}index.html?filter=favs">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8L3.5 9.7l5.9-.9z"/></svg>
             Favorilerim <span class="am-count" id="amFavCount">0</span>
