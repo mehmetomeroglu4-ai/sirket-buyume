@@ -26,13 +26,17 @@ function fcfValue(r) {
   return isFinancialCompany(r) || !r.fcf ? null : r.fcf.fcf;
 }
 
+function revenueValue(r) {
+  return r.rev && !r.rev.stale ? r.rev.rev : null;
+}
+
 const TABS = {
   overview: {
     rows: () => ROWS,
     sort: { key: 'ttm', dir: -1 },
     cols: [
       { id: 'ttm', label: 'Net kâr (12A)', type: 'money', value: r => r.ttm, sortable: true },
-      { id: 'rev', label: 'Gelir (12A)', type: 'money', value: r => (r.rev ? r.rev.rev : null), sortable: true, cls: 'col-rev' },
+      { id: 'rev', label: 'Gelir (12A)', type: 'money', value: revenueValue, sortable: true, cls: 'col-rev' },
       { id: 'fcf', label: 'FCF (12A)', type: 'money', value: fcfValue, sortable: true, cls: 'col-fcf' },
       { id: 'pct', label: 'Değişim', type: 'chg', value: r => r.pct, sortable: true },
       { id: 'trend', label: 'Trend', type: 'spark', cls: 'col-trend' }
@@ -44,7 +48,7 @@ const TABS = {
     cols: [
       { id: 'last', label: 'Son çeyrek', type: 'money', value: r => r.q.last.val, sortable: true },
       { id: 'lastPct', label: 'Çeyreklik değişim', type: 'chg', value: r => r.q.last.pct, sortable: true },
-      { id: 'rev', label: 'Gelir (12A)', type: 'money', value: r => (r.rev ? r.rev.rev : null), sortable: true, cls: 'col-rev' },
+      { id: 'rev', label: 'Gelir (12A)', type: 'money', value: revenueValue, sortable: true, cls: 'col-rev' },
       { id: 'fcf', label: 'FCF (12A)', type: 'money', value: r => (r.fcf ? r.fcf.fcf : null), sortable: true, cls: 'col-fcf' },
       { id: 'trend', label: 'Trend', type: 'spark', cls: 'col-trend' }
     ]
@@ -359,7 +363,7 @@ function exportCSV() {
         r.country,
         r.ttm ?? '',
         r.pct ?? '',
-        r.rev ? r.rev.rev ?? '' : '',
+        revenueValue(r) ?? '',
         !isFinancialCompany(r) && r.fcf ? r.fcf.fcf ?? '' : ''
       ]
         .map(x => `"${String(x).replace(/"/g, '""')}"`)
