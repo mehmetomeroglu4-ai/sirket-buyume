@@ -2,7 +2,7 @@
  * Canlı veri: ../data.json (SEC EDGAR derlemesi) → uygulama satırları.
  * Eski kompakt biçim (FIN_DATA) yalnızca yedek olarak desteklenir.
  */
-const DATA_URL = new URL('../../../../data.json', import.meta.url);
+const DATA_URL = new URL('../../../data.json', import.meta.url);
 
 const r1 = v => (v == null ? null : Math.round(v * 10) / 10);
 
@@ -16,23 +16,26 @@ function fromLive(j) {
       t: r.ticker,
       c: r.country,
       k: r.cik,
+      sic: r.sic ?? null,
+      sicDescription: r.sicDescription ?? null,
       v: r.ttm,
       p: r1(r.pct),
+      tr: r.trend || null,
       e: r.ttmEnd,
       s: !!r.stale,
       r: r.rank,
       hk: r.historyAvailable ? r.historyKey : null,
       q: r.q
         ? {
-            l: r.q.last ? [r.q.last.q, r.q.last.val, r1(r.q.last.pct)] : null,
-            a: (r.q.quarters || []).map(x => [x.q, x.val, r1(x.pct)])
+            l: r.q.last ? [r.q.last.q, r.q.last.val, r1(r.q.last.pct), r.q.last.trend || null] : null,
+            a: (r.q.quarters || []).map(x => [x.q, x.val, r1(x.pct), x.trend || null])
           }
         : null,
       rv: r.rev
-        ? { v: r.rev.rev, p: r1(r.rev.pct), om: r.rev.om, nm: r.rev.nm, e: r.rev.end }
+        ? { v: r.rev.rev, p: r1(r.rev.pct), om: r.rev.om, nm: r.rev.nm, e: r.rev.end, stale: !!r.rev.stale }
         : null,
       fc: r.fcf
-        ? { v: r.fcf.fcf, p: r1(r.fcf.pct), o: r.fcf.ocf, c: r.fcf.capex, e: r.fcf.end }
+        ? { v: r.fcf.fcf, p: r1(r.fcf.pct), tr: r.fcf.trend || null, o: r.fcf.ocf, c: r.fcf.capex, e: r.fcf.end, stale: !!r.fcf.stale }
         : null
     }))
   };
@@ -58,23 +61,26 @@ export const ROWS = (DATA.rows || []).map(r => ({
   ticker: r.t || '—',
   country: r.c || '—',
   cik: r.k || '',
+  sic: r.sic == null ? null : Number(r.sic),
+  sicDescription: r.sicDescription || '',
   historyKey: r.hk || null,
   ttm: r.v,
   pct: r.p,
+  trend: r.tr || null,
   end: r.e,
   stale: !!r.s,
   rank: r.r,
   q: r.q
     ? {
-        last: r.q.l ? { q: r.q.l[0], val: r.q.l[1], pct: r.q.l[2] } : null,
-        quarters: (r.q.a || []).map(x => ({ q: x[0], val: x[1], pct: x[2] }))
+        last: r.q.l ? { q: r.q.l[0], val: r.q.l[1], pct: r.q.l[2], trend: r.q.l[3] || null } : null,
+        quarters: (r.q.a || []).map(x => ({ q: x[0], val: x[1], pct: x[2], trend: x[3] || null }))
       }
     : null,
   rev: r.rv
-    ? { rev: r.rv.v, pct: r.rv.p, om: r.rv.om, nm: r.rv.nm, end: r.rv.e }
+    ? { rev: r.rv.v, pct: r.rv.p, om: r.rv.om, nm: r.rv.nm, end: r.rv.e, stale: !!r.rv.stale }
     : null,
   fcf: r.fc
-    ? { fcf: r.fc.v, pct: r.fc.p, ocf: r.fc.o, capex: r.fc.c, end: r.fc.e }
+    ? { fcf: r.fc.v, pct: r.fc.p, trend: r.fc.tr || null, ocf: r.fc.o, capex: r.fc.c, end: r.fc.e, stale: !!r.fc.stale }
     : null
 }));
 

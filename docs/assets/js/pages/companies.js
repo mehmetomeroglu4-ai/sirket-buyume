@@ -1,4 +1,4 @@
-import { ROWS, STATS, UPDATED } from '../data/rows.js';
+import { ROWS, STATS, UPDATED } from '../data/rows.js?v=20261212-audit6';
 import {
   $,
   $$,
@@ -17,19 +17,30 @@ import { openCompanyDrawer } from '../components/drawer.js';
 import { attachSuggest } from '../components/search.js';
 import { showToast } from '../components/toast.js';
 
-// 0-based IDs match the T(...) order in sozluk/index.html.
-// Market Cap maps to #t0; the current SEC company table has no Market Cap column.
-const GLOSSARY_TERMS = {
-  0: 'Piyasa Değeri', 18: 'Hasılat (Gelir)', 30: 'Net Kâr',
-  36: 'FCF Marjı', 51: 'İşletme Nakit Akışı', 52: 'Yatırım Harcamaları',
-  53: 'Serbest Nakit Akışı', 67: 'Yıllık Bazda Değişim',
-  68: 'Çeyreklik Bazda Değişim', 70: 'Son 12 Ay', 71: 'En Son Çeyrek'
-};
-function glossaryHelp(ids = []) {
-  return ids.map(id => {
-    const label = GLOSSARY_TERMS[id];
-    return label ? `<a class="th-help" href="sozluk/index.html#t${id}" title="${label} sözlüğünü aç" aria-label="${label} sözlük tanımını aç" onclick="event.stopPropagation()">?</a>` : '';
-  }).join('');
+function isFinancialCompany(r) {
+  if (Number.isFinite(r.sic)) return r.sic >= 6000 && r.sic <= 6799;
+  return /Bancorp|Bancshares|\bBanc\b|\bBank|Insurance|Assurance|Mortgage|Savings|Lending|Financial/i.test(r.name || '');
+}
+
+function fcfValue(r) {
+  return isFinancialCompany(r) || !r.fcf || r.fcf.stale ? null : r.fcf.fcf;
+}
+
+function revenueValue(r) {
+  return r.rev && !r.rev.stale ? r.rev.rev : null;
+}
+
+function safeFcfMargin(r) {
+  return r.fcf && !r.fcf.stale && r.rev && !r.rev.stale && r.rev.rev
+    ? (r.fcf.fcf / r.rev.rev) * 100
+    : null;
+}
+
+function growthHTML(value, trend) {
+  if (value != null) return chgHTML(value);
+  if (trend === 'lp') return '<span class="chg up">Zarardan kâra</span>';
+  if (trend === 'pl') return '<span class="chg down">Kârdan zarara</span>';
+  return chgHTML(null);
 }
 
 const TABS = {
@@ -37,10 +48,10 @@ const TABS = {
     rows: () => ROWS,
     sort: { key: 'ttm', dir: -1 },
     cols: [
-      { id: 'ttm', label: 'Net kâr (12A)', help: [30, 70], type: 'money', value: r => r.ttm, sortable: true },
-      { id: 'rev', label: 'Gelir (12A)', help: [18, 70], type: 'money', value: r => (r.rev ? r.rev.rev : null), sortable: true, cls: 'col-rev' },
-      { id: 'fcf', label: 'FCF (12A)', help: [53, 70], type: 'money', value: r => (r.fcf ? r.fcf.fcf : null), sortable: true, cls: 'col-fcf' },
-      { id: 'pct', label: 'Değişim', help: [67], type: 'chg', value: r => r.pct, sortable: true },
+      { id: 'ttm', label: 'Net kâr (12A)', type: 'money', value: r => r.ttm, sortable: true },
+      { id: 'rev', label: 'Gelir (12A)', type: 'money', value: revenueValue, sortable: true, cls: 'col-rev' },
+      { id: 'fcf', label: 'FCF (12A)', type: 'money', value: fcfValue, sortable: true, cls: 'col-fcf' },
+      { id: 'pct', label: 'Değişim', type: 'chg', value: r => r.pct, trend: r => r.trend, sortable: true },
       { id: 'trend', label: 'Trend', type: 'spark', cls: 'col-trend' }
     ]
   },
@@ -48,21 +59,22 @@ const TABS = {
     rows: () => ROWS.filter(r => r.q && r.q.last && r.q.last.val != null),
     sort: { key: 'last', dir: -1 },
     cols: [
-      { id: 'last', label: 'Son çeyrek', help: [71], type: 'money', value: r => r.q.last.val, sortable: true },
-      { id: 'lastPct', label: 'Çeyreklik değişim', help: [68], type: 'chg', value: r => r.q.last.pct, sortable: true },
-      { id: 'rev', label: 'Gelir (12A)', help: [18, 70], type: 'money', value: r => (r.rev ? r.rev.rev : null), sortable: true, cls: 'col-rev' },
-      { id: 'fcf', label: 'FCF (12A)', help: [53, 70], type: 'money', value: r => (r.fcf ? r.fcf.fcf : null), sortable: true, cls: 'col-fcf' },
+      { id: 'last', label: 'Son çeyrek', type: 'money', value: r => r.q.last.val, sortable: true },
+      { id: 'lastPct', label: 'Çeyreklik değişim', type: 'chg', value: r => r.q.last.pct, trend: r => r.q.last.trend, sortable: true },
+      { id: 'rev', label: 'Gelir (12A)', type: 'money', value: revenueValue, sortable: true, cls: 'col-rev' },
+      { id: 'fcf', label: 'FCF (12A)', type: 'money', value: fcfValue, sortable: true, cls: 'col-fcf' },
       { id: 'trend', label: 'Trend', type: 'spark', cls: 'col-trend' }
     ]
   },
   fcf: {
-    rows: () => ROWS.filter(r => r.fcf && r.fcf.fcf != null),
+    rows: () => ROWS.filter(r => !isFinancialCompany(r) && r.fcf && !r.fcf.stale && r.fcf.fcf != null),
     sort: { key: 'fcfv', dir: -1 },
     cols: [
-      { id: 'fcfv', label: 'FCF (12A)', help: [53, 70], type: 'money', value: r => r.fcf.fcf, sortable: true },
-      { id: 'margin', label: 'FCF marjı', help: [36], type: 'ratio', value: fcfMargin, sortable: true },
-      { id: 'ocf', label: 'Nakit akışı', help: [51], type: 'money', value: r => r.fcf.ocf, sortable: true, cls: 'col-rev' },
-      { id: 'capex', label: 'Capex', help: [52], type: 'money', value: r => r.fcf.capex, sortable: true, cls: 'col-fcf' },
+      { id: 'fcfv', label: 'FCF (12A)', type: 'money', value: r => r.fcf.fcf, sortable: true },
+      { id: 'margin', label: 'FCF marjı', type: 'ratio', value: safeFcfMargin, sortable: true },
+      { id: 'ocf', label: 'Nakit akışı', type: 'money', value: r => r.fcf.ocf, sortable: true, cls: 'col-rev' },
+      { id: 'capex', label: 'Capex', type: 'money', value: r => r.fcf.capex, sortable: true, cls: 'col-fcf' },
+      { id: 'fcfChange', label: 'Yıllık değişim', type: 'chg', value: r => r.fcf.pct, trend: r => r.fcf.trend, sortable: true },
       { id: 'trend', label: 'Trend', type: 'spark', cls: 'col-trend' }
     ]
   }
@@ -92,7 +104,7 @@ function getFiltered() {
 
   if (state.filter === 'profit') arr = arr.filter(r => r.ttm > 0);
   else if (state.filter === 'loss') arr = arr.filter(r => r.ttm < 0);
-  else if (state.filter === 'fcf') arr = arr.filter(r => r.fcf && r.fcf.fcf > 0);
+  else if (state.filter === 'fcf') arr = arr.filter(r => !isFinancialCompany(r) && r.fcf && r.fcf.fcf > 0);
   else if (state.filter === 'favs') arr = arr.filter(r => state.favs.has(r.ticker));
 
   if (state.q) {
@@ -144,7 +156,7 @@ function sparkline(r) {
 
   let v = r.pct;
   if (state.tab === 'quarterly') v = r.q && r.q.last ? r.q.last.pct : null;
-  if (state.tab === 'fcf') v = r.fcf ? r.fcf.pct : null;
+  if (state.tab === 'fcf') v = !isFinancialCompany(r) && r.fcf ? r.fcf.pct : null;
   const up = dir(v) !== 'down';
 
   return `<svg class="spark ${up ? '' : 'down'}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
@@ -155,6 +167,8 @@ function sparkline(r) {
 }
 
 function renderTable() {
+  const note = document.getElementById('fcfNote');
+  if (note) note.hidden = state.tab !== 'fcf';
   const arr = getFiltered();
   const totalRows = arr.length;
   const pages = Math.max(1, Math.ceil(totalRows / PER));
@@ -176,7 +190,7 @@ function renderTable() {
           : '';
         return `<th class="${c.cls || ''}${c.sortable ? ' sortable' : ''}${
           sorted ? ' sorted' : ''
-        }"${c.sortable ? ` data-sort="${c.id}"` : ''}${aria}>${c.label}${glossaryHelp(c.help)}${
+        }"${c.sortable ? ` data-sort="${c.id}"` : ''}${aria}>${c.label}${
           c.sortable ? `<span class="sort">${arrow}</span>` : ''
         }</th>`;
       })
@@ -201,7 +215,7 @@ function renderTable() {
       const cells = cols
         .map(c => {
           if (c.type === 'money') return `<td class="${c.cls || ''} value">${money(c.value(r))}</td>`;
-          if (c.type === 'chg') return `<td class="${c.cls || ''}">${chgHTML(c.value(r))}</td>`;
+          if (c.type === 'chg') return `<td class="${c.cls || ''}">${c.trend ? growthHTML(c.value(r), c.trend(r)) : chgHTML(c.value(r))}</td>`;
           if (c.type === 'ratio') return `<td class="${c.cls || ''} value">${ratio(c.value(r))}</td>`;
           if (c.type === 'spark') return `<td class="${c.cls || ''}">${sparkline(r)}</td>`;
           return `<td class="${c.cls || ''}"></td>`;
@@ -269,10 +283,14 @@ function renderStats() {
   const ttms = ROWS.map(r => r.ttm).filter(v => v != null);
   const total = ttms.reduce((a, b) => a + b, 0);
   const pcts = ROWS.map(r => r.pct)
-    .filter(v => v != null && Math.abs(v) < 999)
+    .filter((v, i) => v != null && Math.abs(v) < 999 && !ROWS[i].stale)
     .sort((a, b) => a - b);
-  const median = pcts.length ? pcts[Math.floor(pcts.length / 2)] : null;
-  const fcfRows = ROWS.filter(r => r.fcf && r.fcf.fcf != null);
+  const median = pcts.length
+    ? (pcts.length % 2
+        ? pcts[(pcts.length - 1) / 2]
+        : (pcts[pcts.length / 2 - 1] + pcts[pcts.length / 2]) / 2)
+    : null;
+  const fcfRows = ROWS.filter(r => !isFinancialCompany(r) && r.fcf && !r.fcf.stale && r.fcf.fcf != null);
   const fcfPos = fcfRows.filter(r => r.fcf.fcf > 0).length;
 
   const setText = (id, value) => {
@@ -281,6 +299,9 @@ function renderStats() {
   };
 
   setText('statCompanies', ROWS.length.toLocaleString('tr-TR'));
+  setText('tabOverviewCount', ROWS.length.toLocaleString('tr-TR'));
+  setText('tabQuarterlyCount', ROWS.filter(r => r.q && r.q.last && r.q.last.val != null).length.toLocaleString('tr-TR'));
+  setText('tabFcfCount', fcfRows.length.toLocaleString('tr-TR'));
   setText('statScanned', (STATS.total || 0).toLocaleString('tr-TR'));
   setText('statTotal', money(total));
   setText('statMedian', pct(median));
@@ -298,6 +319,7 @@ function renderLeaders() {
   const leaders = ROWS.filter(
     r =>
       r.rev &&
+      !r.rev.stale &&
       r.rev.pct != null &&
       r.rev.pct > 0 &&
       r.rev.pct < 999 &&
@@ -307,7 +329,12 @@ function renderLeaders() {
     .sort((a, b) => b.rev.pct - a.rev.pct)
     .slice(0, 3);
 
-  const max = leaders.length ? leaders[0].rev.pct : 1;
+  if (!leaders.length) {
+    host.innerHTML = '<div class="community-preview-empty">Şu anda karşılaştırma ölçütlerini karşılayan gelir büyümesi verisi bulunmuyor.</div>';
+    return;
+  }
+
+  const max = leaders[0].rev.pct;
   host.innerHTML = leaders
     .map(
       r => `<button class="leader" data-ticker="${esc(r.ticker)}">
@@ -351,8 +378,8 @@ function exportCSV() {
         r.country,
         r.ttm ?? '',
         r.pct ?? '',
-        r.rev ? r.rev.rev ?? '' : '',
-        r.fcf ? r.fcf.fcf ?? '' : ''
+        revenueValue(r) ?? '',
+        !isFinancialCompany(r) && !isFinancialCompany(r) && r.fcf && !r.fcf.stale ? r.fcf.fcf ?? '' : ''
       ]
         .map(x => `"${String(x).replace(/"/g, '""')}"`)
         .join(';')
@@ -426,6 +453,17 @@ export function initCompaniesPage() {
       syncChips();
       renderTable();
     });
+  });
+
+  /* Klavye kısayolu: / tuşu aramaya odaklanır. Metin alanlarında normal yazımı engellemez. */
+  document.addEventListener('keydown', e => {
+    if (e.key !== '/' || e.altKey || e.ctrlKey || e.metaKey) return;
+    const target = e.target;
+    if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+    if (!tableSearch) return;
+    e.preventDefault();
+    tableSearch.focus();
+    tableSearch.select();
   });
 
   /* arama */
