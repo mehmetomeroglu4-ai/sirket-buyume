@@ -372,7 +372,7 @@ function exportCSV() {
         r.ttm ?? '',
         r.pct ?? '',
         revenueValue(r) ?? '',
-        !isFinancialCompany(r) && r.fcf ? r.fcf.fcf ?? '' : ''
+        !isFinancialCompany(r) && !isFinancialCompany(r) && r.fcf ? r.fcf.fcf ?? '' : ''
       ]
         .map(x => `"${String(x).replace(/"/g, '""')}"`)
         .join(';')
