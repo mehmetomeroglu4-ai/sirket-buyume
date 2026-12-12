@@ -6,7 +6,7 @@ import { initCompaniesPage } from './pages/companies.js?v=20261212-audit6';
 import { initMarketsPage } from './pages/markets.js';
 import { initGlossaryPage } from './pages/glossary.js?v=20261212-5';
 import { initTermPage } from './pages/term.js';
-import { initCommunityPage, initCommunityPreview } from './pages/community.js?v=20261212-audit1';
+import { initCommunityPage, initCommunityPreview } from './pages/community.js?v=20261212-audit2';
 import { initPostPage } from './pages/post.js?v=20261212-5';
 import { initProfilePage } from './pages/profile.js?v=20261212-5';
 import { initModerationPage } from './pages/moderation.js?v=20261212-2';
