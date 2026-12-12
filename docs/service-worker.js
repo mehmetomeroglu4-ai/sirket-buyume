@@ -1,58 +1,18 @@
-const CACHE_NAME = 'sirket-buyume-v3';
-
-const APP_FILES = [
-  './',
-  './index.html',
-  './data.json',
-  './manifest.webmanifest',
-  './assets/icon-192.png',
-  './assets/icon-512.png'
-];
-
+// FinSozluk production no longer uses the legacy offline app shell.
+// Retire previously installed service workers and their stale cache so visitors
+// cannot be served the old CompaniesMarketCap interface after the migration.
 self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES))
-  );
-  self.skipWaiting();
+  event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys
-          .filter(key => key !== CACHE_NAME)
-          .map(key => caches.delete(key))
-      )
-    )
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
-
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
-
-  if (url.pathname.endsWith('/data.json')) {
-    event.respondWith(
-      fetch(event.request).catch(() => caches.match(event.request))
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys
+        .filter(key => key.startsWith('sirket-buyume-'))
+        .map(key => caches.delete(key))
     );
-    return;
-  }
-
-  event.respondWith(
-    caches.match(event.request).then(cached =>
-      cached || fetch(event.request).then(response => {
-        if (response && response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache =>
-            cache.put(event.request, copy)
-          );
-        }
-        return response;
-      }).catch(() => caches.match('./index.html'))
-    )
-  );
+    await self.registration.unregister();
+  })());
 });
