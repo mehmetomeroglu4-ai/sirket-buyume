@@ -127,11 +127,11 @@ def render_directory(rows, updated):
         links.append(f'<li><a href="../sirket/{slug}/">{esc(row.get("name"))} ({esc(row.get("ticker"))})</a> — Net kâr: {money(row.get("ttm"))}</li>')
     return f"""<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SEC Verisine Göre İlk 500 ABD Şirketi | FinSözlük</title>
-<meta name="description" content="SEC EDGAR verilerine göre mevcut net kâr sıralamasındaki ilk 500 ABD şirketinin finansal sayfaları.">
+<meta name="description" content="SEC EDGAR verilerine göre net kârı en yüksek ilk 500 ABD şirketinin finansal sayfaları.">
 <link rel="canonical" href="{SITE_URL}sirketler/"><meta name="robots" content="index,follow">
 <style>body{{margin:0;background:#0b1220;color:#edf3fb;font:16px/1.6 system-ui}}main{{max-width:960px;margin:auto;padding:30px 20px}}a{{color:#55b8ff}}li{{padding:8px 0;border-bottom:1px solid #26364d}}.muted{{color:#9aabc1}}</style></head>
-<body><main><a href="../index.html">← FinSözlük</a><h1>SEC Verisine Göre İlk 500 ABD Şirketi</h1>
-<p class="muted">SEC EDGAR verileri · Son güncelleme: {date_label(updated)}</p><ol>{''.join(links)}</ol>
+<body><main><a href="../index.html">← FinSözlük</a><h1>SEC Verisine Göre Net Kârı En Yüksek 500 ABD Şirketi</h1>
+<p class="muted">SEC EDGAR verileri · Net kâra göre azalan sıralama · Son güncelleme: {date_label(updated)}</p><ol>{''.join(links)}</ol>
 <p>Veri kaynağı SEC EDGAR'dır. Bu içerik yatırım tavsiyesi değildir; veriler hata veya gecikme içerebilir.</p></main></body></html>"""
 
 
@@ -143,10 +143,37 @@ def main():
     args = parser.parse_args()
     with open(args.input, encoding="utf-8") as f:
         payload = json.load(f)
-    rows = payload.get("rows") or []
-    if not rows:
+    source_rows = payload.get("rows") or []
+    if not source_rows:
         raise SystemExit("SEC veri dosyasında şirket satırı bulunamadı; SEO sayfaları üretilmedi.")
-    rows = rows[:max(1, args.limit)]
+
+    # Yalnızca SEC kimliği ve net kârı bulunan gerçek şirketleri al.
+    # Ticker ve CIK tekrarları statik sayfa/sitemap çakışmasına yol açmamalı.
+    rows, seen_tickers, seen_ciks = [], set(), set()
+    for row in source_rows:
+        ticker = str(row.get("ticker") or "").strip().upper()
+        cik = re.sub(r"\\D", "", str(row.get("cik") or "")).zfill(10)
+        try:
+            net_income = float(row.get("ttm"))
+        except (TypeError, ValueError):
+            continue
+        if not safe_ticker(ticker) or not cik.strip("0") or not row.get("name"):
+            continue
+        if ticker in seen_tickers or cik in seen_ciks:
+            continue
+        row["ticker"], row["cik"], row["ttm"] = ticker, cik, net_income
+        rows.append(row)
+        seen_tickers.add(ticker)
+        seen_ciks.add(cik)
+
+    # Ana liste SEC net kârına göre azalan sıralıdır; burada da açıkça garanti et.
+    rows.sort(key=lambda row: row["ttm"], reverse=True)
+    limit = max(1, args.limit)
+    if len(rows) < limit:
+        raise SystemExit(
+            f"Yalnızca {len(rows)} geçerli SEC şirketi bulundu; istenen {limit} sayfa üretilemedi."
+        )
+    rows = rows[:limit]
     updated = payload.get("updated") or datetime.now(timezone.utc).isoformat()
     company_root = os.path.join(args.site_dir, "sirket")
     os.makedirs(company_root, exist_ok=True)
