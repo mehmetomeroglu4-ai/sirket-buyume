@@ -56,11 +56,16 @@ class Pretty(unittest.TestCase):
 
 
 class SelectTop(unittest.TestCase):
-    def test_top_by_abs_then_rank_by_ttm(self):
+    def test_top_by_highest_net_income_not_absolute_loss(self):
         rows = [{"ttm": v} for v in (100, -300, 5, -1, 50)]
         out = so.select_top(rows, 3)
-        self.assertEqual([r["ttm"] for r in out], [100, 50, -300])
+        self.assertEqual([r["ttm"] for r in out], [100, 50, 5])
         self.assertEqual([r["rank"] for r in out], [1, 2, 3])
+
+    def test_full_order_keeps_lower_positive_income_ahead_of_large_loss(self):
+        rows = [{"ttm": v} for v in (-900, 20, 10, -2)]
+        out = so.select_top(rows, 4)
+        self.assertEqual([r["ttm"] for r in out], [20, 10, -2, -900])
 
 
 class Funds(unittest.TestCase):
