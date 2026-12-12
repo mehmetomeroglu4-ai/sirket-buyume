@@ -1,3 +1,4 @@
 FinSozluk SEO sitemap and robots update: rebuild preview-sec/yeni using the latest SEO generator.
 SEO rebuild requested 2026-12-12.
 SEO generator fixes committed: fiscal quarter labels and sitemap coverage. Rebuild requested 2026-12-12.
+SEO title cleanup: regenerate static company pages with concise ticker-based titles for production.
