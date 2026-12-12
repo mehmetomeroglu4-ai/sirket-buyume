@@ -164,12 +164,12 @@ function mountMarketTicker() {
       link.href = item.url;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
-      link.title = item.source + ' · ' + item.date;
+      link.title = item.source + ' · Veri tarihi: ' + item.date + (item.stale ? ' · Son başarılı kayıt, güncel olmayabilir' : '');
       const label = document.createElement('b');
       label.textContent = item.label;
       const value = document.createElement('strong');
       value.textContent = fmt(item.value, item.digits || 2) + (item.unit === 'TRY/gr' ? ' ₺' : item.unit === 'USD/varil' ? ' $' : '');
-      link.append(label, value);
+      link.append(label, value);\n      const date = document.createElement('small');\n      date.className = item.stale ? 'market-date market-stale' : 'market-date';\n      date.textContent = (item.stale ? 'ESKİ · ' : '') + String(item.date || '');\n      link.append(date);
       if (item.change !== null && item.change !== undefined && item.change !== 0) {
         const delta = document.createElement('small');
         delta.className = item.change > 0 ? 'market-up' : 'market-down';
@@ -190,7 +190,7 @@ function mountMarketTicker() {
     track.appendChild(clone);
     track.classList.toggle('is-moving', entries.length > 2 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     const updated = data.updated_at ? new Date(data.updated_at).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}) : '—';
-    ticker.querySelector('[data-market-meta]').textContent = 'Resmî kaynaklar · Son kontrol ' + updated;
+    ticker.querySelector('[data-market-meta]').textContent = 'Son kontrol ' + updated + ' · Tarih her değerde';
   };
   const update = async () => {
     const response = await fetch(base + 'data/market-data.json?ts=' + Date.now(), {cache:'no-store'});
