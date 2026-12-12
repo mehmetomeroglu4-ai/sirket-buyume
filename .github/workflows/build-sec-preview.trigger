@@ -4,3 +4,5 @@ SEO generator fixes committed: fiscal quarter labels and sitemap coverage. Rebui
 SEO title cleanup: regenerate static company pages with concise ticker-based titles for production.
 
 SEC SIC metadata, financial-sector FCF exclusion, dashboard counters and empty-state fixes. Full rebuild requested 2026-12-12.
+
+SEC predecessor CIK continuity fix for Exxon Mobil and consistent growth-transition labels; rebuild again after current run.
