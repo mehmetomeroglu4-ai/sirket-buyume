@@ -1,7 +1,7 @@
 import { initAuth } from './core/auth.js?v=20261212-10';
-import { mountChrome } from './components/chrome.js?v=20261212-21';
+import { mountChrome } from './components/chrome.js?v=20261212-22';
 import { mountToast } from './components/toast.js';
-import { mountDrawer } from './components/drawer.js';
+import { mountDrawer } from './components/drawer.js?v=20261212-2';
 import { initCompaniesPage } from './pages/companies.js';
 import { initMarketsPage } from './pages/markets.js';
 import { initGlossaryPage } from './pages/glossary.js?v=20261212-5';
