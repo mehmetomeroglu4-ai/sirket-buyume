@@ -3,7 +3,7 @@ import { esc } from '../core/format.js';
 import { openCompanyDrawer } from '../components/drawer.js';
 import { getClient, getUser, onUser, ready, openAuthModal, openModal, closeModal } from '../core/auth.js?v=20261212-10';
 import { showToast } from '../components/toast.js';
-import { getSiteSettings } from '../core/site-settings.js?v=20261212-5';
+import { getSiteSettings } from '../core/site-settings.js?v=20261212-6';
 
 export const CATS = ['Şirket analizleri', 'Çeyreklik sonuçlar', 'Yatırım fikirleri', 'Genel sohbet'];
 
