@@ -37,6 +37,7 @@ export async function getSiteSettings({ refresh = false } = {}) {
     }
     for (const row of data || []) {
       if (!(row.key in values)) continue;
+      if (row.key === 'member_only_community') { values.member_only_community = true; continue; }
       const fallback = values[row.key];
       if (typeof fallback === 'boolean') values[row.key] = row.value === true || row.value === 'true';
       else values[row.key] = row.value ?? fallback;
