@@ -188,7 +188,7 @@ function mountMarketTicker() {
       const fxDate=rows[0]?.date || 'son yayımlanan referans';
       const goldTime=gold?.data_state?.as_of || gold?.updated_at || gold?.xau?.as_of;
       const stale=gold?.data_state?.status==='stale' ? ' · Altın verisi gecikmeli' : '';
-      meta.textContent='Döviz referans tarihi: '+fxDate+(goldTime?' · Altın: '+new Date(goldTime).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'')+stale;
+      meta.textContent='Kur: ECB / Frankfurter ('+fxDate+') · Altın: XAUS'+(goldTime?' '+new Date(goldTime).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'')+stale;
     } else meta.textContent='Piyasa verisine şu anda ulaşılamıyor';
   };
   update().catch(()=>{ticker.querySelector('[data-market-meta]').textContent='Piyasa verisine şu anda ulaşılamıyor';});
