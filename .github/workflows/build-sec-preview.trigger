@@ -6,3 +6,5 @@ SEO title cleanup: regenerate static company pages with concise ticker-based tit
 SEC SIC metadata, financial-sector FCF exclusion, dashboard counters and empty-state fixes. Full rebuild requested 2026-12-12.
 
 SEC predecessor CIK continuity fix for Exxon Mobil and consistent growth-transition labels; rebuild again after current run.
+
+Publish the verified SEC build to the main FinSozluk homepage. Root-path deployment enabled.
