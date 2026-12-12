@@ -11,7 +11,7 @@ import { initPostPage } from './pages/post.js?v=20261212-5';
 import { initProfilePage } from './pages/profile.js?v=20261212-5';
 import { initModerationPage } from './pages/moderation.js?v=20261212-2';
 import { initAdminPage } from './pages/admin.js?v=20261212-12';
-import { initPublicBanners } from './components/banners.js?v=20261212-13';
+import { initPublicBanners } from './components/banners.js?v=20261212-14';
 import { ready, getUser } from './core/auth.js?v=20261212-10';
 import { getSiteSettings } from './core/site-settings.js?v=20261212-6';
 
