@@ -101,10 +101,10 @@ def is_fund_like(name):
 
 
 def select_top(rows, top):
-    """Net kârın mutlak büyüklüğüne göre en büyük `top` şirket; sıra net kâra göre."""
-    if top and len(rows) > top:
-        rows = sorted(rows, key=lambda r: abs(r["ttm"]), reverse=True)[:top]
-    rows = sorted(rows, key=lambda r: r["ttm"], reverse=True)
+    """En yüksek net kâra sahip şirketleri seç; zarar büyüklüğünü sıralama ölçütü yapma."""
+    rows = sorted(rows, key=lambda r: float(r.get("ttm") or 0), reverse=True)
+    if top:
+        rows = rows[:top]
     for i, r in enumerate(rows, 1):
         r["rank"] = i
     return rows
