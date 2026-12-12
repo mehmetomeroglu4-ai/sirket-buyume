@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terim — finsozluk Sözlük</title>
+<meta name="description" content="Finansal terimlerin tanımı, formülü ve o metrikte öne çıkan şirketler.">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/main.css">
+<script>
+  try {
+    const t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('finsozluk_theme');
+    if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+</head>
+<body data-page="term" data-base="../">
+
+<div data-site-header></div>
+
+<main class="shell" id="top">
+  <nav class="crumb" id="termCrumb" aria-label="Sayfa yolu"></nav>
+
+  <div class="term-layout">
+    <article class="panel term-main" id="termRoot" aria-live="polite"></article>
+
+    <aside class="term-side" aria-label="Terim yan paneli">
+      <section class="panel side-card">
+        <div class="side-head">
+          <h4>Bu metrikte öne çıkanlar</h4>
+        </div>
+        <div id="termCompanies"></div>
+      </section>
+
+      <section class="panel side-card">
+        <div class="side-head">
+          <h4>İlgili terimler</h4>
+        </div>
+        <div class="related-terms" id="termRelated"></div>
+      </section>
+
+      <section class="panel side-card">
+        <div class="side-head">
+          <h4>Tabloda gör</h4>
+        </div>
+        <div id="termTableLinks"></div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<div data-site-footer></div>
+
+<script type="module" src="../assets/js/app.js?v=20261212-19"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gönderi — finsozluk Topluluk</title>
+<meta name="description" content="finsozluk topluluğunda şirket sonuçları ve finansal metrikler üzerine gönderi.">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/main.css">
+<script>
+  try {
+    const t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('finsozluk_theme');
+    if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+</head>
+<body data-page="post" data-base="../">
+
+<div data-site-header></div>
+
+<main class="shell" id="top">
+  <nav class="crumb" id="postBreadcrumb" aria-label="Sayfa yolu"></nav>
+
+  <div class="post-layout">
+    <article class="panel post-main" id="postRoot" aria-live="polite"></article>
+
+    <aside class="post-side" aria-label="Gönderi yan paneli">
+      <section class="panel">
+        <div class="side-head"><h4>Gönderideki şirketler</h4></div>
+        <div id="postCompanies"></div>
+      </section>
+
+      <section class="panel">
+        <div class="side-head"><h4>İlgili terimler</h4></div>
+        <div class="related-terms" id="postTerms"></div>
+      </section>
+
+      <section class="panel">
+        <div class="side-head">
+          <h4>Diğer gönderiler</h4>
+          <a href="index.html">Tümü</a>
+        </div>
+        <div id="postRelated"></div>
+      </section>
+
+      <section class="panel">
+        <div class="side-head"><h4>Veriye dön</h4></div>
+        <a class="side-link" href="../index.html?tab=quarterly">Çeyreklik tablo</a>
+        <a class="side-link" href="../sozluk/index.html">Sözlük</a>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<div data-site-footer></div>
+
+<script type="module" src="../assets/js/app.js?v=20261212-19"></script>
+</body>
+</html>

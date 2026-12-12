@@ -1,0 +1,50 @@
+import { initAuth } from './core/auth.js?v=20261212-10';
+import { mountChrome } from './components/chrome.js?v=20261212-22';
+import { mountToast } from './components/toast.js';
+import { mountDrawer } from './components/drawer.js?v=20261212-2';
+import { initCompaniesPage } from './pages/companies.js';
+import { initMarketsPage } from './pages/markets.js';
+import { initGlossaryPage } from './pages/glossary.js?v=20261212-5';
+import { initTermPage } from './pages/term.js';
+import { initCommunityPage, initCommunityPreview } from './pages/community.js?v=20261212-5';
+import { initPostPage } from './pages/post.js?v=20261212-5';
+import { initProfilePage } from './pages/profile.js?v=20261212-5';
+import { initModerationPage } from './pages/moderation.js?v=20261212-2';
+import { initAdminPage } from './pages/admin.js?v=20261212-14';
+import { initPublicBanners } from './components/banners.js?v=20261212-15';
+import { ready, getUser } from './core/auth.js?v=20261212-10';
+import { getSiteSettings } from './core/site-settings.js?v=20261212-6';
+
+const page = document.body.dataset.page;
+
+initAuth();
+mountChrome();
+mountToast();
+mountDrawer();
+
+const pages = {
+  companies: initCompaniesPage,
+  markets: initMarketsPage,
+  glossary: initGlossaryPage,
+  term: initTermPage,
+  community: initCommunityPage,
+  post: initPostPage,
+  profile: initProfilePage,
+  moderation: initModerationPage,
+  admin: initAdminPage
+};
+
+async function startApp() {
+  await ready;
+  const settings = await getSiteSettings();
+  const user = getUser();
+  const privileged = ['admin', 'super_admin'].includes(user?.app_metadata?.role);
+  if (settings.maintenance_mode && !privileged) {
+    document.body.innerHTML = `<main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg,#f5f7fb);color:var(--text,#182230)"><section style="max-width:620px;text-align:center;background:var(--panel,#fff);padding:40px;border:1px solid var(--line,#e5e7eb);border-radius:20px"><h1 style="margin:0 0 12px">${String(settings.site_name || 'FinSözlük').replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]))}</h1><p style="font-size:18px;line-height:1.7">${String(settings.maintenance_message || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</p></section></main>`;
+    return;
+  }
+  initPublicBanners();
+  if (pages[page]) pages[page]();
+  if (page === 'companies') initCommunityPreview();
+}
+startApp();

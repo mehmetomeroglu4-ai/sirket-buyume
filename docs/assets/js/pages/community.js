@@ -1,0 +1,237 @@
+import { ROWS } from '../data/rows.js';
+import { esc } from '../core/format.js';
+import { openCompanyDrawer } from '../components/drawer.js';
+import { getClient, getUser, onUser, ready, openAuthModal, openModal, closeModal } from '../core/auth.js?v=20261212-10';
+import { showToast } from '../components/toast.js';
+import { getSiteSettings } from '../core/site-settings.js?v=20261212-6';
+
+export const CATS = ['Şirket analizleri', 'Çeyreklik sonuçlar', 'Yatırım fikirleri', 'Genel sohbet'];
+
+export const initialsOf = n => (String(n || '?').replace(/[^A-Za-zÇĞİÖŞÜçğıöşü0-9]/g, '').slice(0, 2) || '?').toLocaleUpperCase('tr-TR');
+
+export function ago(d) {
+  const m = Math.max(0, Math.round((Date.now() - new Date(d)) / 6e4));
+  return m < 1 ? 'şimdi' : m < 60 ? m + ' dk önce' : m < 1440 ? Math.round(m / 60) + ' sa önce' : Math.round(m / 1440) + ' gün önce';
+}
+
+/** Metindeki $NVDA gibi etiketlerden, listede olan şirket kodlarını çıkarır. */
+export function tickersIn(text) {
+  const known = new Set(ROWS.map(r => r.ticker));
+  return [...new Set([...String(text || '').matchAll(/\$([A-Z][A-Z.\-]{0,5})/g)].map(m => m[1]))].filter(t => known.has(t));
+}
+
+function postCard(p, base) {
+  const tickers = tickersIn(p.title + ' ' + p.body)
+    .map(t => `<button class="mini-ticker" data-ticker="${esc(t)}" aria-label="${esc(t)} detayını aç">${esc(t)}</button>`)
+    .join('');
+  const excerpt = p.body.length > 190 ? p.body.slice(0, 190).trimEnd() + '…' : p.body;
+  const replies = p.comments && p.comments[0] ? p.comments[0].count : 0;
+  const likes = p.likes && p.likes[0] ? p.likes[0].count : 0;
+  return `<article class="post-card">
+    <div class="pc-head"><span class="pc-cat">${esc(p.category)}</span><span class="pc-time">${esc(ago(p.created_at))}</span></div>
+    <h3><a href="${base}topluluk/konu.html?id=${encodeURIComponent(p.id)}">${esc(p.title)}</a></h3>
+    <p>${esc(excerpt)}</p>
+    <div class="pc-foot">
+      <a class="pc-author" href="${base}topluluk/profil.html?id=${encodeURIComponent(p.user_id || '')}" aria-label="${esc(p.username)} profilini aç"><span class="pc-avatar">${esc(initialsOf(p.username))}</span>${esc(p.username)}</a>
+      <span class="pc-replies">♡ ${likes} · 💬 ${replies}</span>
+      <span class="pc-tickers">${tickers}</span>
+    </div>
+  </article>`;
+}
+
+export async function openNewTopic(onDone) {
+  const settings = await getSiteSettings();
+  if (!settings.community_posting_enabled) { showToast('Yeni gönderi oluşturma şu anda kapalı.'); return; }
+  if (!getUser()) { openAuthModal('login'); return; }
+  openModal(
+    `<h3>Yeni gönderi</h3>
+     <p class="fsz-muted">Yatırım tavsiyesi vermeden, veri ve yöntemle yaz. Şirket etiketlemek için $NVDA gibi yaz.</p>
+     <form id="fszTopic" class="fsz-form">
+       <label>Kategori<select name="category">${CATS.map(c => `<option>${esc(c)}</option>`).join('')}</select></label>
+       <label>Başlık<input name="title" required minlength="5" maxlength="140" placeholder="En az 5 karakter"></label>
+       <label>Metin<textarea name="body" required maxlength="5000" rows="6"></textarea></label>
+       <button class="btn primary" type="submit" style="width:100%">Yayınla</button>
+       <p id="fszTopicMsg" class="fsz-muted" aria-live="polite"></p>
+     </form>`,
+    {
+      onMount(m) {
+        m.querySelector('#fszTopic').onsubmit = async e => {
+          e.preventDefault();
+          const v = Object.fromEntries(new FormData(e.target)), msg = m.querySelector('#fszTopicMsg');
+          const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true; msg.textContent = 'Gönderiliyor…';
+          const { error } = await getClient().from('topics').insert({ category: v.category, title: v.title.trim(), body: v.body.trim() });
+          btn.disabled = false;
+          if (error) { msg.textContent = 'Gönderi oluşturulamadı: ' + (error.message || 'bilinmeyen hata'); return; }
+          closeModal(); showToast('Gönderin yayınlandı.'); onDone && onDone();
+        };
+      }
+    }
+  );
+}
+
+
+export function openCommunityReport(targetType, targetId) {
+  if (!getUser()) { openAuthModal('login'); return; }
+  const labels = { spam: 'Spam', abuse: 'Uygunsuz içerik', misinformation: 'Yanıltıcı bilgi', harassment: 'Taciz / hakaret', other: 'Diğer' };
+  openModal(`
+    <h3>İçeriği bildir</h3>
+    <p class="fsz-muted">Bildirim yalnızca yetkili moderatörler tarafından incelenir.</p>
+    <form id="communityReportForm" class="fsz-form">
+      <label>Bildirim nedeni<select name="reason">${Object.entries(labels).map(([v,l]) => `<option value="${v}">${l}</option>`).join('')}</select></label>
+      <label>Açıklama (isteğe bağlı)<textarea name="details" rows="3" maxlength="500" placeholder="Kısaca açıklayın…"></textarea></label>
+      <button class="btn primary" type="submit" style="width:100%">Bildirimi gönder</button>
+      <p class="fsz-muted" id="communityReportMsg" aria-live="polite"></p>
+    </form>`, {
+      onMount(m) {
+        m.querySelector('#communityReportForm').onsubmit = async e => {
+          e.preventDefault();
+          const v = Object.fromEntries(new FormData(e.target));
+          const msg = m.querySelector('#communityReportMsg'), btn = e.target.querySelector('[type=submit]');
+          btn.disabled = true; msg.textContent = 'Gönderiliyor…';
+          const { error } = await getClient().from('community_reports').insert({
+            reporter_id: getUser().id, target_type: targetType, target_id: Number(targetId),
+            reason: v.reason, details: v.details.trim()
+          });
+          btn.disabled = false;
+          if (error) { msg.textContent = 'Bildirim gönderilemedi. Veritabanı kurulumu tamamlanmış mı kontrol edin.'; return; }
+          closeModal(); showToast('Bildirimin moderasyon ekibine iletildi.');
+        };
+      }
+    }
+  );
+}
+
+export function initCommunityPage() {
+  const feed = document.getElementById('postFeed');
+  const cats = document.getElementById('postCats');
+  if (!feed || !cats) return;
+  const base = document.body.dataset.base || '';
+  let cat = 'Tümü', all = [], query = '', sort = 'new';
+
+  cats.innerHTML = ['Tümü', ...CATS].map((c, i) => `<button class="chip ${i === 0 ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+
+  const searchInput = document.getElementById('communitySearch');
+  const sortSelect = document.getElementById('communitySort');
+  const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+
+  const render = () => {
+    let list = cat === 'Tümü' ? [...all] : all.filter(p => p.category === cat);
+    const q = query.trim().toLocaleLowerCase('tr-TR');
+    if (q) list = list.filter(p => [p.title, p.body, p.username, p.category].some(v => String(v || '').toLocaleLowerCase('tr-TR').includes(q)));
+    if (sort === 'popular') {
+      list.sort((a, b) => {
+        const score = p => (p.likes?.[0]?.count || 0) + (p.comments?.[0]?.count || 0);
+        return score(b) - score(a) || new Date(b.created_at) - new Date(a.created_at);
+      });
+    } else {
+      list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    }
+    feed.innerHTML = list.length
+      ? list.map(p => postCard(p, base)).join('')
+      : `<div class="feed-empty">${q ? 'Aramanla eşleşen gönderi bulunamadı.' : 'Henüz gönderi yok. İlk gönderiyi sen yaz.'}</div>`;
+    feed.querySelectorAll('[data-ticker]').forEach(btn =>
+      btn.addEventListener('click', e => {
+        e.preventDefault(); e.stopPropagation();
+        const row = ROWS.find(r => r.ticker === btn.dataset.ticker);
+        if (row) openCompanyDrawer(row);
+      }));
+    setText('statPosts', all.length.toLocaleString('tr-TR'));
+    setText('statAuthors', new Set(all.map(p => p.username)).size.toLocaleString('tr-TR'));
+    setText('statReplies', all.reduce((a, p) => a + (p.comments && p.comments[0] ? p.comments[0].count : 0), 0).toLocaleString('tr-TR'));
+  };
+  const load = async () => {
+    const settings = await getSiteSettings();
+    if (settings.member_only_community && !getUser()) {
+      feed.innerHTML = '<div class="feed-empty"><b>Topluluk üyelere özeldir.</b><p>Gönderileri ve yorumları görmek için giriş yapın.</p><button class="btn primary" id="communityLogin">Giriş yap / Kayıt ol</button></div>';
+      feed.querySelector('#communityLogin')?.addEventListener('click', () => openAuthModal('login'));
+      return;
+    }
+    const sb = getClient();
+    if (!sb) { feed.innerHTML = '<div class="feed-empty">Topluluk servisine ulaşılamadı. Sayfayı yenileyin.</div>'; return; }
+    feed.innerHTML = '<div class="feed-empty">Yükleniyor…</div>';
+    const { data, error } = await sb.from('topics')
+      .select('id,user_id,username,category,title,body,created_at,comments(count),likes(count)')
+      .order('created_at', { ascending: false }).limit(60);
+    if (error) { feed.innerHTML = '<div class="feed-empty">Gönderiler yüklenemedi. Sayfayı yenileyin.</div>'; console.warn(error); return; }
+    all = data || [];
+    render();
+  };
+
+  cats.addEventListener('click', e => {
+    const btn = e.target.closest('[data-cat]'); if (!btn) return;
+    cat = btn.dataset.cat;
+    cats.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === btn));
+    render();
+  });
+
+  searchInput?.addEventListener('input', () => { query = searchInput.value; render(); });
+  sortSelect?.addEventListener('change', () => { sort = sortSelect.value; render(); });
+  document.getElementById('newPostBtn')?.addEventListener('click', () => openNewTopic(load));
+  ready.then(() => {
+    const u = getUser();
+    if (u?.app_metadata?.role === 'moderator') {
+      const actions = document.querySelector('.head-actions');
+      if (actions && !document.getElementById('moderationLink')) {
+        const link = document.createElement('a');
+        link.id = 'moderationLink'; link.className = 'btn ghost';
+        link.href = base + 'topluluk/moderasyon.html'; link.textContent = 'Moderasyon';
+        actions.appendChild(link);
+      }
+    }
+  });
+
+  feed.innerHTML = '<div class="feed-empty">Yükleniyor…</div>';
+  ready.then(() => {
+    load();
+    onUser(() => load());
+  });
+}
+
+
+/** Ana sayfa sağ panelinde yalnızca Supabase'den gelen gerçek gönderileri gösterir. */
+export function initCommunityPreview() {
+  const host = document.getElementById('communityPreviewFeed');
+  if (!host) return;
+  const base = document.body.dataset.base || '';
+  const renderPreview = rows => {
+    if (!rows.length) {
+      host.innerHTML = '<div class="community-preview-empty">Henüz yayınlanmış konu yok.</div>';
+      return;
+    }
+    host.innerHTML = rows.map(p => {
+      const replies = p.comments && p.comments[0] ? p.comments[0].count : 0;
+      const title = esc(p.title || '');
+      const category = esc(p.category || 'Genel sohbet');
+      const author = esc(p.username || 'Üye');
+      return `<a class="post" href="${base}topluluk/konu.html?id=${encodeURIComponent(p.id)}">
+        <span class="cat">${category}</span>
+        <span class="ttl">${title}</span>
+        <span class="meta">@${author} · ${esc(ago(p.created_at))} · ${replies} yanıt</span>
+      </a>`;
+    }).join('');
+  };
+  const loadPreview = async () => {
+    const settings = await getSiteSettings();
+    if (settings.member_only_community && !getUser()) {
+      host.innerHTML = '<div class="community-preview-empty">Topluluk gönderileri üyelere özeldir. <button class="btn ghost" id="previewLogin">Giriş yap</button></div>';
+      host.querySelector('#previewLogin')?.addEventListener('click', () => openAuthModal('login'));
+      return;
+    }
+    const sb = getClient();
+    if (!sb) { host.innerHTML = '<div class="community-preview-empty">Topluluk şu anda yüklenemiyor.</div>'; return; }
+    const { data, error } = await sb.from('topics')
+      .select('id,username,category,title,created_at,comments(count)')
+      .order('created_at', { ascending: false }).limit(2);
+    if (error) {
+      console.warn('Ana sayfa topluluk önizlemesi yüklenemedi', error);
+      host.innerHTML = '<div class="community-preview-empty">Gerçek gönderiler şu anda alınamıyor.</div>';
+      return;
+    }
+    renderPreview(data || []);
+  };
+  host.innerHTML = '<div class="community-preview-empty">Topluluk gönderileri yükleniyor…</div>';
+  ready.then(() => {
+    loadPreview();
+    onUser(() => loadPreview());
+  });
+}
