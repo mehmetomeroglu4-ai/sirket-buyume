@@ -32,7 +32,7 @@ export function mountDrawer() {
   const wrap = document.createElement('div');
   wrap.innerHTML = `
     <div class="backdrop" id="drawerBackdrop"></div>
-    <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Şirket profili" aria-hidden="true">
+    <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Şirket profili" aria-hidden="true" inert>
       <div class="drawer-top">
         <span id="drawerLabel">Şirket profili</span>
         <button class="close" id="drawerClose" aria-label="Kapat">
@@ -58,6 +58,7 @@ function openShell(label) {
   body.scrollTop = 0;
   drawer.classList.add('open');
   backdrop.classList.add('open');
+  drawer.inert = false;
   drawer.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
 }
@@ -67,6 +68,7 @@ export function closeDrawer() {
   drawer.classList.remove('open');
   backdrop.classList.remove('open');
   drawer.setAttribute('aria-hidden', 'true');
+  drawer.inert = true;
   document.body.style.overflow = '';
 }
 
