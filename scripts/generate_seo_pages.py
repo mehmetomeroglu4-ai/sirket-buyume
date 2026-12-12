@@ -208,7 +208,7 @@ def main():
     os.makedirs(args.site_dir, exist_ok=True)
     ElementTree(sitemap).write(os.path.join(args.site_dir, "sitemap.xml"), encoding="utf-8", xml_declaration=True)
     with open(os.path.join(args.site_dir, "robots.txt"), "w", encoding="utf-8") as f:
-        f.write("User-agent: *\nAllow: /\n")
+        f.write("User-agent: *\nAllow: /\n\nSitemap: " + SITE_URL + "sitemap.xml\n")
     print(f"{len(urls)} URL sitemap'e yazıldı; {len(rows)} şirket sayfası üretildi.")
 
 
