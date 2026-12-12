@@ -16,7 +16,7 @@ async function optimizeBannerFile(file) {
     bitmap.close?.();
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.82));
     if (!blob || blob.size >= file.size) return file;
-    const baseName = file.name.replace(/\\.[^.]+$/, '');
+    const baseName = file.name.replace(/\.[^.]+$/, '');;
     return new File([blob], baseName + '.webp', { type: 'image/webp', lastModified: Date.now() });
   } catch {
     return file;
