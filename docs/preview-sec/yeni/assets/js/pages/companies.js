@@ -19,7 +19,7 @@ import { showToast } from '../components/toast.js';
 
 function isFinancialCompany(r) {
   if (Number.isFinite(r.sic)) return r.sic >= 6000 && r.sic <= 6799;
-  return /Bancorp|Bancshares|\\bBanc\\b|\\bBank|Insurance|Assurance|Mortgage|Savings|Lending|Financial/i.test(r.name || '');
+  return /Bancorp|Bancshares|\bBanc\b|\bBank|Insurance|Assurance|Mortgage|Savings|Lending|Financial/i.test(r.name || '');
 }
 
 function fcfValue(r) {
