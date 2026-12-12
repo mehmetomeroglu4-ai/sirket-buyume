@@ -44,6 +44,15 @@ def unique_companies(tickers_json):
     return out
 
 
+def is_financial_sic(sic):
+    """SEC SIC 6000-6799: bankacılık, kredi, sigorta, menkul kıymet ve yatırım faaliyetleri."""
+    try:
+        code = int(sic)
+    except (TypeError, ValueError):
+        return False
+    return 6000 <= code <= 6799
+
+
 def build_row(info, analysis):
     """Analiz sonucundan tablo satırı. Net kâr yoksa None döner."""
     if not analysis or analysis.get("status") != "ok" or analysis.get("ttm") is None:
@@ -144,8 +153,17 @@ def collect(prior_year=2025, workers=4, limit=None, top=3510, log=print, history
                 row["q"] = None
                 log(f"  {info['ticker']} çeyreklik: {e}")
         if row:
+            # SIC kodu şirketin SEC submissions kaydından alınır; ad eşleştirmesine göre daha güvenilirdir.
+            try:
+                submission = sec.get_json(f"{sec.BASE}/submissions/CIK{info['cik']}.json")
+                row["sic"] = submission.get("sic")
+                row["sicDescription"] = submission.get("sicDescription")
+            except Exception as e:  # noqa: BLE001
+                row["sic"] = None
+                row["sicDescription"] = None
+                log(f"  {info['ticker']} SIC bilgisi alınamadı: {e}")
             row["fcf"] = None
-            if not secf.is_financial_like(row["name"]):
+            if not is_financial_sic(row.get("sic")) and not secf.is_financial_like(row["name"]):
                 try:
                     row["fcf"] = secf.analyze_fcf(payload, prior_year=prior_year)
                 except Exception as e:  # noqa: BLE001
@@ -202,7 +220,10 @@ def collect(prior_year=2025, workers=4, limit=None, top=3510, log=print, history
         r["rev"]["rank"] = i
     stats["with_revenue"] = len(withr)
     stats["with_gross_margin"] = sum(1 for r in withr if r["rev"].get("gm") is not None)
-    stats["financial_skipped"] = sum(1 for r in rows if secf.is_financial_like(r["name"]))
+    stats["financial_skipped"] = sum(
+        1 for r in rows
+        if is_financial_sic(r.get("sic")) or secf.is_financial_like(r["name"])
+    )
     return rows, stats
 
 
