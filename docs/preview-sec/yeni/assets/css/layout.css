@@ -195,3 +195,8 @@
  .market-ticker-meta{max-width:105px;font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){.market-ticker-track.is-moving{animation:none!important}}
+
+.market-quote{color:inherit;text-decoration:none;cursor:pointer}
+.market-quote:hover strong{color:var(--brand)}
+.market-quote small{font-size:9px;font-weight:700}
+.market-up{color:#16a36a}.market-down{color:#e05252}
