@@ -17,6 +17,15 @@ import { openCompanyDrawer } from '../components/drawer.js';
 import { attachSuggest } from '../components/search.js';
 import { showToast } from '../components/toast.js';
 
+function isFinancialCompany(r) {
+  if (Number.isFinite(r.sic)) return r.sic >= 6000 && r.sic <= 6799;
+  return /Bancorp|Bancshares|\\bBanc\\b|\\bBank|Insurance|Assurance|Mortgage|Savings|Lending|Financial/i.test(r.name || '');
+}
+
+function fcfValue(r) {
+  return isFinancialCompany(r) || !r.fcf ? null : r.fcf.fcf;
+}
+
 const TABS = {
   overview: {
     rows: () => ROWS,
@@ -24,7 +33,7 @@ const TABS = {
     cols: [
       { id: 'ttm', label: 'Net kâr (12A)', type: 'money', value: r => r.ttm, sortable: true },
       { id: 'rev', label: 'Gelir (12A)', type: 'money', value: r => (r.rev ? r.rev.rev : null), sortable: true, cls: 'col-rev' },
-      { id: 'fcf', label: 'FCF (12A)', type: 'money', value: r => (r.fcf ? r.fcf.fcf : null), sortable: true, cls: 'col-fcf' },
+      { id: 'fcf', label: 'FCF (12A)', type: 'money', value: fcfValue, sortable: true, cls: 'col-fcf' },
       { id: 'pct', label: 'Değişim', type: 'chg', value: r => r.pct, sortable: true },
       { id: 'trend', label: 'Trend', type: 'spark', cls: 'col-trend' }
     ]
@@ -41,7 +50,7 @@ const TABS = {
     ]
   },
   fcf: {
-    rows: () => ROWS.filter(r => r.fcf && r.fcf.fcf != null),
+    rows: () => ROWS.filter(r => !isFinancialCompany(r) && r.fcf && r.fcf.fcf != null),
     sort: { key: 'fcfv', dir: -1 },
     cols: [
       { id: 'fcfv', label: 'FCF (12A)', type: 'money', value: r => r.fcf.fcf, sortable: true },
@@ -77,7 +86,7 @@ function getFiltered() {
 
   if (state.filter === 'profit') arr = arr.filter(r => r.ttm > 0);
   else if (state.filter === 'loss') arr = arr.filter(r => r.ttm < 0);
-  else if (state.filter === 'fcf') arr = arr.filter(r => r.fcf && r.fcf.fcf > 0);
+  else if (state.filter === 'fcf') arr = arr.filter(r => !isFinancialCompany(r) && r.fcf && r.fcf.fcf > 0);
   else if (state.filter === 'favs') arr = arr.filter(r => state.favs.has(r.ticker));
 
   if (state.q) {
@@ -129,7 +138,7 @@ function sparkline(r) {
 
   let v = r.pct;
   if (state.tab === 'quarterly') v = r.q && r.q.last ? r.q.last.pct : null;
-  if (state.tab === 'fcf') v = r.fcf ? r.fcf.pct : null;
+  if (state.tab === 'fcf') v = !isFinancialCompany(r) && r.fcf ? r.fcf.pct : null;
   const up = dir(v) !== 'down';
 
   return `<svg class="spark ${up ? '' : 'down'}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
@@ -140,6 +149,8 @@ function sparkline(r) {
 }
 
 function renderTable() {
+  const note = document.getElementById('fcfNote');
+  if (note) note.hidden = state.tab !== 'fcf';
   const arr = getFiltered();
   const totalRows = arr.length;
   const pages = Math.max(1, Math.ceil(totalRows / PER));
@@ -261,7 +272,7 @@ function renderStats() {
         ? pcts[(pcts.length - 1) / 2]
         : (pcts[pcts.length / 2 - 1] + pcts[pcts.length / 2]) / 2)
     : null;
-  const fcfRows = ROWS.filter(r => r.fcf && r.fcf.fcf != null);
+  const fcfRows = ROWS.filter(r => !isFinancialCompany(r) && r.fcf && r.fcf.fcf != null);
   const fcfPos = fcfRows.filter(r => r.fcf.fcf > 0).length;
 
   const setText = (id, value) => {
@@ -349,7 +360,7 @@ function exportCSV() {
         r.ttm ?? '',
         r.pct ?? '',
         r.rev ? r.rev.rev ?? '' : '',
-        r.fcf ? r.fcf.fcf ?? '' : ''
+        !isFinancialCompany(r) && r.fcf ? r.fcf.fcf ?? '' : ''
       ]
         .map(x => `"${String(x).replace(/"/g, '""')}"`)
         .join(';')
