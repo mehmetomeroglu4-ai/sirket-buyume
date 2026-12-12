@@ -3,7 +3,7 @@ import { showToast } from './toast.js';
 import { getTheme, toggleTheme, favCount, getFavs } from '../core/store.js';
 import { UPDATED, ROWS } from '../data/rows.js';
 import { fmtDateTime } from '../core/format.js';
-import { getUser, onUser, signOut, openAuthModal, username, initials } from '../core/auth.js?v=20261212-9';
+import { getUser, getClient, onUser, signOut, openAuthModal, username, initials } from '../core/auth.js?v=20261212-9';
 
 const LOGO = `
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -171,18 +171,40 @@ function initHeader(base) {
     accountBtn.setAttribute('aria-expanded', 'false');
   };
 
-  const paintUser = u => {
+  let paintSequence = 0;
+  const paintUser = async u => {
     if (!accountBtn) return;
+    const sequence = ++paintSequence;
     accountBtn.classList.toggle('guest', !u);
     if (u) {
       const role = u.app_metadata?.role || '';
       const adminLink = document.getElementById('amAdmin');
       if (adminLink) adminLink.hidden = !['admin','super_admin','moderator'].includes(role);
-      accountBtn.textContent = initials(u);
-      accountBtn.setAttribute('aria-label', 'Hesap: ' + username(u));
-      document.getElementById('amAvatar').textContent = initials(u);
-      document.getElementById('amName').textContent = username(u);
-      document.getElementById('amEmail').textContent = u.email || '';
+
+      // Önce hızlıca oturumdaki adı göster; ardından asıl kullanıcı adını veritabanından al.
+      let displayName = username(u);
+      const applyName = name => {
+        if (sequence !== paintSequence || getUser()?.id !== u.id) return;
+        const safeName = String(name || displayName);
+        const shortName = safeName.replace(/[^A-Za-zÇĞİÖŞÜçğıöşü0-9]/g, '').slice(0, 2).toLocaleUpperCase('tr-TR') || '?';
+        accountBtn.textContent = shortName;
+        accountBtn.setAttribute('aria-label', 'Hesap: ' + safeName);
+        document.getElementById('amAvatar').textContent = shortName;
+        document.getElementById('amName').textContent = safeName;
+        document.getElementById('amEmail').textContent = u.email || '';
+      };
+      applyName(displayName);
+      const sb = getClient();
+      if (sb) {
+        const { data, error } = await sb.from('community_profiles')
+          .select('username').eq('user_id', u.id).maybeSingle();
+        if (!error && data?.username) {
+          displayName = data.username;
+          applyName(displayName);
+        } else if (error) {
+          console.warn('Hesap menüsü kullanıcı adı okunamadı:', error);
+        }
+      }
     } else {
       const adminLink = document.getElementById('amAdmin');
       if (adminLink) adminLink.hidden = true;
@@ -192,6 +214,7 @@ function initHeader(base) {
     }
   };
   onUser(paintUser);
+  window.addEventListener('fsz:profile-updated', () => paintUser(getUser()));
 
   accountBtn?.addEventListener('click', e => {
     e.stopPropagation();
