@@ -88,7 +88,7 @@ def render_company(row, updated):
 <title>{name} ({ticker}) Finansal Verileri ve Net Kârı | FinSözlük</title>
 <meta name="description" content="{esc(description)}">
 <link rel="canonical" href="{canonical}">
-<meta name="robots" content="index,follow">
+<meta name="robots" content="noindex,nofollow">
 <meta property="og:type" content="article"><meta property="og:title" content="{name} ({ticker}) finansal verileri">
 <meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{canonical}">
 <script type="application/ld+json">{{"@context":"https://schema.org","@type":"Dataset","name":"{name} ({ticker}) finansal verileri","description":"SEC EDGAR bildirimlerinden derlenen finansal göstergeler.","url":"{canonical}","dateModified":"{esc(updated)}","temporalCoverage":"{net_end}","isAccessibleForFree":true,"creator":{{"@type":"Organization","name":"FinSözlük"}}}}</script>
@@ -205,7 +205,7 @@ def main():
     os.makedirs(args.site_dir, exist_ok=True)
     ElementTree(sitemap).write(os.path.join(args.site_dir, "sitemap.xml"), encoding="utf-8", xml_declaration=True)
     with open(os.path.join(args.site_dir, "robots.txt"), "w", encoding="utf-8") as f:
-        f.write("User-agent: *\nAllow: /\nSitemap: " + SITE_URL + "sitemap.xml\n")
+        f.write("User-agent: *\nDisallow: /\n")
     print(f"{len(urls)} URL sitemap'e yazıldı; {len(rows)} şirket sayfası üretildi.")
 
 
