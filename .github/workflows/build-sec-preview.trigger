@@ -2,3 +2,5 @@ FinSozluk SEO sitemap and robots update: rebuild preview-sec/yeni using the late
 SEO rebuild requested 2026-12-12.
 SEO generator fixes committed: fiscal quarter labels and sitemap coverage. Rebuild requested 2026-12-12.
 SEO title cleanup: regenerate static company pages with concise ticker-based titles for production.
+
+SEC SIC metadata, financial-sector FCF exclusion, dashboard counters and empty-state fixes. Full rebuild requested 2026-12-12.
