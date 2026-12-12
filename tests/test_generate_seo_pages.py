@@ -51,6 +51,7 @@ class RenderPages(unittest.TestCase):
         self.assertNotIn('noindex', directory_html.lower())
         self.assertIn("2026 mali yılı 4. çeyrek", company_html)
         self.assertNotIn(">4 · Yıllık değişim:", company_html)
+        self.assertIn("<title>EXM Finansal Verileri ve Net Kâr | FinSözlük</title>", company_html)
 
 
 if __name__ == "__main__":
