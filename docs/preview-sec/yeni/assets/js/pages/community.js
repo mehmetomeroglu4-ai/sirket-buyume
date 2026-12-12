@@ -193,6 +193,8 @@ export function initCommunityPreview() {
   const host = document.getElementById('communityPreviewFeed');
   if (!host) return;
   const base = document.body.dataset.base || '';
+  let requestId = 0;
+
   const renderPreview = rows => {
     if (!rows.length) {
       host.innerHTML = '<div class="community-preview-empty">Henüz yayınlanmış konu yok.</div>';
@@ -210,28 +212,46 @@ export function initCommunityPreview() {
       </a>`;
     }).join('');
   };
+
   const loadPreview = async () => {
-    const settings = await getSiteSettings();
-    if (settings.member_only_community && !getUser()) {
-      host.innerHTML = '<div class="community-preview-empty">Topluluk gönderileri üyelere özeldir. <button class="btn ghost" id="previewLogin">Giriş yap</button></div>';
-      host.querySelector('#previewLogin')?.addEventListener('click', () => openAuthModal('login'));
-      return;
-    }
-    const sb = getClient();
-    if (!sb) { host.innerHTML = '<div class="community-preview-empty">Topluluk şu anda yüklenemiyor.</div>'; return; }
-    const { data, error } = await sb.from('topics')
-      .select('id,username,category,title,created_at,comments(count)')
-      .order('created_at', { ascending: false }).limit(2);
-    if (error) {
+    const currentRequest = ++requestId;
+    host.innerHTML = '<div class="community-preview-empty">Topluluk gönderileri yükleniyor…</div>';
+    try {
+      const settings = await getSiteSettings().catch(() => ({}));
+      if (currentRequest !== requestId) return;
+      if (settings.member_only_community && !getUser()) {
+        host.innerHTML = '<div class="community-preview-empty">Topluluk gönderileri yalnızca üyelere açıktır. <button class="btn ghost" id="previewLogin">Giriş yap</button></div>';
+        host.querySelector('#previewLogin')?.addEventListener('click', () => openAuthModal('login'));
+        return;
+      }
+
+      const sb = getClient();
+      if (!sb) {
+        host.innerHTML = '<div class="community-preview-empty">Topluluk servisine şu anda bağlanılamıyor. Lütfen daha sonra tekrar deneyin.</div>';
+        return;
+      }
+
+      const { data, error } = await sb.from('topics')
+        .select('id,username,category,title,created_at,comments(count)')
+        .order('created_at', { ascending: false }).limit(2);
+      if (currentRequest !== requestId) return;
+      if (error) throw error;
+      renderPreview(data || []);
+    } catch (error) {
+      if (currentRequest !== requestId) return;
       console.warn('Ana sayfa topluluk önizlemesi yüklenemedi', error);
-      host.innerHTML = '<div class="community-preview-empty">Gerçek gönderiler şu anda alınamıyor.</div>';
-      return;
+      host.innerHTML = '<div class="community-preview-empty">Topluluk gönderileri şu anda yüklenemiyor. Lütfen daha sonra tekrar deneyin.</div>';
     }
-    renderPreview(data || []);
   };
-  host.innerHTML = '<div class="community-preview-empty">Topluluk gönderileri yükleniyor…</div>';
+
+  loadPreview();
   ready.then(() => {
     loadPreview();
     onUser(() => loadPreview());
+  }).catch(error => {
+    console.warn('Topluluk oturum hazırlığı başarısız', error);
+    if (host.querySelector('.community-preview-empty')?.textContent.includes('yükleniyor')) {
+      host.innerHTML = '<div class="community-preview-empty">Topluluk şu anda yüklenemiyor. Lütfen daha sonra tekrar deneyin.</div>';
+    }
   });
 }
