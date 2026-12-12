@@ -17,15 +17,30 @@ import { openCompanyDrawer } from '../components/drawer.js';
 import { attachSuggest } from '../components/search.js';
 import { showToast } from '../components/toast.js';
 
+// 0-based IDs match the T(...) order in sozluk/index.html.
+// Market Cap maps to #t0; the current SEC company table has no Market Cap column.
+const GLOSSARY_TERMS = {
+  0: 'Piyasa Değeri', 18: 'Hasılat (Gelir)', 30: 'Net Kâr',
+  36: 'FCF Marjı', 51: 'İşletme Nakit Akışı', 52: 'Yatırım Harcamaları',
+  53: 'Serbest Nakit Akışı', 67: 'Yıllık Bazda Değişim',
+  68: 'Çeyreklik Bazda Değişim', 70: 'Son 12 Ay', 71: 'En Son Çeyrek'
+};
+function glossaryHelp(ids = []) {
+  return ids.map(id => {
+    const label = GLOSSARY_TERMS[id];
+    return label ? `<a class="th-help" href="sozluk/index.html#t${id}" title="${label} sözlüğünü aç" aria-label="${label} sözlük tanımını aç" onclick="event.stopPropagation()">?</a>` : '';
+  }).join('');
+}
+
 const TABS = {
   overview: {
     rows: () => ROWS,
     sort: { key: 'ttm', dir: -1 },
     cols: [
-      { id: 'ttm', label: 'Net kâr (12A)', type: 'money', value: r => r.ttm, sortable: true },
-      { id: 'rev', label: 'Gelir (12A)', type: 'money', value: r => (r.rev ? r.rev.rev : null), sortable: true, cls: 'col-rev' },
-      { id: 'fcf', label: 'FCF (12A)', type: 'money', value: r => (r.fcf ? r.fcf.fcf : null), sortable: true, cls: 'col-fcf' },
-      { id: 'pct', label: 'Değişim', type: 'chg', value: r => r.pct, sortable: true },
+      { id: 'ttm', label: 'Net kâr (12A)', help: [30, 70], type: 'money', value: r => r.ttm, sortable: true },
+      { id: 'rev', label: 'Gelir (12A)', help: [18, 70], type: 'money', value: r => (r.rev ? r.rev.rev : null), sortable: true, cls: 'col-rev' },
+      { id: 'fcf', label: 'FCF (12A)', help: [53, 70], type: 'money', value: r => (r.fcf ? r.fcf.fcf : null), sortable: true, cls: 'col-fcf' },
+      { id: 'pct', label: 'Değişim', help: [67], type: 'chg', value: r => r.pct, sortable: true },
       { id: 'trend', label: 'Trend', type: 'spark', cls: 'col-trend' }
     ]
   },
@@ -33,8 +48,8 @@ const TABS = {
     rows: () => ROWS.filter(r => r.q && r.q.last && r.q.last.val != null),
     sort: { key: 'last', dir: -1 },
     cols: [
-      { id: 'last', label: 'Son çeyrek', type: 'money', value: r => r.q.last.val, sortable: true },
-      { id: 'lastPct', label: 'Çeyreklik değişim', type: 'chg', value: r => r.q.last.pct, sortable: true },
+      { id: 'last', label: 'Son çeyrek', help: [71], type: 'money', value: r => r.q.last.val, sortable: true },
+      { id: 'lastPct', label: 'Çeyreklik değişim', help: [68], type: 'chg', value: r => r.q.last.pct, sortable: true },
       { id: 'rev', label: 'Gelir (12A)', type: 'money', value: r => (r.rev ? r.rev.rev : null), sortable: true, cls: 'col-rev' },
       { id: 'fcf', label: 'FCF (12A)', type: 'money', value: r => (r.fcf ? r.fcf.fcf : null), sortable: true, cls: 'col-fcf' },
       { id: 'trend', label: 'Trend', type: 'spark', cls: 'col-trend' }
@@ -45,9 +60,9 @@ const TABS = {
     sort: { key: 'fcfv', dir: -1 },
     cols: [
       { id: 'fcfv', label: 'FCF (12A)', type: 'money', value: r => r.fcf.fcf, sortable: true },
-      { id: 'margin', label: 'FCF marjı', type: 'ratio', value: fcfMargin, sortable: true },
-      { id: 'ocf', label: 'Nakit akışı', type: 'money', value: r => r.fcf.ocf, sortable: true, cls: 'col-rev' },
-      { id: 'capex', label: 'Capex', type: 'money', value: r => r.fcf.capex, sortable: true, cls: 'col-fcf' },
+      { id: 'margin', label: 'FCF marjı', help: [36], type: 'ratio', value: fcfMargin, sortable: true },
+      { id: 'ocf', label: 'Nakit akışı', help: [51], type: 'money', value: r => r.fcf.ocf, sortable: true, cls: 'col-rev' },
+      { id: 'capex', label: 'Capex', help: [52], type: 'money', value: r => r.fcf.capex, sortable: true, cls: 'col-fcf' },
       { id: 'trend', label: 'Trend', type: 'spark', cls: 'col-trend' }
     ]
   }
@@ -161,7 +176,7 @@ function renderTable() {
           : '';
         return `<th class="${c.cls || ''}${c.sortable ? ' sortable' : ''}${
           sorted ? ' sorted' : ''
-        }"${c.sortable ? ` data-sort="${c.id}"` : ''}${aria}>${c.label}${
+        }"${c.sortable ? ` data-sort="${c.id}"` : ''}${aria}>${c.label}${glossaryHelp(c.help)}${
           c.sortable ? `<span class="sort">${arrow}</span>` : ''
         }</th>`;
       })
