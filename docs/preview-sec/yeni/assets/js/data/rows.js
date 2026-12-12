@@ -65,6 +65,7 @@ export const ROWS = (DATA.rows || []).map(r => ({
   historyKey: r.hk || null,
   ttm: r.v,
   pct: r.p,
+  trend: r.tr || null,
   end: r.e,
   stale: !!r.s,
   rank: r.r,
