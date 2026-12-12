@@ -1,8 +1,11 @@
-import { initAuth, getClient, ready } from './assets/js/core/auth.js?v=20261212-9';
+import { initAuth, getClient, ready } from './core/auth.js?v=20261212-9';
 
 const form = document.querySelector('#resetForm');
 const message = document.querySelector('#resetMessage');
 const submit = form.querySelector('button[type="submit"]');
+const hashParams = new URLSearchParams(location.hash.replace(/^#/, ''));
+const searchParams = new URLSearchParams(location.search);
+const recoveryLink = hashParams.get('type') === 'recovery' || searchParams.has('code');
 
 function showMessage(text, kind = '') {
   message.textContent = text;
@@ -16,6 +19,12 @@ async function start() {
   if (!client) {
     form.hidden = true;
     showMessage('Üyelik servisine şu anda ulaşılamıyor. Biraz sonra tekrar dene.', 'error');
+    return;
+  }
+
+  if (!recoveryLink) {
+    form.hidden = true;
+    showMessage('Bu bağlantı geçerli bir şifre yenileme bağlantısı değil. Giriş ekranından yeni bağlantı iste.', 'error');
     return;
   }
 
@@ -34,6 +43,7 @@ async function start() {
     return;
   }
 
+  history.replaceState(null, '', location.pathname);
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const password = form.elements.password.value;
