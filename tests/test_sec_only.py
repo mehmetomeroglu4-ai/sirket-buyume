@@ -68,6 +68,20 @@ class SelectTop(unittest.TestCase):
         self.assertEqual([r["ttm"] for r in out], [20, 10, -2, -900])
 
 
+class CompanyFactsMerge(unittest.TestCase):
+    def test_predecessor_facts_are_merged_without_losing_current_facts(self):
+        current = {"entityName": "New Parent", "facts": {"us-gaap": {
+            "NetIncomeLoss": {"units": {"USD": [fact("2026-01-01", "2026-09-30", 90, "10-Q", "2026-10-30")]}}
+        }}}
+        prior = {"entityName": "Old Parent", "facts": {"us-gaap": {
+            "NetIncomeLoss": {"units": {"USD": [fact("2025-01-01", "2025-12-31", 100, "10-K", "2026-02-01")]}}
+        }}}
+        merged = so.merge_companyfacts(current, prior)
+        values = merged["facts"]["us-gaap"]["NetIncomeLoss"]["units"]["USD"]
+        self.assertEqual(len(values), 2)
+        self.assertEqual(merged["entityName"], "New Parent")
+
+
 class FinancialSIC(unittest.TestCase):
     def test_financial_sic_ranges(self):
         for sic in (6021, 6022, 6141, 6211, 6311, 6331, 6411, 6712, 6799, "6021"):
