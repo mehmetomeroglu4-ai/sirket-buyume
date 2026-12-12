@@ -149,7 +149,7 @@ function mountMarketTicker() {
   const ticker = document.createElement('section');
   ticker.className = 'market-ticker';
   ticker.setAttribute('aria-label', 'Resmî döviz, kıymetli maden ve petrol verileri');
-  ticker.innerHTML = '<div class="market-ticker-inner"><div class="market-ticker-label"><span class="market-live-dot"></span><b>PİYASALAR</b></div><div class="market-ticker-viewport"><div class="market-ticker-track"><div class="market-ticker-items" data-market-items><span class="market-quote"><b>RESMÎ PİYASA VERİLERİ</b><strong>Yükleniyor…</strong></span></div></div></div><div class="market-ticker-meta" data-market-meta>Kaynak veriler yükleniyor</div></div>';
+  ticker.innerHTML = '<div class="market-ticker-inner"><div class="market-ticker-label"><span class="market-live-dot"></span><b>RESMÎ VERİ</b></div><div class="market-ticker-viewport"><div class="market-ticker-track"><div class="market-ticker-items" data-market-items><span class="market-quote"><b>RESMÎ PİYASA VERİLERİ</b><strong>Yükleniyor…</strong></span></div></div></div><div class="market-ticker-meta" data-market-meta>Kaynak veriler yükleniyor</div></div>';
   host.insertAdjacentElement('afterend', ticker);
   const fmt = (v, digits) => new Intl.NumberFormat('tr-TR', {minimumFractionDigits:digits,maximumFractionDigits:digits}).format(v);
   const render = data => {
