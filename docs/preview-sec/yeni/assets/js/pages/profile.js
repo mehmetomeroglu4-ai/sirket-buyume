@@ -90,6 +90,7 @@ export function initProfilePage() {
       root.innerHTML = `
         <section class="panel profile-edit"><h2>Profili düzenle</h2>
           <form id="profileForm" class="fsz-form">
+            <label>Kullanıcı adı<input name="username" autocomplete="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" value="${esc(username)}"><small class="fsz-muted">3-20 karakter; İngilizce harf, rakam ve alt çizgi.</small></label>
             <label>Görünen ad<input name="display_name" required maxlength="40" value="${esc(display)}"></label>
             <label>Kısa biyografi<textarea name="bio" rows="4" maxlength="240" placeholder="Finans ve yatırım alanındaki ilgi alanların…">${esc(bio)}</textarea></label>
             <div class="profile-form-actions"><button class="btn primary" type="submit">Kaydet</button><button class="btn ghost" type="button" id="cancelProfile">Vazgeç</button></div>
@@ -102,11 +103,25 @@ export function initProfilePage() {
         const v = Object.fromEntries(new FormData(e.target));
         const msg = root.querySelector('#profileMsg'), btn = e.target.querySelector('[type=submit]');
         btn.disabled = true; msg.textContent = 'Kaydediliyor…';
-        const result = await sb.from('community_profiles').upsert({
-          user_id: user.id, username, display_name: v.display_name.trim(), bio: v.bio.trim()
-        }, { onConflict: 'user_id' });
+        const nextUsername = String(v.username || '').trim();
+        if (!/^[A-Za-z0-9_]{3,20}$/.test(nextUsername)) {
+          btn.disabled = false; msg.textContent = 'Kullanıcı adı 3-20 karakter olmalı; yalnızca İngilizce harf, rakam ve _ kullanılabilir.'; return;
+        }
+        if (nextUsername !== username) {
+          const usernameResult = await sb.rpc('fsz_update_my_username', { p_username: nextUsername });
+          if (usernameResult.error) {
+            btn.disabled = false;
+            msg.textContent = /zaten alınmış|duplicate key|unique constraint/i.test(usernameResult.error.message || '')
+              ? 'Bu kullanıcı adı zaten alınmış. Başka bir kullanıcı adı deneyin.'
+              : 'Kullanıcı adı güncellenemedi. Lütfen tekrar deneyin.';
+            return;
+          }
+        }
+        const result = await sb.from('community_profiles')
+          .update({ display_name: v.display_name.trim(), bio: v.bio.trim() })
+          .eq('user_id', user.id);
         btn.disabled = false;
-        if (result.error) { msg.textContent = 'Kaydedilemedi. Veritabanı kurulumunu kontrol edin.'; return; }
+        if (result.error) { msg.textContent = 'Profil bilgileri kaydedilemedi. Tekrar deneyin.'; return; }
         showToast('Profil güncellendi.'); started = false; start();
       };
     });
