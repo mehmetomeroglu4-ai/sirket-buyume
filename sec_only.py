@@ -53,6 +53,20 @@ def is_financial_sic(sic):
     return 6000 <= code <= 6799
 
 
+def merge_companyfacts(primary, predecessor):
+    """Birleşme/yeniden yapılanma sonrası yeni CIK'e taşınan şirketlerde eski XBRL dönemlerini birleştir."""
+    merged = json.loads(json.dumps(primary))
+    target = merged.setdefault("facts", {})
+    for taxonomy, concepts in (predecessor.get("facts") or {}).items():
+        target_concepts = target.setdefault(taxonomy, {})
+        for tag, concept in concepts.items():
+            existing = target_concepts.setdefault(tag, {"units": {}})
+            existing_units = existing.setdefault("units", {})
+            for unit, facts in (concept.get("units") or {}).items():
+                existing_units.setdefault(unit, []).extend(facts)
+    return merged
+
+
 def build_row(info, analysis):
     """Analiz sonucundan tablo satırı. Net kâr yoksa None döner."""
     if not analysis or analysis.get("status") != "ok" or analysis.get("ttm") is None:
@@ -133,6 +147,13 @@ def collect(prior_year=2025, workers=4, limit=None, top=3510, log=print, history
         _throttle()
         try:
             payload = sec.get_json(f"{sec.BASE}/api/xbrl/companyfacts/CIK{info['cik']}.json")
+            # Exxon Mobil, 1 Temmuz 2026'da yeniden yapılanma ile yeni CIK'e taşındı.
+            # Yeni CIK yalnızca geçiş sonrası dönemleri içerebildiğinden önceki CIK'in
+            # (0000034088) yıllık/YTD geçmişini birleştirerek TTM sürekliliğini koru.
+            if info["ticker"] == "XOM" and info["cik"] == "0002115436":
+                _throttle()
+                predecessor = sec.get_json(f"{sec.BASE}/api/xbrl/companyfacts/CIK0000034088.json")
+                payload = merge_companyfacts(payload, predecessor)
         except Exception as e:  # noqa: BLE001  (404: bilanço verisi yok, örn. ETF)
             if "404" in str(e):
                 stats["no_data"] += 1
