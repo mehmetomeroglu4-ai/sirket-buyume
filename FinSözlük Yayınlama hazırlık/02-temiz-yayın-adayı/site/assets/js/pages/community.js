@@ -1,7 +1,7 @@
 import { ROWS } from '../data/rows.js';
 import { esc } from '../core/format.js';
 import { openCompanyDrawer } from '../components/drawer.js';
-import { getClient, getUser, onUser, ready, openAuthModal, openModal, closeModal } from '../core/auth.js?v=20261212-10';
+import { getClient, getUser, onUser, ready, openAuthModal, openModal, closeModal } from '../core/auth.js?v=20261213-authfix1';
 import { showToast } from '../components/toast.js';
 import { getSiteSettings } from '../core/site-settings.js?v=20261212-6';
 
@@ -169,7 +169,7 @@ export function initCommunityPage() {
   document.getElementById('newPostBtn')?.addEventListener('click', () => openNewTopic(load));
   ready.then(() => {
     const u = getUser();
-    if (u?.app_metadata?.role === 'moderator') {
+    if (['admin','super_admin','moderator'].includes(u?.app_metadata?.role)) {
       const actions = document.querySelector('.head-actions');
       if (actions && !document.getElementById('moderationLink')) {
         const link = document.createElement('a');

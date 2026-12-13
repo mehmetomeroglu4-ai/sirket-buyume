@@ -1,7 +1,7 @@
 import { TERMS } from '../data/terms.js';
 import { esc } from '../core/format.js';
-import { getUser, ready } from '../core/auth.js?v=20261212-10';
-import { getSiteSettings } from '../core/site-settings.js?v=20261212-6';
+import { getUser, ready } from '../core/auth.js?v=20261213-authfix1';
+import { getSiteSettings } from '../core/site-settings.js?v=20261213-favs2';
 
 const CATS = ['Tümü', ...new Set(TERMS.map(t => t.cat))];
 

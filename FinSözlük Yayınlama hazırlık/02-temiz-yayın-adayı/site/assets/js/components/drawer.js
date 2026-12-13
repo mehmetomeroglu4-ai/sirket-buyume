@@ -12,7 +12,7 @@ import {
   hue,
   tile
 } from '../core/format.js';
-import { isFav, toggleFav } from '../core/store.js';
+import { isFav, toggleFav } from '../core/store.js?v=20261213-favs1';
 
 const starIcon =
   '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="none"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8L3.5 9.7l5.9-.9z"/></svg>';

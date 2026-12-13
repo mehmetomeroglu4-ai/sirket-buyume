@@ -1,19 +1,20 @@
-import { initAuth } from './core/auth.js?v=20261212-10';
-import { mountChrome } from './components/chrome.js?v=20261212-22';
+import { initAuth } from './core/auth.js?v=20261213-authfix1';
+import { mountChrome } from './components/chrome.js?v=20261213-ticker3';
 import { mountToast } from './components/toast.js';
-import { mountDrawer } from './components/drawer.js?v=20261212-2';
-import { initCompaniesPage } from './pages/companies.js?v=20261212-audit9';
+import { mountDrawer } from './components/drawer.js?v=20261213-favs1';
+import { initCompaniesPage } from './pages/companies.js?v=20261213-favs1';
 import { initMarketsPage } from './pages/markets.js';
-import { initGlossaryPage } from './pages/glossary.js?v=20261212-5';
+import { initGlossaryPage } from './pages/glossary.js?v=20261213-authfix2';
 import { initTermPage } from './pages/term.js';
-import { initCommunityPage, initCommunityPreview } from './pages/community.js?v=20261212-audit2';
-import { initPostPage } from './pages/post.js?v=20261212-5';
-import { initProfilePage } from './pages/profile.js?v=20261212-5';
-import { initModerationPage } from './pages/moderation.js?v=20261212-2';
-import { initAdminPage } from './pages/admin.js?v=20261212-14';
-import { initPublicBanners } from './components/banners.js?v=20261212-15';
-import { ready, getUser } from './core/auth.js?v=20261212-10';
-import { getSiteSettings } from './core/site-settings.js?v=20261212-6';
+import { initCommunityPage, initCommunityPreview } from './pages/community.js?v=20261213-authfix2';
+import { initPostPage } from './pages/post.js?v=20261213-authfix2';
+import { initProfilePage } from './pages/profile.js?v=20261213-authfix2';
+import { initModerationPage } from './pages/moderation.js?v=20261213-authfix2';
+import { initAdminPage } from './pages/admin.js?v=20261213-authfix2';
+import { initPublicBanners } from './components/banners.js?v=20261213-bannerfix1';
+import { mountDailyTerm } from './components/daily-term.js?v=20261213-1';
+import { ready, getUser } from './core/auth.js?v=20261213-authfix1';
+import { getSiteSettings } from './core/site-settings.js?v=20261213-authfix2';
 
 const page = document.body.dataset.page;
 
@@ -45,6 +46,9 @@ async function startApp() {
   }
   initPublicBanners();
   if (pages[page]) pages[page]();
-  if (page === 'companies') initCommunityPreview();
+  if (page === 'companies') {
+    initCommunityPreview();
+    mountDailyTerm();
+  }
 }
 startApp();

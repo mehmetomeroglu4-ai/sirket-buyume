@@ -1,25 +1,19 @@
 # FinSözlük — temiz yayın adayı
 
-Bu klasör, eski CompaniesMarketCap uygulamasından ayrıştırılmış FinSözlük yayın adayını içerir.
+Bu klasör, **canlı FinSözlük sürümündeki en güncel çalışan uygulama dosyalarından** oluşturulmuştur. Daha eski önizleme kodu ana kaynak olarak kullanılmamıştır.
 
-- Uygulama dosyası: `site/`
-- Dosya sayısı: 553
-- Şirket detay sayfası: 501
-- SEC veri snapshot'ı: `site/data.json`
-- Resmi kur/piyasa verisi: `site/data/market-data.json`
-- Eski tarayıcı cache'lerini temizleme: `site/service-worker.js`
-
-## İçerik
-
-Şirket terminali, 501 SEO şirket sayfası, piyasa ekranı, finans sözlüğü, topluluk, üye profilleri, moderasyon, yönetim paneli, finansal geçmiş, parola sıfırlama, CSS/JS varlıkları ve SEO dosyaları.
+- Kaynak: `docs/` mevcut üretim sürümü
+- Hariç tutulan eski/deneysel alanlar: `docs/preview/` ve `docs/preview-sec/`
+- Dosya sayısı: 563
+- SEC şirket sayfası: 501
+- SEC ana veri dosyası: `site/data.json`
+- Resmi piyasa verisi: `site/data/market-data.json`
+- En güncel giriş/favori/banner/günlük terim kodları: `site/assets/js/`
+- Eski tarayıcı service worker kayıtlarını temizleyen dosya: `site/service-worker.js`
 
 ## Yayın güvenliği
-
-- Bu klasör canlı yayın değildir.
-- `rows.js` SEC verisini `site/data.json` dosyasından okur; bu dosya adayda mevcuttur.
-- Resmi piyasa verisi `site/data/market-data.json` yolunda tutulur.
-- Yayınlama workflow'u önce dosya, veri, SEO URL ve yerel bağlantı kontrollerini yapar.
-- Üretim `docs/` klasörü yalnızca ana dalda, manuel `PUBLISH_FINSOZLUK` onayıyla değiştirilir.
-- Supabase canlı veritabanı ve Storage yedeği bu GitHub dosya yedeğinin parçası değildir; ayrıca doğrulanmalıdır.
-
-Eski sürümler `01-mevcut-tam-yedek/` altında değiştirilmeden saklanır.
+- Adayın içeriği, mevcut canlı uygulama dosyalarından kopyalanmıştır; eski önizleme sürümünün daha eski JavaScript/CSS modülleri kullanılmamıştır.
+- Eski ve deneysel önizlemeler tam yedekte korunur, bu temiz adayın parçası değildir.
+- Yayınlama iş akışı, gerekli dosya/veri/şirket sayfası/SEO ve yerel HTML bağlantı kontrollerini yapmadan canlı `docs/` klasörünü değiştirmez.
+- Üretime geçiş yalnızca `main` dalında ve `PUBLISH_FINSOZLUK` açık onayıyla yapılır.
+- Supabase canlı veritabanı ve Storage yedeği ayrıca alınmalıdır; GitHub dosya yedeği bunları kapsamaz.

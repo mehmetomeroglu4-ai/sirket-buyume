@@ -12,7 +12,7 @@ import {
   tile,
   fmtDateTime
 } from '../core/format.js';
-import { getFavs, toggleFav } from '../core/store.js';
+import { getFavs, toggleFav } from '../core/store.js?v=20261213-favs1';
 import { openCompanyDrawer } from '../components/drawer.js';
 import { attachSuggest } from '../components/search.js';
 import { showToast } from '../components/toast.js';

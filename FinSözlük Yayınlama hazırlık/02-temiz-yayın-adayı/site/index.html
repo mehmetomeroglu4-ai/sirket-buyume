@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FinSözlük — Şirketler · Finansal veri terminali</title>
 <meta name="description" content="ABD halka açık şirketlerinin finansal performansını SEC EDGAR verileriyle inceleyin; net kâr, gelir, serbest nakit akışı ve topluluk analizleri.">
-<link rel="canonical" href="https://mehmetomeroglu4-ai.github.io/sirket-buyume/preview-sec/yeni/">
+<link rel="canonical" href="https://mehmetomeroglu4-ai.github.io/sirket-buyume/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="FinSözlük — Finansal Veri Terminali">
 <meta property="og:description" content="ABD şirketlerinin finansal performansını SEC EDGAR verileriyle keşfedin.">
-<meta property="og:url" content="https://mehmetomeroglu4-ai.github.io/sirket-buyume/preview-sec/yeni/">
+<meta property="og:url" content="https://mehmetomeroglu4-ai.github.io/sirket-buyume/">
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/main.css?v=20261212-audit2">
+<link rel="stylesheet" href="assets/css/main.css?v=20261213-2">
 <script>
   // Kayıtlı temayı ilk boyamadan önce uygula (flash önleme)
   try {
@@ -128,14 +128,14 @@
     </section>
 
     <aside class="rail" aria-label="Yan panel">
-      <a class="term-card" href="sozluk/terim.html?id=fcf">
+      <a class="term-card" id="dailyTermCard" href="sozluk/index.html">
         <div class="term-eyebrow">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>
           Sözlük · Günün terimi
         </div>
-        <h2>Serbest Nakit Akışı</h2>
-        <p>Şirketin yatırım harcamalarını çıkardıktan sonra elinde kalan nakit. Temettü, hisse geri alımı ve borç ödemesi için kullanılabilir.</p>
-        <span class="formula">FCF = İşletme nakit akışı − Capex</span>
+        <h2 id="dailyTermName">Günün terimi yükleniyor…</h2>
+        <p id="dailyTermDesc">Sözlükten günlük terim yükleniyor.</p>
+        <span class="formula" id="dailyTermFormula">—</span>
         <span class="term-link">
           Sözlükte oku
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -161,7 +161,10 @@
   </div>
 
   <section class="seo-content" aria-labelledby="seoContentTitle">
-    <h2 id="seoContentTitle">FinSözlük ile şirket finansallarını nasıl inceleyebilirsiniz?</h2>
+    <details class="seo-details">
+      <summary><span class="seo-summary-title" id="seoContentTitle">FinSözlük hakkında</span><span class="seo-summary-hint">Veri kaynakları ve finansal göstergeler</span><span class="seo-summary-action">Bilgi</span></summary>
+      <div class="seo-details-body">
+        <h2>FinSözlük ile şirket finansallarını nasıl inceleyebilirsiniz?</h2>
     <p>FinSözlük, ABD'de halka açık şirketlerin finansal performansını SEC EDGAR bildirimlerinden derlenen verilerle karşılaştırmanıza yardımcı olur. Finansal tutarlar ABD doları (USD) cinsinden gösterilir. Şirketlerin mali yıl takvimleri farklı olabileceğinden, karşılaştırma yaparken her göstergenin dönem sonu tarihini de kontrol edin.</p>
     <h3>Son 12 aylık finansal sonuçlar</h3>
     <p>Son 12 ay (TTM), şirketin en güncel raporlama dönemlerinden hareketle geriye dönük on iki aylık performansını ifade eder. Net kâr ve gelirdeki yıllık değişim, aynı uzunluktaki önceki dönemle karşılaştırma için kullanılır. Bu oranlar şirketlerin büyüklüklerini tek başına açıklamaz; faaliyet alanı, borçluluk, marjlar ve nakit üretimiyle birlikte değerlendirilmelidir.</p>
@@ -171,11 +174,13 @@
     <p>Şirket finansallarını incelemek için <a href="sirketler/">şirket dizinini</a> kullanabilir, <a href="piyasalar/">piyasalar sayfasında</a> döviz ve emtia göstergelerini takip edebilir, finans terimlerinin açıklamaları için <a href="sozluk/">FinSözlük sözlüğüne</a> göz atabilirsiniz. Piyasa göstergeleri ile şirket finansalları farklı kaynaklardan gelebilir; her veri setinin kaynak ve güncelleme tarihini ayrı değerlendirin.</p>
     <p class="seo-disclaimer">FinSözlük bilgilendirme ve eğitim amaçlıdır; yatırım tavsiyesi veya alım-satım önerisi sunmaz. Yatırım kararı vermeden önce şirketlerin resmî raporlarını inceleyin.</p>
     <p class="seo-disclaimer">Bu sayfadaki bilgiler yatırım tavsiyesi değildir. Veriler SEC EDGAR'dan alınır, hatalar olabilir.</p>
+      </div>
+    </details>
   </section>
 </main>
 
 <div data-site-footer></div>
 
-<script type="module" src="assets/js/app.js?v=20261212-audit9"></script>
+<script type="module" src="assets/js/app.js?v=20261213-ticker3"></script>
 </body>
 </html>

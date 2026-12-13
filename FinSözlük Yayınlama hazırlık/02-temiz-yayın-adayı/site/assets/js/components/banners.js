@@ -1,6 +1,6 @@
-import { getClient, ready } from '../core/auth.js?v=20261212-10';
+import { getClient, ready } from '../core/auth.js?v=20261213-authfix1';
 import { esc } from '../core/format.js';
-import { getSiteSettings } from '../core/site-settings.js?v=20261212-6';
+import { getSiteSettings } from '../core/site-settings.js?v=20261213-authfix2';
 
 function safeUrl(value) {
   try { const u = new URL(value, location.href); return ['http:','https:'].includes(u.protocol) ? u.href : ''; }
@@ -20,18 +20,20 @@ function createBannerCard(banner, placement = banner.placement) {
   const link = safeUrl(banner.target_url);
   const card = document.createElement('aside');
   card.className = 'public-banner public-banner-' + placement;
-  card.setAttribute('aria-label', 'Sponsorlu içerik');
+  card.setAttribute('aria-label', banner.is_sponsored ? 'Sponsorlu içerik' : (banner.title || 'Banner'));
   const media = document.createElement(link ? 'a' : 'div');
-  if (link) { media.href = link; media.target = '_blank'; media.rel = 'noopener sponsored'; }
+  if (link) { media.href = link; media.target = '_blank'; media.rel = banner.is_sponsored ? 'noopener sponsored' : 'noopener'; }
   media.className = 'public-banner-media';
   const img = document.createElement('img');
   img.src = image; img.alt = esc(banner.title || 'Reklam'); img.decoding = 'async';
   img.loading = placement === 'home_top' ? 'eager' : 'lazy';
   if (placement === 'home_top') img.fetchPriority = 'high';
   media.append(img); card.append(media);
-  const label = document.createElement('span');
-  label.className = 'public-banner-label'; label.textContent = 'Sponsorlu';
-  card.append(label);
+  if (banner.is_sponsored) {
+    const label = document.createElement('span');
+    label.className = 'public-banner-label'; label.textContent = 'Sponsorlu';
+    card.append(label);
+  }
   return card;
 }
 function insertPlacementCarousel(placement, banners) {
@@ -105,9 +107,12 @@ function insertPlacementCarousel(placement, banners) {
     if(placement==='side_right')document.body.classList.add('has-side-banner-right');
   }
   if (placement === 'home_top') {
-    const reserve = host.querySelector(':scope > #homeBannerReserve');
-    if (reserve) reserve.replaceWith(wrap);
-    else host.insertBefore(wrap, host.children[1] || null);
+    // Ana sayfa üst bannerını doğrudan başlık bloğunun arkasına yerleştir.
+    // Boş rezerv alanına bağımlı kalma; eski HTML/cache sürümlerinde de görünür olsun.
+    const pageHead = document.querySelector('main.shell .page-head');
+    if (pageHead) pageHead.insertAdjacentElement('afterend', wrap);
+    else host.prepend(wrap);
+    document.getElementById('homeBannerReserve')?.remove();
   } else if (placement === 'glossary') host.insertBefore(wrap,host.children[1]||null);
   else if (global) host.append(wrap);
   else host.prepend(wrap);
@@ -139,7 +144,7 @@ export async function initPublicBanners() {
   if (!settings.banner_ads_enabled) { document.getElementById('homeBannerReserve')?.remove(); return; }
   const { data, error } = await client
     .from('site_banners')
-    .select('id,title,image_url,target_url,placement')
+    .select('id,title,image_url,target_url,placement,is_sponsored')
     .eq('is_active', true);
   if (error) {
     document.getElementById('homeBannerReserve')?.remove();
