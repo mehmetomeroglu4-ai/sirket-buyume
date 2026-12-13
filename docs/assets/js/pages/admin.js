@@ -79,7 +79,7 @@ export function initAdminPage() {
     banners=data||[];
     list.innerHTML=banners.length?banners.map(b=>`<article class="panel admin-banner-row" data-banner="${b.id}">
       <div class="admin-banner-preview">${b.image_url?'<img src="'+esc(b.image_url)+'" alt="">':'<span>Görsel yok</span>'}</div>
-      <div class="admin-banner-info"><b>${esc(b.title)}</b><span>${esc(b.placement)} · ${b.is_active?'Aktif':'Pasif'}</span><small>${fmt(b.starts_at)} – ${fmt(b.ends_at)}</small></div>
+      <div class="admin-banner-info"><b>${esc(b.title)}</b><span>${esc(b.placement)} · ${b.is_active?'Aktif':'Pasif'} · ${b.is_sponsored?'Sponsorlu':'Sponsorlu değil'}</span><small>${fmt(b.starts_at)} – ${fmt(b.ends_at)}</small></div>
       <div class="admin-banner-actions"><button class="btn ghost" data-edit="${b.id}">Düzenle</button><button class="btn ghost" data-toggle="${b.id}">${b.is_active?'Durdur':'Yayınla'}</button><button class="btn ghost danger" data-delete="${b.id}">Sil</button></div>
     </article>`).join(''):'<div class="feed-empty">Henüz banner eklenmemiş.</div>';
     list.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>bannerForm(banners.find(x=>x.id===Number(b.dataset.edit))));
@@ -93,6 +93,7 @@ export function initAdminPage() {
       <div class="admin-upload-preview" id="bannerUploadPreview">${b.image_url?'<img src="'+esc(b.image_url)+'" alt="Mevcut banner önizlemesi">':'<span>Henüz görsel seçilmedi</span>'}</div>
       <input name="image_url" type="hidden" value="${esc(b.image_url||'')}">
       <label>Hedef bağlantı<input name="target_url" type="url" placeholder="https://…" value="${esc(b.target_url||'')}"></label>
+      <label>Yayın türü<select name="is_sponsored"><option value="false" ${!b.id||b.is_sponsored===false?'selected':''}>Sponsorlu değil</option><option value="true" ${b.id&&b.is_sponsored===true?'selected':''}>Sponsorlu</option></select><small>Yalnızca sponsorlu seçilen banner’larda ziyaretçilere “Sponsorlu” etiketi gösterilir.</small></label>
       <label>Konum<select name="placement"><option value="site_top" ${b.placement==='site_top'?'selected':''}>Tüm site – üst yatay</option><option value="site_bottom" ${b.placement==='site_bottom'?'selected':''}>Tüm site – alt yatay</option><option value="side_left" ${b.placement==='side_left'?'selected':''}>Tüm site – sol dikey</option><option value="side_right" ${b.placement==='side_right'?'selected':''}>Tüm site – sağ dikey</option><option value="home_top" ${b.placement==='home_top'?'selected':''}>Ana sayfa üst</option><option value="home_sidebar" ${b.placement==='home_sidebar'?'selected':''}>Ana sayfa yan panel</option><option value="community" ${b.placement==='community'?'selected':''}>Topluluk</option><option value="glossary" ${b.placement==='glossary'?'selected':''}>Sözlük</option></select></label>
       <div class="admin-form-grid"><label>Başlangıç<input name="starts_at" type="datetime-local" value="${b.starts_at?new Date(b.starts_at).toISOString().slice(0,16):''}"></label><label>Bitiş<input name="ends_at" type="datetime-local" value="${b.ends_at?new Date(b.ends_at).toISOString().slice(0,16):''}"></label></div>
       <label class="admin-check"><input name="is_active" type="checkbox" ${b.is_active?'checked':''}> Yayında olsun</label>
@@ -114,7 +115,7 @@ export function initAdminPage() {
         imageUrl=getClient().storage.from('site-banners').getPublicUrl(path).data.publicUrl;
       }
       if(!imageUrl){msg.textContent='Lütfen bir banner görseli seçin.';btn.disabled=false;return;}
-      const payload={title:v.title.trim(),image_url:imageUrl,target_url:v.target_url.trim()||null,placement:v.placement,is_active:f.elements.is_active.checked,starts_at:v.starts_at?new Date(v.starts_at).toISOString():null,ends_at:v.ends_at?new Date(v.ends_at).toISOString():null};
+      const payload={title:v.title.trim(),image_url:imageUrl,target_url:v.target_url.trim()||null,placement:v.placement,is_sponsored:v.is_sponsored==='true',is_active:f.elements.is_active.checked,starts_at:v.starts_at?new Date(v.starts_at).toISOString():null,ends_at:v.ends_at?new Date(v.ends_at).toISOString():null};
       const q=b.id?getClient().from('site_banners').update(payload).eq('id',b.id):getClient().from('site_banners').insert(payload);
       const {error}=await q;btn.disabled=false;if(error){msg.textContent='Kaydedilemedi: '+error.message;return;}await audit(b.id?'banner_updated':'banner_created','banner',b.id||'new',{placement:payload.placement});modal.remove();loadBanners();loadBannerCounts();
     };
