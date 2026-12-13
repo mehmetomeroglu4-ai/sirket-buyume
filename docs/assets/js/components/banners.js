@@ -165,8 +165,8 @@ export async function initPublicBanners() {
     if (placement === 'mobile_infeed') continue;
     insertPlacementCarousel(placement, data.filter(b => b.placement === placement));
   }
-  // Mobil akışta açıkça seçilen banner'lar ile masaüstü yan banner envanterini
-  // tek bir carousel'de birleştir; aynı reklamın iki kez görünmesini önle.
-  const mobileBanners = data.filter(b => ['mobile_infeed','side_left','side_right'].includes(b.placement));
+  // Mobil orta alan yalnızca yönetim panelinde bu konum için yüklenen
+  // banner kayıtlarını gösterir. Masaüstü sol/sağ bannerlar mobilde tekrarlanmaz.
+  const mobileBanners = data.filter(b => b.placement === 'mobile_infeed');
   if (mobileBanners.length) insertPlacementCarousel('mobile_infeed', mobileBanners);
 }
