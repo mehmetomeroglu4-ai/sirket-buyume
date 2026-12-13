@@ -11,7 +11,7 @@ export function initModerationPage() {
       root.querySelector('#moderationLogin')?.addEventListener('click', () => openAuthModal('login'));
       return;
     }
-    if (user.app_metadata?.role !== 'moderator') {
+    if (!['admin','super_admin','moderator'].includes(user.app_metadata?.role)) {
       root.innerHTML = '<div class="feed-empty">Bu alan yalnızca yetkili moderatör hesaplarına açıktır.</div>';
       return;
     }
