@@ -1,0 +1,16 @@
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:Inter,-apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(900px 480px at 86% -12%,rgba(36,87,214,.09),transparent 62%);
+  }
+  html[data-theme="dark"] body::before{background:radial-gradient(900px 480px at 86% -12%,rgba(63,123,255,.13),transparent 62%)}
+  ::selection{background:var(--brand);color:#fff}
+  button,a,input{font-family:inherit}
+  .shell{max-width:1320px;margin:0 auto;padding:0 28px;position:relative;z-index:1}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}

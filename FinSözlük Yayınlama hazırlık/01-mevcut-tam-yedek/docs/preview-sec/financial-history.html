@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finansal Geçmiş & Karşılaştırma | Şirket Büyüme</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f7f9;--card:#fff;--text:#16191d;--muted:#667085;--line:#e4e7ec;--accent:#2457d6}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1216;--card:#171b21;--text:#e8eaed;--muted:#98a2b3;--line:#2a313a;--accent:#8ab4ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}
+header,main{max-width:1400px;margin:auto;padding:18px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:22px;margin:0}a{color:var(--accent)}.muted{color:var(--muted)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.controls label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:12px}
+input,select,button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+button{cursor:pointer}.primary{background:var(--accent);color:white;border-color:var(--accent)}
+#company{min-width:260px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{background:color-mix(in srgb,var(--accent) 12%,var(--card));padding:6px 10px;border-radius:20px}
+.chip button{border:0;background:none;padding:0 0 0 8px}
+#chart{overflow:auto}svg{width:100%;min-width:620px;height:340px;display:block}
+table{border-collapse:collapse;width:100%;min-width:700px}th,td{text-align:right;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}
+.tablewrap{overflow:auto;max-height:65vh}.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.note{font-size:12px;color:var(--muted)}[hidden]{display:none!important}
+</style></head><body>
+<header><div><h1 id="heading">Finansal Geçmiş &amp; Karşılaştırma</h1><div class="muted" id="sub">SEC EDGAR yıllık finansal verileri</div></div>
+<div><a href="index.html" id="back">← ABD Şirket Listesine dön</a> · <label><select id="lang" aria-label="Language"><option value="tr">Türkçe</option><option value="en">English</option></select></label></div></header>
+<main>
+<section class="panel"><div class="controls">
+<label><span id="companyLabel">Şirket ara ve ekle</span><input id="company" list="companies" placeholder="Şirket adı veya sembol"><datalist id="companies"></datalist></label>
+<button class="primary" id="add">Karşılaştırmaya ekle</button>
+<label><span id="periodLabel">Dönem</span><select id="years"><option value="10">10 yıl</option><option value="15">15 yıl</option><option value="20" selected>20 yıl</option></select></label>
+<label><span id="metricLabel">Finansal gösterge</span><select id="metric">
+<option value="revenue">Ciro / Revenue</option><option value="gross_profit">Brüt kâr / Gross profit</option><option value="operating_income">Faaliyet kârı / Operating income</option><option value="net_income">Net kâr / Net income</option><option value="operating_cash_flow">Faaliyet nakit akışı / Operating cash flow</option><option value="free_cash_flow">Serbest nakit akışı / Free cash flow</option><option value="total_assets">Toplam varlıklar / Total assets</option><option value="total_liabilities">Toplam yükümlülükler / Total liabilities</option><option value="equity">Özkaynak / Equity</option><option value="cash">Nakit / Cash</option><option value="total_debt">Toplam borç / Total debt</option><option value="gross_margin">Brüt kâr marjı / Gross margin</option><option value="operating_margin">Faaliyet marjı / Operating margin</option><option value="net_margin">Net kâr marjı / Net margin</option>
+</select></label>
+<label style="flex-direction:row;align-items:center"><input type="checkbox" id="indexed"><span id="indexedLabel">İlk yıl = 100</span></label>
+</div><div class="chips" id="selected"></div><p class="note" id="status" aria-live="polite">Veriler yükleniyor…</p></section>
+<section class="panel"><strong id="chartTitle">Finansal performans</strong><div class="legend" id="legend"></div><div id="chart"></div></section>
+<section class="panel"><strong id="tableTitle">Yıllık karşılaştırma</strong><div class="tablewrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div></section>
+<p class="note" id="source">Kaynak: SEC EDGAR CompanyFacts. Mali yıl bitiş tarihleri esas alınır. SEC'te bulunmayan değerler tahmin edilmez.</p>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), colors=['#2563eb','#dc6b25','#169b62','#9b59b6'];
+const words={tr:{sub:'SEC EDGAR yıllık finansal verileri',back:'← ABD Şirket Listesine dön',company:'Şirket ara ve ekle',add:'Karşılaştırmaya ekle',period:'Dönem',metric:'Finansal gösterge',indexed:'İlk yıl = 100',loading:'Şirket listesi yükleniyor…',loaded:'Şirket listesi yüklendi.',missing:'Bu şirket için geçmiş veri bulunamadı.',limit:'En fazla 4 şirket karşılaştırabilirsiniz.',chart:'Finansal performans',table:'Yıllık karşılaştırma',year:'Mali yıl',source:'Kaynak: SEC EDGAR CompanyFacts. Mali yıl bitiş tarihleri esas alınır. SEC'te bulunmayan değerler tahmin edilmez.',remove:'Kaldır',empty:'Karşılaştırmak için şirket ekleyin.',error:'Veriler yüklenemedi.'},en:{sub:'Annual financial data from SEC EDGAR',back:'← Back to US company list',company:'Search and add a company',add:'Add to comparison',period:'Period',metric:'Financial metric',indexed:'First year = 100',loading:'Loading company list…',loaded:'Company list loaded.',missing:'No historical data is available for this company.',limit:'You can compare up to 4 companies.',chart:'Financial performance',table:'Annual comparison',year:'Fiscal year',source:'Source: SEC EDGAR CompanyFacts. Fiscal year-end dates are used. Missing SEC values are not estimated.',remove:'Remove',empty:'Add companies to compare.',error:'Unable to load data.'}};
+let lang='tr',rows=[],selected=[],history={};
+function t(k){return words[lang][k]||k}
+function applyLang(){document.documentElement.lang=lang;$('#sub').textContent=t('sub');$('#back').textContent=t('back');$('#companyLabel').textContent=t('company');$('#add').textContent=t('add');$('#periodLabel').textContent=t('period');$('#metricLabel').textContent=t('metric');$('#indexedLabel').textContent=t('indexed');$('#chartTitle').textContent=t('chart');$('#tableTitle').textContent=t('table');$('#source').textContent=t('source');render()}
+function label(r){return r.name+' ('+r.ticker+')'}
+async function init(){try{const res=await fetch('data.json',{cache:'no-store'});if(!res.ok)throw Error('data');const data=await res.json();rows=(data.rows||[]).filter(r=>r.historyAvailable&&r.historyKey);$('#companies').innerHTML=rows.map(r=>'<option value="'+label(r).replaceAll('&','&amp;').replaceAll('"','&quot;')+'"></option>').join('');$('#status').textContent=t('loaded')}catch(e){$('#status').textContent=t('error')}}
+async function addCompany(){const q=$('#company').value.trim().toLowerCase();const r=rows.find(x=>label(x).toLowerCase()===q||x.ticker.toLowerCase()===q||x.name.toLowerCase()===q);if(!r){$('#status').textContent=t('missing');return}if(selected.some(x=>x.historyKey===r.historyKey))return;if(selected.length>=4){$('#status').textContent=t('limit');return}try{if(!history[r.historyKey]){const res=await fetch('history/'+encodeURIComponent(r.historyKey)+'.json');if(!res.ok)throw Error('history');history[r.historyKey]=await res.json()}if(!(history[r.historyKey].periods||[]).length)throw Error('empty');selected.push(r);$('#company').value='';render()}catch(e){$('#status').textContent=t('missing')}}
+function fmt(v,metric){if(v==null||!Number.isFinite(v))return '—';if(metric.endsWith('margin'))return (v*100).toLocaleString(lang==='tr'?'tr-TR':'en-US',{maximumFractionDigits:1})+'%';let a=Math.abs(v),s=v<0?'-':'';let unit=a>=1e12?'T':a>=1e9?'B':a>=1e6?'M':'';return s+'$'+(unit?(a/(unit==='T'?1e12:unit==='B'?1e9:1e6)).toLocaleString(lang==='tr'?'tr-TR':'en-US',{maximumFractionDigits:2})+' '+unit:a.toLocaleString(lang==='tr'?'tr-TR':'en-US',{maximumFractionDigits:0}))}
+function series(){const metric=$('#metric').value,cut=(new Date().getFullYear()-Number($('#years').value));return selected.map((r,i)=>{const p=(history[r.historyKey].periods||[]).filter(x=>x.fiscal_year>=cut&&x[metric]!=null).sort((a,b)=>a.fiscal_year-b.fiscal_year);let base=p[0]?.[metric];return {r,i,p:p.map(x=>({year:x.fiscal_year,value:$('#indexed').checked?(base?x[metric]/base*100:null):x[metric]}))}})}
+function render(){const data=series(),allYears=[...new Set(data.flatMap(s=>s.p.map(p=>p.year)))].sort((a,b)=>a-b);$('#selected').innerHTML=selected.map(r=>'<span class="chip">'+label(r)+' <button data-remove="'+r.historyKey+'" aria-label="'+t('remove')+'">×</button></span>').join('');$('#selected').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{selected=selected.filter(r=>r.historyKey!==b.dataset.remove);render()});$('#status').textContent=selected.length?t('loaded'):t('empty');$('#legend').innerHTML=data.map(s=>'<span><i class="dot" style="background:'+colors[s.i]+'"></i>'+label(s.r)+'</span>').join('');
+const vals=data.flatMap(s=>s.p.map(p=>p.value)).filter(Number.isFinite);if(!vals.length){$('#chart').innerHTML='<p class="muted">'+t('empty')+'</p>';$('#thead').innerHTML='';$('#tbody').innerHTML='';return}
+const min=Math.min(0,...vals),max=Math.max(...vals),w=900,h=320,left=65,right=20,top=20,bottom=45,span=max-min||1,x=i=>left+i*(w-left-right)/Math.max(1,allYears.length-1),y=v=>top+(max-v)*(h-top-bottom)/span;
+let svg='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+t('chart')+'">';for(let k=0;k<5;k++){let v=min+(max-min)*k/4,yy=y(v);svg+='<line x1="'+left+'" x2="'+(w-right)+'" y1="'+yy+'" y2="'+yy+'" stroke="currentColor" opacity=".14"/><text x="'+(left-8)+'" y="'+(yy+4)+'" text-anchor="end" font-size="11" fill="currentColor">'+(Math.abs(v)>=1e9?(v/1e9).toFixed(1)+'B':Math.round(v))+'</text>'}allYears.forEach((yr,i)=>{svg+='<text x="'+x(i)+'" y="'+(h-15)+'" text-anchor="middle" font-size="11" fill="currentColor">'+yr+'</text>'});data.forEach(s=>{let pts=s.p.map(p=>[x(allYears.indexOf(p.year)),y(p.value)]);if(pts.length>1)svg+='<polyline fill="none" stroke="'+colors[s.i]+'" stroke-width="3" points="'+pts.map(p=>p.join(',')).join(' ')+'"/>';pts.forEach(p=>svg+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="'+colors[s.i]+'"/>')});svg+='</svg>';$('#chart').innerHTML=svg;
+const metric=$('#metric').value,head=[t('year'),...selected.map(label)];$('#thead').innerHTML='<tr>'+head.map(v=>'<th>'+v+'</th>').join('')+'</tr>';$('#tbody').innerHTML=allYears.slice().reverse().map(yr=>'<tr><td>'+yr+'</td>'+data.map(s=>{const p=s.p.find(x=>x.year===yr);return '<td>'+fmt(p?.value,metric)+'</td>'}).join('')+'</tr>').join('')}
+$('#add').addEventListener('click',addCompany);$('#company').addEventListener('keydown',e=>{if(e.key==='Enter')addCompany()});$('#years').addEventListener('change',render);$('#metric').addEventListener('change',render);$('#indexed').addEventListener('change',render);$('#lang').addEventListener('change',e=>{lang=e.target.value;applyLang()});applyLang();init();
+</script></body></html>

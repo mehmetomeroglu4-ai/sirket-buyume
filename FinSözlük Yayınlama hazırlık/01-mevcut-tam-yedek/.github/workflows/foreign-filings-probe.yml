@@ -1,0 +1,28 @@
+name: Foreign Filings Probe (EDINET + OpenDART)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: tum-sirketler-sekmesi
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Unit tests
+        run: python tests/test_foreign_filings.py -v
+      - name: Probe real APIs (read-only)
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+          EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
+        run: python scripts/foreign_filings_probe.py

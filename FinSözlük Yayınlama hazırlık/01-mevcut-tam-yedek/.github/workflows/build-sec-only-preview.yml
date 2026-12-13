@@ -1,0 +1,170 @@
+name: Build SEC-only US list preview
+
+on:
+  push:
+    paths:
+      - ".github/workflows/build-sec-preview.trigger"
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Test icin sirket sayisi siniri (bos = hepsi)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sec-only-preview-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout live repository (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Checkout SEC-only branch as source
+        uses: actions/checkout@v4
+        with:
+          ref: preview-sec-financial-history
+          path: preview-source
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Unit tests
+        run: python preview-source/tests/test_sec_only.py && python preview-source/tests/test_sec_quarterly.py && python preview-source/tests/test_sec_fcf.py && python preview-source/tests/test_sec_margins.py
+      - name: Build SEC-only list
+        env:
+          SEC_USER_AGENT: "SirketBuyume/1.0 ${{ vars.SEC_CONTACT_EMAIL }}"
+          LIMIT: ${{ inputs.limit }}
+        run: |
+          python - <<'PY'
+          import os, sys
+          sys.path.insert(0, "preview-source")
+          import sec_only
+          lim = int(os.environ.get("LIMIT") or 0) or None
+          sec_only.main(out_dir="docs/preview-sec", template="preview-source/template_sec.html", limit=lim)
+          PY
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check private history upload secret
+        id: storage_secret
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -n "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::SUPABASE_SERVICE_ROLE_KEY is missing; financial history remains at the last private sync."
+          fi
+      - name: Upload current catalog and history to private Supabase Storage
+        if: steps.storage_secret.outputs.present == 'true'
+        env:
+          SUPABASE_URL: https://hqiiirazqmqvromdahre.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/upload-financial-history.mjs
+      - name: Remove local history artifacts before public commit
+        run: rm -rf docs/preview-sec/history
+      - name: Checkout SEO page generator
+        uses: actions/checkout@v4
+        with:
+          ref: feature/seo-static-company-pages
+          path: seo-source
+      - name: Test and generate indexable SEO pages
+        run: |
+          python seo-source/tests/test_generate_seo_pages.py
+          python seo-source/scripts/generate_seo_pages.py --input docs/preview-sec/data.json --site-dir docs/preview-sec/yeni --limit 500
+      - name: Publish SEC app at the main FinSözlük URL
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import shutil
+
+          source = Path("docs/preview-sec/yeni")
+          target = Path("docs")
+          if not (source / "index.html").is_file():
+              raise SystemExit("SEC uygulama çıktısı bulunamadı; ana site güncellenmedi.")
+
+          # Uygulama dosyalarını kök adrese kopyala; önizleme klasörü korunur.
+          for item in source.iterdir():
+              destination = target / item.name
+              if item.is_dir():
+                  shutil.copytree(item, destination, dirs_exist_ok=True)
+              else:
+                  shutil.copy2(item, destination)
+
+          # Canlı SEC veri dosyasını kök uygulamanın beklediği konuma kopyala.
+          shutil.copy2("docs/preview-sec/data.json", "docs/data.json")
+
+          # Kök dizine taşınan veri modülünün göreli yolunu düzelt.
+          rows = target / "assets/js/data/rows.js"
+          rows.write_text(
+              rows.read_text(encoding="utf-8").replace("../../../../data.json", "../../../data.json"),
+              encoding="utf-8"
+          )
+
+          # Eski görünüm bağlantısı artık aynı ana uygulamanın kök adresine dönsün.
+          chrome = target / "assets/js/components/chrome.js"
+          if chrome.is_file():
+              source_text = chrome.read_text(encoding="utf-8")
+              source_text = source_text.replace(
+                  'href="\${base}../index.html">Klasik görünüm</a>',
+                  'href="\${base}index.html">Ana sayfa</a>'
+              )
+              chrome.write_text(source_text, encoding="utf-8")
+
+          # SEO canonical, sitemap ve robots adreslerini ana site köküne taşı.
+          old_url = "https://mehmetomeroglu4-ai.github.io/sirket-buyume/preview-sec/yeni/"
+          new_url = "https://mehmetomeroglu4-ai.github.io/sirket-buyume/"
+          text_suffixes = {".html", ".xml", ".txt", ".js", ".json", ".webmanifest"}
+          for path in target.rglob("*"):
+              if not path.is_file() or "preview-sec" in path.parts or path.suffix.lower() not in text_suffixes:
+                  continue
+              try:
+                  text = path.read_text(encoding="utf-8")
+              except UnicodeDecodeError:
+                  continue
+              if old_url in text:
+                  path.write_text(text.replace(old_url, new_url), encoding="utf-8")
+          PY
+      - name: Keep legacy preview route pointing to current app
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          html = """<!doctype html>
+          <html lang="tr">
+          <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <meta name="robots" content="noindex,follow">
+          <title>FinSözlük — Yeni sürüme yönlendiriliyorsunuz</title>
+          <link rel="canonical" href="https://mehmetomeroglu4-ai.github.io/sirket-buyume/preview-sec/yeni/">
+          <meta http-equiv="refresh" content="0;url=yeni/">
+          <script>location.replace(new URL('yeni/', location.href).href);</script>
+          </head>
+          <body><p>FinSözlük'ün güncel sürümüne yönlendiriliyorsunuz. <a href="yeni/">Devam etmek için tıklayın.</a></p></body>
+          </html>
+          """
+          Path("docs/preview-sec/index.html").write_text(html, encoding="utf-8")
+          PY
+      - name: Commit preview-sec only (live homepage untouched)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/
+          if git diff --cached --quiet; then
+            echo "unchanged"
+          else
+            git commit -m "Publish SEC-only FinSozluk app at main URL"
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
+          fi

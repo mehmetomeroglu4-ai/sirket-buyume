@@ -1,0 +1,15 @@
+  .fsz-modal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(10,15,23,.55);padding:16px;overflow:auto}
+  .fsz-modal-card{position:relative;width:min(440px,100%);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:26px 24px}
+  .fsz-modal-card h3{margin:0 0 4px;font-size:20px;letter-spacing:-.01em}
+  .fsz-modal-x{position:absolute;right:12px;top:10px;border:0;background:none;color:var(--muted);font-size:24px;line-height:1;cursor:pointer;padding:4px 8px}
+  .fsz-muted{color:var(--muted);font-size:13px;line-height:1.5;margin:6px 0}
+  .fsz-form{display:grid;gap:12px;margin-top:14px}
+  .fsz-form label{display:grid;gap:5px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+  .fsz-form input,.fsz-form textarea,.fsz-form select{font:inherit;font-weight:400;color:var(--ink);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:10px;padding:10px 12px;outline:none}
+  .fsz-form input:focus,.fsz-form textarea:focus,.fsz-form select:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  .fsz-link{border:0;background:none;color:var(--brand);font:inherit;font-weight:600;cursor:pointer;padding:0}
+  .avatar.guest{background:var(--surface);color:var(--muted);border:1px solid var(--line-strong)}
+  .avatar.guest svg{width:18px;height:18px}
+  .post-card .pc-del,.reply .reply-del{border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px}
+  .post-card .pc-del:hover,.reply .reply-del:hover{color:var(--red)}
+  .feed-empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line-strong);border-radius:14px}

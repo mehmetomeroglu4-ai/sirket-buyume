@@ -1,0 +1,53 @@
+name: Update official FinSozluk market data
+on:
+  push:
+    paths:
+      - "scripts/market_data.py"
+      - ".github/workflows/market-data.yml"
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: official-market-data
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fetch official observations
+        run: python scripts/market_data.py
+      - name: Publish snapshot with retry
+        shell: bash
+        run: |
+          set -euo pipefail
+          snapshot="$(mktemp)"
+          cp docs/preview-sec/yeni/data/market-data.json "$snapshot"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            cp "$snapshot" docs/preview-sec/yeni/data/market-data.json
+            mkdir -p docs/data
+            cp "$snapshot" docs/data/market-data.json
+            git add docs/preview-sec/yeni/data/market-data.json docs/data/market-data.json
+            if git diff --cached --quiet; then
+              echo "Market snapshot is already current."
+              exit 0
+            fi
+            git commit -m "Update official market data snapshot"
+            if git push origin HEAD:main; then
+              echo "Market snapshot published."
+              exit 0
+            fi
+            echo "Push race detected; retrying ($attempt/3)."
+          done
+          exit 1
