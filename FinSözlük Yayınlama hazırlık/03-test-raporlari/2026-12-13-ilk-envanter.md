@@ -5,22 +5,24 @@
 - Çalışma dalı: `finsozluk-release-audit-2026-12-13`
 - Sabitlenen kaynak commit: `24a4d8041d735712294d36033a0b1eb98ff237fc`
 - Değiştirilmemiş tam depo dosya yedeği: **1.157 dosya**.
-- Temiz yayın adayı: **553 dosya**, bunların **501'i şirket detay sayfası**.
-- Aday; uygulama, CSS/JS modülleri, SEC veri dosyası (`data.json`), resmi piyasa verisi (`data/market-data.json`), sözlük, topluluk, yönetim, moderasyon, finansal geçmiş, parola sıfırlama ve SEO sayfalarını içerir.
-- Adayın `rows.js` veri yolu kök yayına göre düzeltildi; eksik olan SEC `data.json` bağımlılığı eklendi.
-- Eski tarayıcı önbelleklerini temizleyen `service-worker.js` adayı korumak için eklendi.
-- Eski CompaniesMarketCap/Market Cap & Earnings dosyaları aktif kök dizinden çıkarıldı; yalnızca tam yedekte tutuluyor.
-- `docs/` canlı yayın kökü ve ana `main` dalı uygulama kodu değiştirilmedi.
+- Temiz yayın adayı: **563 dosya**, bunların **501'i şirket detay sayfası**.
+- Kritik karar: İlk oluşturulan aday önizleme kodundan geliyordu ve canlı uygulamadaki daha yeni modülleri kaçırıyordu. Bu nedenle aday yeniden kuruldu ve artık mevcut canlı `docs/` sürümündeki dosyalarla birebir aynı temel uygulamayı kullanıyor.
+- Doğrulanan aynı dosyalar: `index.html`, `app.js`, `daily-term.js`, `auth.js`, `chrome.js`, `drawer.js`, `data.json`, `data/market-data.json`, `sitemap.xml`, `robots.txt`, `service-worker.js` ve `sirketler/index.html`.
+- SEC ana veri dosyası ve resmi piyasa verisi snapshot'ı adayda mevcut.
+- Eski CompaniesMarketCap önizlemesi ve ona ait 3 workflow aktif çalışma dalından çıkarıldı. Eski sürümler tam yedekte korunuyor.
+- Ana `main` dalının uygulama kodu ve canlı Pages dosyaları değiştirilmedi.
 
 ## Otomasyon güvenliği
 
-- Resmi piyasa verisi hedefi tekleştirildi: `docs/data/market-data.json`.
-- Piyasa verisi workflow'u yalnızca `main` dalında çalışacak şekilde sınırlandı.
-- SEC veri/SEO üretim workflow'u artık üretim `docs/` alanına kopyalama yapmıyor; yalnızca temiz yayın adayını yeniliyor.
-- Finansal geçmişin özel Supabase Storage yükleme akışı korundu; ayrı manuel yükleme workflow'u aday klasörünü kullanıyor.
-- Üretime aktarma workflow'u yalnızca `main` üzerinde, kullanıcı `PUBLISH_FINSOZLUK` onay ifadesini girdiğinde çalışacak şekilde korumaya alındı. Yayın öncesinde gerekli dosyalar, SEC veri satır sayısı, kur verisi, şirket sayfası sayısı, önizleme URL'leri ve yerel HTML bağlantıları kontrol edilir. Kontroller geçmeden mevcut `docs/` silinmez.
+- Resmi piyasa verisi hedefi `docs/data/market-data.json` olarak tekleştirildi.
+- Piyasa verisi workflow'u yalnızca `main` dalında çalışır.
+- SEC/SEO üretim workflow'u artık canlı `docs/` alanına kopyalama yapmaz; temiz yayın adayını günceller.
+- Sınırlı şirket sayısıyla yapılan test derlemeleri aday dosyalarını veya özel Supabase kataloğunu güncelleyemez.
+- Finansal geçmişin özel Supabase Storage yükleme akışı korundu; manuel yükleme workflow'u aday klasörünü kullanır.
+- Yük testi otomatik push tetiklerinden çıkarıldı; yalnızca manuel `RUN_LOAD_TEST` onayıyla çalışır.
+- Yayınlama workflow'unda `CHECK_ONLY` doğrulama modu ve ayrı `PUBLISH_FINSOZLUK` yayın onayı var. Yalnızca `main` üzerinde çalışır. Yayın öncesi dosyalar, SEC veri satır sayısı, resmi kur verisi, şirket sayfası sayısı, canonical adresler ve yerel HTML bağlantıları kontrol edilir.
 
-## İşlem sırasında oluşan otomatik veri güncellemesi
+## Otomatik veri güncellemesi
 
 Denetim dalındaki piyasa verisi dosyası değişikliği, eski workflow'un tüm dallarda çalışabilmesi nedeniyle bir otomatik çalıştırmayı tetikledi. Bu çalışma ana dala yalnızca `docs/data/market-data.json` resmi veri snapshot'ını yazdı; uygulama kodu veya kullanıcı verisi değişmedi. GitHub Pages dağıtımı başarılı tamamlandı. Workflow'a sonradan `main` dalı kısıtlaması eklendi.
 
@@ -45,4 +47,4 @@ GitHub yedeği kaynak kodu, statik dosyaları, veri snapshot'larını, workflow 
 
 ## Yayın kararı
 
-**NO-GO — henüz canlıya aktarma.** Temiz aday ve korumalı yayın otomasyonu hazırlandı; ancak otomatik HTML bağlantı doğrulaması, tarayıcıda uçtan uca test, gerçek auth/topluluk/favori/yönetim akışları ve Supabase yedekleme/geri yükleme testi henüz çalıştırılmadı. Ana dal ve canlı uygulama korunuyor.
+**NO-GO — henüz canlıya aktarma.** Temiz aday mevcut canlı sürümle eşleştirildi ve yayın otomasyonu güvenlik kontrolleriyle düzenlendi. Ancak `CHECK_ONLY` workflow testi, tarayıcıda uçtan uca giriş/favori/sözlük/topluluk/yönetim testleri ve Supabase yedekleme/geri yükleme testi henüz çalıştırılmadı. Ana dal ve canlı uygulama korunuyor.
