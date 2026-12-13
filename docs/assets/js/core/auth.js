@@ -3,7 +3,7 @@
  * CDN'den yüklenemezse site üyeliksiz çalışmaya devam eder.
  */
 import { ROWS } from '../data/rows.js';
-import { getFavs, replaceFavs, clearFavs } from './store.js';
+import { getFavs, replaceFavs, clearFavs } from './store.js?v=20261213-favs1';
 import { esc } from './format.js';
 import { showToast } from '../components/toast.js';
 import { getSiteSettings } from './site-settings.js?v=20261212-6';
