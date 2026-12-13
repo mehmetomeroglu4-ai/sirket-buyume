@@ -2,7 +2,6 @@
  * Üyelik (Supabase). Aşağıdaki iki değer herkese açıktır; gizli anahtar buraya yazılmaz.
  * CDN'den yüklenemezse site üyeliksiz çalışmaya devam eder.
  */
-import { ROWS } from '../data/rows.js';
 import { getFavs, replaceFavs, clearFavs } from './store.js?v=20261213-favs1';
 import { esc } from './format.js';
 import { showToast } from '../components/toast.js';
@@ -104,13 +103,27 @@ export async function signOut() {
 
 /* ---------- favoriler: her hesap için Supabase tek kaynak ---------- */
 
-const byCik = Object.fromEntries(ROWS.map(r => [r.cik, r.ticker]));
-const byTicker = Object.fromEntries(ROWS.map(r => [r.ticker, r.cik]));
+let byCik = Object.create(null);
+let byTicker = Object.create(null);
+let companyMapsPromise = null;
+async function ensureCompanyMaps() {
+  if (!companyMapsPromise) {
+    companyMapsPromise = import('../data/rows.js?v=20261214-bootfix1').then(({ ROWS }) => {
+      byCik = Object.fromEntries(ROWS.map(r => [r.cik, r.ticker]));
+      byTicker = Object.fromEntries(ROWS.map(r => [r.ticker, r.cik]));
+    }).catch(error => {
+      companyMapsPromise = null;
+      console.warn('Şirket eşleştirme verisi henüz yüklenemedi:', error);
+    });
+  }
+  return companyMapsPromise;
+}
 let prevFavs = getFavs();
 
 async function syncFavs() {
   const syncingUser = user;
   if (!client || !syncingUser) return;
+  await ensureCompanyMaps();
   try {
     const { data, error } = await client
       .from('favorites')
@@ -134,6 +147,7 @@ window.addEventListener('fsz:favs', ev => {
     const activeUser = user;
     if (!client || !activeUser) return;
     if (!user || user.id !== activeUser.id) return;
+    await ensureCompanyMaps();
     // Her değişikliği sırayla yaz; hızlı tıklamalarda DELETE/UPSERT sırası bozulmasın.
     const added = [...requestedFavs].filter(t => !prevFavs.has(t));
     const removed = [...prevFavs].filter(t => !requestedFavs.has(t));
