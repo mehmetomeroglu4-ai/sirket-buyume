@@ -1,6 +1,7 @@
 name: Update official FinSozluk market data
 on:
   push:
+    branches: [main]
     paths:
       - "scripts/market_data.py"
       - ".github/workflows/market-data.yml"
@@ -14,6 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   update:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
