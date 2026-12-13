@@ -52,7 +52,7 @@ export function initPostPage() {
 
     const replyHTML = r => `<div class="reply" data-id="${r.id}"><span class="pc-avatar">${esc(initialsOf(r.username))}</span>
       <div><div class="reply-meta"><b>${esc(r.username)}</b> <a class="profile-inline-link" href="${base}topluluk/profil.html?id=${encodeURIComponent(r.user_id)}">Profili</a> <span>· ${esc(ago(r.created_at))}</span>
-      ${getUser() && getUser().id === r.user_id ? '<button class="reply-del" data-del="' + r.id + '">Sil</button>' : ''}
+      ${getUser() && (getUser().id === r.user_id || ['admin','super_admin','moderator'].includes(getUser().app_metadata?.role)) ? '<button class="reply-del" data-del="' + r.id + '">' + (getUser().id === r.user_id ? 'Sil' : 'Yönetici · Sil') + '</button>' : ''}
       ${getUser() && getUser().id !== r.user_id ? '<button class="reply-del" data-report-comment="' + r.id + '">Bildir</button>' : ''}</div>
       <p>${esc(r.body)}</p></div></div>`;
 
@@ -74,7 +74,7 @@ export function initPostPage() {
         <div class="post-body">${topic.body.split(/\n{2,}|\n/).filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('')}</div>
         <div class="post-actions">
           <button class="btn ghost ${liked ? 'on' : ''}" id="likePost">Faydalı <span id="likeCount">${likes.length}</span></button>
-          ${me && me.id === topic.user_id ? '<button class="btn ghost" id="delPost">Sil</button>' : '<button class="btn ghost" id="reportPost">Bildir</button>'}
+          ${me && (me.id === topic.user_id || ['admin','super_admin','moderator'].includes(me.app_metadata?.role)) ? '<button class="btn ghost" id="delPost">' + (me.id === topic.user_id ? 'Sil' : 'Yönetici · Gönderiyi sil') + '</button>' : '<button class="btn ghost" id="reportPost">Bildir</button>'}
         </div>
         <section class="replies" aria-label="Yanıtlar">
           <div class="replies-head"><h2>Yanıtlar <span>${comments.length}</span></h2></div>
