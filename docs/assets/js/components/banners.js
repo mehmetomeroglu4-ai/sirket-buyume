@@ -7,6 +7,7 @@ function safeUrl(value) {
   catch { return ''; }
 }
 function targetFor(placement) {
+  if (placement === 'mobile_infeed') return document.querySelector('.table-panel') || document.querySelector('main.shell .page-head')?.parentElement || document.querySelector('main.shell');
   if (['site_top','site_bottom','side_left','side_right'].includes(placement)) return document.body;
   if (placement === 'home_top') return document.querySelector('main.shell .page-head')?.parentElement;
   if (placement === 'home_sidebar') return document.querySelector('.rail');
@@ -106,7 +107,13 @@ function insertPlacementCarousel(placement, banners) {
     if(placement==='side_left')document.body.classList.add('has-side-banner-left');
     if(placement==='side_right')document.body.classList.add('has-side-banner-right');
   }
-  if (placement === 'home_top') {
+  if (placement === 'mobile_infeed') {
+    const toolbar = document.querySelector('.table-panel .table-toolbar');
+    const pageHead = document.querySelector('main.shell .page-head');
+    if (toolbar) toolbar.insertAdjacentElement('afterend', wrap);
+    else if (pageHead) pageHead.insertAdjacentElement('afterend', wrap);
+    else host.prepend(wrap);
+  } else if (placement === 'home_top') {
     // Ana sayfa üst bannerını doğrudan başlık bloğunun arkasına yerleştir.
     // Boş rezerv alanına bağımlı kalma; eski HTML/cache sürümlerinde de görünür olsun.
     const pageHead = document.querySelector('main.shell .page-head');
@@ -155,6 +162,11 @@ export async function initPublicBanners() {
   if (!data.some(b => b.placement === 'home_top')) document.getElementById('homeBannerReserve')?.remove();
   const placements = [...new Set(data.map(b => b.placement))];
   for (const placement of placements) {
+    if (placement === 'mobile_infeed') continue;
     insertPlacementCarousel(placement, data.filter(b => b.placement === placement));
   }
+  // Mobil akışta açıkça seçilen banner'lar ile masaüstü yan banner envanterini
+  // tek bir carousel'de birleştir; aynı reklamın iki kez görünmesini önle.
+  const mobileBanners = data.filter(b => ['mobile_infeed','side_left','side_right'].includes(b.placement));
+  if (mobileBanners.length) insertPlacementCarousel('mobile_infeed', mobileBanners);
 }

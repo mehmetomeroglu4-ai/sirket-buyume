@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://mehmetomeroglu4-ai.github.io/sirket-buyume/preview-sec/yeni/sitemap.xml
