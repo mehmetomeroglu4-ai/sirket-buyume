@@ -1,9 +1,9 @@
-import { attachSuggest, closeAllSuggestions } from './search.js';
 import { showToast } from './toast.js';
 import { getTheme, toggleTheme, favCount, getFavs } from '../core/store.js';
-import { UPDATED, ROWS } from '../data/rows.js';
 import { fmtDateTime } from '../core/format.js';
 import { getUser, getClient, onUser, signOut, openAuthModal, username, initials } from '../core/auth.js?v=20261214-favqueue1';
+
+let closeAllSuggestions = () => {};
 
 const LOGO = `
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -110,9 +110,9 @@ function footerHTML(base) {
     <div class="left">
       <b>finsozluk</b>
       <span class="dot"></span>
-      <span>${ROWS.length.toLocaleString('tr-TR')} şirket · SEC EDGAR</span>
+      <span>ABD şirketleri · SEC EDGAR</span>
       <span class="dot"></span>
-      <span>Son güncelleme · ${updated}</span>
+      <span>Resmî finansal bildirimler</span>
     </div>
     <div class="foot-links">
       <a href="${base}sozluk/index.html">Sözlük</a>
@@ -453,11 +453,10 @@ function initHeader(base) {
 
   /* global arama */
   if (searchInput && searchPanel) {
-    attachSuggest({
-      input: searchInput,
-      panel: searchPanel,
-      base
-    });
+    import('./search.js').then(({ attachSuggest, closeAllSuggestions: close }) => {
+      closeAllSuggestions = close;
+      attachSuggest({ input: searchInput, panel: searchPanel, base });
+    }).catch(error => console.warn('Arama modülü yüklenemedi:', error));
 
     document.addEventListener('keydown', e => {
       const tag = (document.activeElement && document.activeElement.tagName) || '';
