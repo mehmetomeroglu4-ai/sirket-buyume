@@ -210,7 +210,12 @@ export function initI18n() {
   try { current = localStorage.getItem(STORAGE_KEY) === 'en' ? 'en' : 'tr'; } catch { current = 'tr'; }
   document.documentElement.lang = current;
   document.documentElement.dataset.language = current;
-  const tools = document.querySelector('.header-tools');
+  const tools = document.querySelector('.header-tools') || document.querySelector('.header-inner') || document.querySelector('.reset-card') || document.querySelector('main');
+  if (!document.getElementById('siteLanguageStyle')) {
+    const style = document.createElement('style'); style.id = 'siteLanguageStyle';
+    style.textContent = '.site-language-control{display:flex;align-items:center;flex:none;margin-left:auto}.site-language-control select{height:32px;min-width:48px;padding:0 7px;border:1px solid var(--line,#dce2eb);border-radius:8px;background:var(--surface,#fff);color:var(--ink,#172033);font:700 10px Inter,sans-serif;cursor:pointer}';
+    document.head.append(style);
+  }
   if (tools && !document.getElementById('siteLanguage')) {
     const label = document.createElement('label');
     label.className = 'site-language-control';
