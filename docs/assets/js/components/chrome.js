@@ -214,6 +214,102 @@ function mountMarketTicker() {
 
 function initHeader(base) {
   const accountBtn = document.getElementById('accountBtn');
+  const headerTools = document.querySelector('.header-tools');
+  let notificationButton = document.getElementById('notificationBtn');
+  let notificationPanel = document.getElementById('notificationPanel');
+  if (headerTools && !notificationButton) {
+    const wrap = document.createElement('div');
+    wrap.className = 'notifications';
+    wrap.innerHTML = '<button class="icon-btn notification-btn" id="notificationBtn" type="button" aria-label="Bildirimler" aria-expanded="false" title="Bildirimler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span class="notification-count" id="notificationCount" hidden></span></button><section class="notification-panel" id="notificationPanel" hidden><div class="notification-panel-head"><b>Bildirimler</b><button type="button" id="notificationReadAll">Tümünü okundu işaretle</button></div><div class="notification-list" id="notificationList"><p class="notification-empty">Bildirimler yükleniyor…</p></div></section>';
+    headerTools.insertBefore(wrap, headerTools.querySelector('.account'));
+    notificationButton = wrap.querySelector('#notificationBtn');
+    notificationPanel = wrap.querySelector('#notificationPanel');
+  }
+  let notificationChannel = null;
+  const notificationList = document.getElementById('notificationList');
+  const notificationCount = document.getElementById('notificationCount');
+  const notificationReadAll = document.getElementById('notificationReadAll');
+  const closeNotifications = () => {
+    if (notificationPanel) notificationPanel.hidden = true;
+    notificationButton?.setAttribute('aria-expanded', 'false');
+  };
+  const loadNotifications = async () => {
+    const u = getUser(), sb = getClient();
+    if (!u || !sb || !notificationList) return;
+    const { data, error } = await sb.from('community_notifications')
+      .select('id,actor_username,notification_type,topic_id,topic_title,is_read,created_at')
+      .eq('recipient_id', u.id).order('created_at', { ascending: false }).limit(15);
+    if (error) {
+      notificationList.innerHTML = '<p class="notification-empty">Bildirimler şu anda alınamıyor.</p>';
+      console.warn('Bildirimler yüklenemedi:', error);
+      return;
+    }
+    const rows = data || [];
+    const unread = rows.filter(x => !x.is_read).length;
+    if (notificationCount) {
+      notificationCount.hidden = !unread;
+      notificationCount.textContent = unread > 9 ? '9+' : String(unread);
+    }
+    if (!rows.length) {
+      notificationList.innerHTML = '<p class="notification-empty">Henüz bildirimin yok.</p>';
+      return;
+    }
+    notificationList.replaceChildren();
+    rows.forEach(item => {
+      const link = document.createElement('a');
+      link.className = 'notification-item' + (item.is_read ? '' : ' unread');
+      link.href = base + 'topluluk/konu.html?id=' + encodeURIComponent(item.topic_id);
+      const strong = document.createElement('b');
+      strong.textContent = item.actor_username || 'Bir üye';
+      const action = document.createElement('span');
+      action.textContent = item.notification_type === 'like' ? ' gönderini beğendi.' : ' gönderine yorum yaptı.';
+      const title = document.createElement('small');
+      title.textContent = item.topic_title || 'Topluluk gönderisi';
+      const time = document.createElement('small');
+      time.textContent = new Date(item.created_at).toLocaleString('tr-TR');
+      const copy = document.createElement('span');
+      copy.className = 'notification-copy';
+      copy.append(strong, action, title, time);
+      link.append(copy);
+      link.addEventListener('click', () => {
+        if (!item.is_read) sb.from('community_notifications').update({is_read:true}).eq('id',item.id).then(() => {});
+      });
+      notificationList.append(link);
+    });
+  };
+  const syncNotificationUser = u => {
+    if (notificationChannel && getClient()) getClient().removeChannel(notificationChannel);
+    notificationChannel = null;
+    if (notificationButton) notificationButton.hidden = !u;
+    if (!u) {
+      if (notificationCount) notificationCount.hidden = true;
+      closeNotifications();
+      if (notificationList) notificationList.innerHTML = '<p class="notification-empty">Bildirimleri görmek için giriş yap.</p>';
+      return;
+    }
+    loadNotifications();
+    const sb = getClient();
+    if (sb) notificationChannel = sb.channel('community-notifications-' + u.id)
+      .on('postgres_changes', {event:'INSERT',schema:'public',table:'community_notifications',filter:'recipient_id=eq.'+u.id}, loadNotifications)
+      .subscribe();
+  };
+  notificationButton?.addEventListener('click', e => {
+    e.stopPropagation();
+    if (!getUser()) { openAuthModal('login'); return; }
+    const open = notificationPanel.hidden;
+    notificationPanel.hidden = !open;
+    notificationButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) loadNotifications();
+  });
+  notificationReadAll?.addEventListener('click', async () => {
+    const u = getUser(), sb = getClient();
+    if (!u || !sb) return;
+    const result = await sb.from('community_notifications').update({is_read:true}).eq('recipient_id',u.id).eq('is_read',false);
+    if (result.error) showToast('Bildirimler güncellenemedi.');
+    else loadNotifications();
+  });
+  notificationPanel?.addEventListener('click', e => e.stopPropagation());
+  onUser(syncNotificationUser);
   const accountMenu = document.getElementById('accountMenu');
   const themeBtn = document.getElementById('themeBtn');
   const searchInput = document.getElementById('globalSearch');
@@ -328,12 +424,13 @@ function initHeader(base) {
 
   document.addEventListener('pointerdown', e => {
     if (!e.target.closest('.account')) closeAccount();
+    if (!e.target.closest('.notifications')) closeNotifications();
     if (!e.target.closest('.search-host')) closeAllSuggestions();
     if (!e.target.closest('.mobile-nav') && !e.target.closest('.mobile-menu-btn')) closeMobileNav();
   });
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { closeAccount(); closeMobileNav(); }
+    if (e.key === 'Escape') { closeAccount(); closeMobileNav(); closeNotifications(); }
   });
 
   /* global arama */
