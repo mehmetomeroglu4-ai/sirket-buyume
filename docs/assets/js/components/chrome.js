@@ -178,12 +178,26 @@ function mountMarketTicker() {
       date.className = item.stale ? 'market-date market-stale' : 'market-date';
       date.textContent = (item.stale ? 'ESKİ · ' : '') + String(item.date || '');
       link.append(date);
-      if (item.change !== null && item.change !== undefined && item.change !== 0) {
-        const delta = document.createElement('small');
-        delta.className = item.change > 0 ? 'market-up' : 'market-down';
-        delta.textContent = (item.change > 0 ? '▲ ' : '▼ ') + fmt(Math.abs(item.change), item.digits || 2);
-        link.append(delta);
+      const delta = document.createElement('small');
+      const hasComparison = item.change !== null && item.change !== undefined && Number.isFinite(Number(item.change));
+      if (!hasComparison) {
+        delta.className = 'market-flat';
+        delta.textContent = '—';
+        delta.title = 'Önceki güncellemeyle karşılaştırma bulunmuyor';
+      } else if (Number(item.change) > 0) {
+        delta.className = 'market-up';
+        delta.textContent = '▲ +' + fmt(Number(item.change), item.digits || 2);
+        delta.title = 'Önceki güncellemeye göre yükseldi';
+      } else if (Number(item.change) < 0) {
+        delta.className = 'market-down';
+        delta.textContent = '▼ ' + fmt(Number(item.change), item.digits || 2);
+        delta.title = 'Önceki güncellemeye göre düştü';
+      } else {
+        delta.className = 'market-flat';
+        delta.textContent = '→ 0,00';
+        delta.title = 'Önceki güncellemeye göre değişmedi';
       }
+      link.append(delta);
       items.append(link);
     });
     if (!entries.length) {
