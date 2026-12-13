@@ -1,4 +1,4 @@
-name: FinSozluk 1000-user load test
+name: FinSozluk Supabase read-only load test
 
 on:
   push:
@@ -9,24 +9,25 @@ permissions:
   contents: read
 
 jobs:
-  k6-load-test:
+  supabase-readonly-load-test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Run staged 1000-VU test against live GitHub Pages
+      - name: Run staged read-only Auth and RLS test against Supabase
         uses: grafana/k6-action@v0.3.1
         with:
           filename: tests/load/finsozluk-1000.js
-          flags: --summary-export=load-test-summary.json
+          flags: --summary-export=supabase-load-test-summary.json
         env:
-          BASE_URL: https://mehmetomeroglu4-ai.github.io/sirket-buyume
+          SUPABASE_URL: https://hqiiirazqmqvromdahre.supabase.co
+          SUPABASE_ANON_KEY: sb_publishable_XqaKBaUFDSk3kxHG3pT6Yw_QzXu6_4M
       - name: Save test summary
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: finsozluk-load-test-summary
-          path: load-test-summary.json
+          name: finsözlük-supabase-readonly-load-summary
+          path: supabase-load-test-summary.json
           if-no-files-found: ignore
           retention-days: 7
