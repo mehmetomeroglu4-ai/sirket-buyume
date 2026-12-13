@@ -309,7 +309,7 @@ function translateTextNode(node) {
     return;
   }
   // Translate known interface prefixes while preserving dates, counts and other dynamic values.
-  const prefix = PREFIXES.find(([key]) => lower.startsWith(key) && /^\\s/.test(trimmed.slice(key.length, key.length + 1)));
+  const prefix = PREFIXES.find(([key]) => lower.startsWith(key) && /^\s/.test(trimmed.slice(key.length, key.length + 1)));
   if (prefix) node.nodeValue = raw.replace(trimmed, prefix[1] + trimmed.slice(prefix[0].length));
 }
 function translateElement(root=document) {
