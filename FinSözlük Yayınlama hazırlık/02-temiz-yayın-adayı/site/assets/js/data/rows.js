@@ -43,7 +43,7 @@ function fromLive(j) {
 
 async function load() {
   try {
-    const res = await fetch(DATA_URL, { cache: 'no-cache' });
+    const res = await fetch(DATA_URL, { cache: 'default' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     return fromLive(await res.json());
   } catch (e) {
