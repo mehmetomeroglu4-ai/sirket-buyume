@@ -1338,13 +1338,21 @@
 
 /* SEO content and reserved banner space */
 .home-banner-reserve{height:clamp(112px,14vw,168px);width:100%}
-.seo-content{max-width:1100px;margin:36px auto 28px;padding:24px 28px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text);line-height:1.75}
-.seo-content h2{margin:0 0 12px;font-size:clamp(20px,2.4vw,26px)}
-.seo-content h3{margin:22px 0 6px;font-size:17px}
-.seo-content p{max-width:900px;color:var(--muted);margin:8px 0}
-.seo-content a{color:var(--accent,var(--brand));text-decoration:underline;text-underline-offset:3px}
-.seo-content .seo-disclaimer{font-size:13px;margin-top:18px}
-@media(max-width:640px){.seo-content{margin:24px 0;padding:18px 16px}.home-banner-reserve{height:108px}}
+.seo-content{max-width:1100px;margin:18px auto 22px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);line-height:1.55;overflow:hidden}
+.seo-details>summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:9px 14px;cursor:pointer;list-style:none}
+.seo-details>summary::-webkit-details-marker{display:none}
+.seo-summary-title{font-size:12px;font-weight:750;color:var(--text)}
+.seo-summary-hint{font-size:10px;color:var(--muted)}
+.seo-summary-action{margin-left:auto;font-size:10px;font-weight:650;color:var(--brand);white-space:nowrap}
+.seo-summary-action:after{content:' +';font-size:13px}
+.seo-details[open] .seo-summary-action:after{content:' −'}
+.seo-details-body{padding:0 14px 12px;border-top:1px solid var(--line)}
+.seo-details-body h2{margin:12px 0 6px;font-size:14px}
+.seo-details-body h3{margin:12px 0 3px;font-size:12px}
+.seo-details-body p{max-width:900px;color:var(--muted);font-size:11px;line-height:1.55;margin:5px 0}
+.seo-details-body a{color:var(--accent,var(--brand));text-decoration:underline;text-underline-offset:2px}
+.seo-details-body .seo-disclaimer{font-size:10px;margin-top:9px}
+@media(max-width:640px){.seo-content{margin:14px 0;padding:0}.seo-details>summary{gap:7px;padding:9px 11px}.seo-summary-hint{display:none}.seo-details-body{padding:0 11px 10px}.home-banner-reserve{height:108px}}
 
 /* Larger accessible hit areas for carousel pagination */
 .public-banner-carousel-dot{width:24px;height:24px;min-width:24px;min-height:24px;padding:8px;background-clip:content-box;border-radius:50%}
