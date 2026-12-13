@@ -81,6 +81,23 @@ jobs:
         with:
           ref: feature/seo-static-company-pages
           path: seo-source
+      - name: Seed SEC SEO workspace from clean release candidate
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import shutil
+
+          candidate = Path("FinSözlük Yayınlama hazırlık/02-temiz-yayın-adayı/site")
+          workspace = Path("docs/preview-sec/yeni")
+          if not (candidate / "index.html").is_file() or not (candidate / "data.json").is_file():
+              raise SystemExit("Clean release candidate or its SEC data is missing.")
+          if workspace.exists():
+              shutil.rmtree(workspace)
+          shutil.copytree(candidate, workspace)
+          rows = workspace / "assets/js/data/rows.js"
+          text = rows.read_text(encoding="utf-8").replace("../../../data.json", "../../../../data.json")
+          rows.write_text(text, encoding="utf-8")
+          PY
       - name: Test and generate indexable SEO pages
         run: |
           python seo-source/tests/test_generate_seo_pages.py
@@ -95,8 +112,8 @@ jobs:
           target = Path("FinSözlük Yayınlama hazırlık/02-temiz-yayın-adayı/site")
           if not (source / "index.html").is_file():
               raise SystemExit("SEC application output missing")
-          if not (source / "data/market-data.json").is_file():
-              raise SystemExit("Official market data snapshot missing from candidate source")
+          if not (Path("docs/preview-sec/data.json")).is_file():
+              raise SystemExit("SEC company data snapshot missing")
           if target.exists():
               shutil.rmtree(target)
           shutil.copytree(source, target)
@@ -105,9 +122,8 @@ jobs:
           content = rows.read_text(encoding="utf-8")
           content = content.replace("../../../../data.json", "../../../data.json")
           rows.write_text(content, encoding="utf-8")
-          # Keep the old-worker retirement script so existing browsers clear stale caches.
+          shutil.copy2("docs/data/market-data.json", target / "data/market-data.json")
           shutil.copy2("docs/service-worker.js", target / "service-worker.js")
-          # Production canonical URLs are prepared in the candidate; this does not touch docs/.
           old_url = "https://mehmetomeroglu4-ai.github.io/sirket-buyume/preview-sec/yeni/"
           new_url = "https://mehmetomeroglu4-ai.github.io/sirket-buyume/"
           for path in target.rglob("*"):
