@@ -84,6 +84,7 @@ jobs:
 
           # Bust the app-shell cache on every routed page so browsers receive the
           # language-selector and favorites fixes rather than a cached module.
+          # Direct auth pages also receive a distinct cache key in the release candidate.
           for html_path in staging.rglob("*.html"):
               html = html_path.read_text(encoding="utf-8", errors="replace")
               html = re.sub(
