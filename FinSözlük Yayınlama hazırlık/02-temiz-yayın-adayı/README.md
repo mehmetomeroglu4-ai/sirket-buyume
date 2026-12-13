@@ -1,20 +1,25 @@
 # FinSözlük — temiz yayın adayı
 
-Bu klasörde, mevcut FinSözlük önizlemesinin bağımlılıklarıyla birlikte alınmış çalışma kopyası bulunur.
+Bu klasör, eski CompaniesMarketCap uygulamasından ayrıştırılmış FinSözlük yayın adayını içerir.
 
-- Kaynak: `docs/preview-sec/yeni/`
-- Kaynak dal: `finsozluk-release-audit-2026-12-13`
-- Kaynak dosya sayısı: 551
-- Kopyalama yöntemi: Git blob nesneleri aynen referanslandı; dosya içerikleri dönüştürülmedi.
-- Bu kopya henüz üretim yayını değildir. Canonical URL, sitemap, veri güncelleme hedefleri ve dağıtım iş akışı yeni konuma uyarlanmadan yayına alınmayacaktır.
-- Eski sürümler `01-mevcut-tam-yedek` içinde korunur.
+- Uygulama dosyası: `site/`
+- Dosya sayısı: 553
+- Şirket detay sayfası: 501
+- SEC veri snapshot'ı: `site/data.json`
+- Resmi kur/piyasa verisi: `site/data/market-data.json`
+- Eski tarayıcı cache'lerini temizleme: `site/service-worker.js`
 
-## Yayın öncesi zorunlu işler
-1. Bağlantı ve varlık yolları taraması.
-2. Tüm veri kaynaklarının ve otomatik güncelleme hedeflerinin yeni klasöre uyarlanması.
-3. Finansal veri, şirket sayfaları, sözlük, topluluk, üyelik, favoriler, admin ve moderasyon testleri.
-4. SEO canonical/sitemap/robots ve mobil testleri.
-5. GitHub Pages önizleme doğrulaması ve geri dönüş planı.
+## İçerik
 
-## Yayın politikası
-Bu klasörün içeriği testlerden geçmeden `main` dalına veya canlı yayın köküne kopyalanmaz.
+Şirket terminali, 501 SEO şirket sayfası, piyasa ekranı, finans sözlüğü, topluluk, üye profilleri, moderasyon, yönetim paneli, finansal geçmiş, parola sıfırlama, CSS/JS varlıkları ve SEO dosyaları.
+
+## Yayın güvenliği
+
+- Bu klasör canlı yayın değildir.
+- `rows.js` SEC verisini `site/data.json` dosyasından okur; bu dosya adayda mevcuttur.
+- Resmi piyasa verisi `site/data/market-data.json` yolunda tutulur.
+- Yayınlama workflow'u önce dosya, veri, SEO URL ve yerel bağlantı kontrollerini yapar.
+- Üretim `docs/` klasörü yalnızca ana dalda, manuel `PUBLISH_FINSOZLUK` onayıyla değiştirilir.
+- Supabase canlı veritabanı ve Storage yedeği bu GitHub dosya yedeğinin parçası değildir; ayrıca doğrulanmalıdır.
+
+Eski sürümler `01-mevcut-tam-yedek/` altında değiştirilmeden saklanır.
