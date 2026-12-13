@@ -1,0 +1,154 @@
+name: Publish validated FinSozluk release
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/deploy-finsozluk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: finsozluk-production-publish
+  cancel-in-progress: false
+
+jobs:
+  validate-and-publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout production branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Checkout approved release candidate
+        uses: actions/checkout@v4
+        with:
+          ref: finsozluk-release-audit-2026-12-13
+          path: release-candidate
+          fetch-depth: 1
+
+      - name: Validate candidate, preserve latest public data, and prepare Pages root
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, re, shutil
+
+          root = Path(".")
+          source = root / "release-candidate" / "FinSözlük Yayınlama hazırlık" / "02-temiz-yayın-adayı" / "site"
+          docs = root / "docs"
+          required = [
+              "index.html", "sitemap.xml", "robots.txt",
+              "assets/js/app.js", "assets/js/data/rows.js",
+              "assets/css/main.css", "data/market-data.json",
+              "piyasalar/index.html", "sozluk/index.html",
+              "topluluk/index.html", "admin/index.html",
+              "financial-history.html", "reset-password.html",
+              "service-worker.js", "data.json"
+          ]
+          missing = [p for p in required if not (source / p).is_file()]
+          if missing:
+              raise SystemExit("Release candidate incomplete: " + ", ".join(missing))
+
+          # Prefer the current production SEC snapshot and official market data.
+          live_data = docs / "data.json"
+          live_market = docs / "data" / "market-data.json"
+          if not live_data.is_file() or not live_market.is_file():
+              raise SystemExit("Current production SEC or official market data is missing.")
+          data = json.loads(live_data.read_text(encoding="utf-8"))
+          if len(data.get("rows", [])) < 3000:
+              raise SystemExit("SEC data row count unexpectedly low.")
+          market = json.loads(live_market.read_text(encoding="utf-8"))
+          if not {"USD", "EUR", "GBP"}.issubset(set(market.get("items", {}))):
+              raise SystemExit("Official FX data is incomplete.")
+
+          rows_source = (source / "assets/js/data/rows.js").read_text(encoding="utf-8")
+          if "../../../data.json" not in rows_source or "../../../../data.json" in rows_source:
+              raise SystemExit("rows.js data.json path is not set for the production root.")
+
+          company_pages = list((source / "sirket").glob("*/index.html"))
+          if len(company_pages) < 400:
+              raise SystemExit(f"Company page count too low: {len(company_pages)}")
+
+          staging = root / ".finsozluk-release-staging"
+          if staging.exists():
+              shutil.rmtree(staging)
+          shutil.copytree(source, staging)
+          shutil.copy2(live_data, staging / "data.json")
+          (staging / "data").mkdir(parents=True, exist_ok=True)
+          shutil.copy2(live_market, staging / "data" / "market-data.json")
+
+          # Bust the app-shell cache on every routed page so browsers receive the
+          # language-selector and favorites fixes rather than a cached module.
+          for html_path in staging.rglob("*.html"):
+              html = html_path.read_text(encoding="utf-8", errors="replace")
+              html = re.sub(
+                  r"(assets/js/app\\.js\\?v=)[^'\\"]+",
+                  r"\\g<1>20261214-release1",
+                  html
+              )
+              html_path.write_text(html, encoding="utf-8")
+
+          old_url = "https://mehmetomeroglu4-ai.github.io/sirket-buyume/preview-sec/yeni/"
+          new_url = "https://mehmetomeroglu4-ai.github.io/sirket-buyume/"
+          for path in staging.rglob("*"):
+              if not path.is_file():
+                  continue
+              try:
+                  text = path.read_text(encoding="utf-8")
+              except (UnicodeDecodeError, OSError):
+                  continue
+              updated = text.replace(old_url, new_url)
+              if updated != text:
+                  path.write_text(updated, encoding="utf-8")
+
+          leftovers = []
+          broken = []
+          for path in staging.rglob("*"):
+              if not path.is_file():
+                  continue
+              try:
+                  text = path.read_text(encoding="utf-8")
+              except (UnicodeDecodeError, OSError):
+                  continue
+              if old_url in text:
+                  leftovers.append(str(path))
+          if leftovers:
+              raise SystemExit("Preview URLs remain: " + ", ".join(leftovers[:10]))
+
+          for html_path in staging.rglob("*.html"):
+              html = html_path.read_text(encoding="utf-8", errors="replace")
+              for value in re.findall(r"\\b(?:href|src)\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]", html, re.I):
+                  value = value.strip()
+                  if not value or value.startswith(("#", "?", "/")) or re.match(r"^(https?:|mailto:|tel:|data:|javascript:|//)", value, re.I):
+                      continue
+                  local = value.split("#", 1)[0].split("?", 1)[0]
+                  if not local:
+                      continue
+                  target = html_path.parent / local
+                  if target.is_dir():
+                      target = target / "index.html"
+                  if not target.exists():
+                      broken.append(f"{html_path.relative_to(staging)} -> {value}")
+          if broken:
+              raise SystemExit("Broken local HTML references: " + "; ".join(broken[:20]))
+
+          print(f"VALIDATED: {len(company_pages)} company pages; {len(data['rows'])} SEC rows; {len(list(staging.rglob('*')))} entries.")
+          PY
+
+      - name: Replace production Pages folder only after validation
+        run: |
+          rm -rf docs
+          mv .finsozluk-release-staging docs
+
+      - name: Commit and publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs
+          git commit -m "Publish validated FinSozluk release"
+          git push origin HEAD:main
