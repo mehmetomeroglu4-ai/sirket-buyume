@@ -70,7 +70,16 @@ def main():
             items[key]=entry
     for key,entry in items.items():
         previous=old.get(key,{})
-        entry["change"]=round(entry["value"]-previous["value"],8) if not entry.get("stale") and previous.get("value") is not None else None
+        if entry.get("stale") or previous.get("value") is None:
+            entry["change"]=None
+            continue
+        # Aynı piyasa gözlemi gün içinde tekrar yayımlanıyorsa günlük yönü sıfırlama.
+        # Yalnızca kaynakta yeni bir gözlem tarihi oluştuğunda yeni fark hesapla.
+        same_observation = str(entry.get("date") or "") == str(previous.get("date") or "")
+        if same_observation and previous.get("change") is not None:
+            entry["change"]=previous["change"]
+        else:
+            entry["change"]=round(entry["value"]-previous["value"],8)
     OUT.parent.mkdir(parents=True,exist_ok=True)
     OUT.write_text(json.dumps({"updated_at":checked,"items":items},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print("Market observations:",len(items),"fresh:",sum(not v.get("stale") for v in items.values()))
