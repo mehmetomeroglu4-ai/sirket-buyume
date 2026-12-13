@@ -1,41 +1,14 @@
-
-name: Sirket Verilerini Guncelle
+name: Legacy company data updater (retired)
 
 on:
   workflow_dispatch:
 
-  schedule:
-    - cron: "0 3 * * *"
-
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  update:
+  retired:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Projeyi GitHub'dan indir
-        uses: actions/checkout@v4
-
-      - name: Python ortamini hazirla
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Sirket verilerini guncelle
-        run: python update_data.py
-
-      - name: Guncel dosyalari GitHub'a kaydet
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          git add -A
-
-          if ! git diff --cached --quiet; then
-            git commit -m "Sirket verileri otomatik guncellendi"
-            git push
-          else
-            echo "Dosyalarda degisiklik yok."
-          fi
+      - name: Prevent legacy generator from overwriting FinSozluk
+        run: echo "Legacy Market Cap/Earnings generator is retired. The SEC-only FinSozluk build owns docs/index.html and docs/data.json."
