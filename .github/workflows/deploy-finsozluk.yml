@@ -102,7 +102,7 @@ jobs:
               html = html_path.read_text(encoding="utf-8", errors="replace")
               html = re.sub(
                   r'(assets/js/app\.js\?v=)[^"]+',
-                  r'\g<1>20261214-release2',
+                  r'\g<1>20261214-release3',
                   html
               )
               html_path.write_text(html, encoding="utf-8")
