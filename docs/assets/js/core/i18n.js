@@ -164,6 +164,39 @@ Object.assign(WORDS, {
   'Önceki reklam':'Previous ad','Sonraki reklam':'Next ad','Reklam alanını kapat':'Close ad placement'
 });
 
+Object.assign(WORDS, {
+  'Ana menü':'Main menu','Tanımı aç':'Open definition','Tüm terimler':'All terms',
+  'Terim ara':'Search terms','Terim bulunamadı':'Term not found',
+  'Detayları görüntüle':'View details','Filtreleri temizle':'Clear filters',
+  'Tüm filtreleri temizle':'Clear all filters','Sayfa başına':'Per page',
+  'Aramanızla eşleşen kayıt bulunamadı.':'No matching records found.',
+  'Veriler yükleniyor…':'Loading data…','Veri alınamadı.':'Could not retrieve data.',
+  'Bir hata oluştu.':'Something went wrong.','Lütfen tekrar deneyin.':'Please try again.',
+  'Henüz içerik yok.':'No content yet.','İçerik bulunamadı.':'Content not found.',
+  'Giriş yap / Kayıt ol':'Log in / Sign up','Kayıt ol':'Sign up',
+  'Hesap':'Account','Hesap menüsü':'Account menu',
+  'Bildirimi gönder':'Submit report','İçeriği bildir':'Report content',
+  'Bildirim nedeni':'Reason for report','Açıklama (isteğe bağlı)':'Details (optional)',
+  'Kısaca açıklayın…':'Briefly describe…','Yorum gönder':'Submit comment',
+  'Yanıt gönder':'Submit reply','Takip et':'Follow','Takipçiler':'Followers',
+  'Takip edilenler':'Following','Şirketleri karşılaştır':'Compare companies',
+  'Karşılaştırma listesi':'Comparison list','Grafik yükleniyor…':'Loading chart…',
+  'Grafik verisi bulunamadı.':'Chart data not found.',
+  'Yıllık finansal veriler':'Annual financial data',
+  'Çeyreklik finansal veriler':'Quarterly financial data',
+  'Gelir tablosu':'Income statement','Bilanço':'Balance sheet',
+  'Nakit akış tablosu':'Cash flow statement',
+  'Mobil akış içi sponsorlu kart':'Mobile in-feed sponsored card',
+  'Mobil akış içi sponsorlu kart yalnızca 900 px ve altındaki ekranlarda görünür. Masaüstünde sol/sağ dikey banner yerleşimlerini kullanın.':'The mobile in-feed sponsored card appears only on screens 900 px wide or narrower. Use left/right vertical banners on desktop.',
+  'Site dili':'Site language','Sonuçları göster':'Show results',
+  'Sonuçları temizle':'Clear results',
+  'Sözlük alanı ziyaretçilere kapalı.':'The glossary is not available to visitors.',
+  'Terimleri görüntülemek için giriş yapın.':'Log in to view terms.',
+  'Genel sohbet':'General discussion','Şirket analizleri':'Company analysis',
+  'Çeyreklik sonuçlar':'Quarterly results','Yatırım fikirleri':'Investment ideas',
+  'şimdi':'just now','dk önce':'min ago','sa önce':'hr ago','gün önce':'days ago'
+});
+
 const NORMALIZED = new Map(Object.entries(WORDS).map(([tr,en]) => [tr.trim().toLocaleLowerCase('tr-TR'), en]));
 const ATTRS = ['placeholder','title','aria-label'];
 let current = 'tr';
