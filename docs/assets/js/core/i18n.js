@@ -278,6 +278,7 @@ Object.assign(WORDS, {
   'Yönetim Paneli — finsozluk':'Admin Panel — finsozluk',
 });
 
+Object.assign(WORDS, {
   'ABD halka açık şirketlerinin net kârı, geliri ve serbest nakit akışı — SEC EDGAR\'dan, tek ekranda.':'Net income, revenue, and free cash flow for U.S. public companies — from SEC EDGAR, all in one place.',
   'Tek tek şirketlerin ötesinde tablonun genişliği: kârlılık, büyüme, nakit üretimi ve marjlar.':'Beyond individual companies: breadth of profitability, growth, cash generation, and margins.',
   'Kâr eden şirketlerin oranı, yükselişin ne kadar geniş bir tabana yayıldığını gösterir.':'The share of profitable companies shows how broadly gains are distributed.',
