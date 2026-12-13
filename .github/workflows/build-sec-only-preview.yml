@@ -2,6 +2,7 @@ name: Build SEC-only US list preview
 
 on:
   push:
+    branches: [main]
     paths:
       - ".github/workflows/build-sec-preview.trigger"
   workflow_dispatch:
@@ -20,6 +21,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -70,6 +72,7 @@ jobs:
         env:
           SUPABASE_URL: https://hqiiirazqmqvromdahre.supabase.co
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          FINANCIAL_HISTORY_SOURCE: docs/preview-sec
         run: node scripts/upload-financial-history.mjs
       - name: Remove local history artifacts before public commit
         run: rm -rf docs/preview-sec/history
@@ -82,88 +85,55 @@ jobs:
         run: |
           python seo-source/tests/test_generate_seo_pages.py
           python seo-source/scripts/generate_seo_pages.py --input docs/preview-sec/data.json --site-dir docs/preview-sec/yeni --limit 500
-      - name: Publish SEC app at the main FinSözlük URL
+      - name: Update clean release candidate (do not publish)
         run: |
           python - <<'PY'
           from pathlib import Path
           import shutil
 
           source = Path("docs/preview-sec/yeni")
-          target = Path("docs")
+          target = Path("FinSözlük Yayınlama hazırlık/02-temiz-yayın-adayı/site")
           if not (source / "index.html").is_file():
-              raise SystemExit("SEC uygulama çıktısı bulunamadı; ana site güncellenmedi.")
-
-          # Uygulama dosyalarını kök adrese kopyala; önizleme klasörü korunur.
-          for item in source.iterdir():
-              destination = target / item.name
-              if item.is_dir():
-                  shutil.copytree(item, destination, dirs_exist_ok=True)
-              else:
-                  shutil.copy2(item, destination)
-
-          # Canlı SEC veri dosyasını kök uygulamanın beklediği konuma kopyala.
-          shutil.copy2("docs/preview-sec/data.json", "docs/data.json")
-
-          # Kök dizine taşınan veri modülünün göreli yolunu düzelt.
+              raise SystemExit("SEC application output missing")
+          if not (source / "data/market-data.json").is_file():
+              raise SystemExit("Official market data snapshot missing from candidate source")
+          if target.exists():
+              shutil.rmtree(target)
+          shutil.copytree(source, target)
+          shutil.copy2("docs/preview-sec/data.json", target / "data.json")
           rows = target / "assets/js/data/rows.js"
-          rows.write_text(
-              rows.read_text(encoding="utf-8").replace("../../../../data.json", "../../../data.json"),
-              encoding="utf-8"
-          )
-
-          # Eski görünüm bağlantısı artık aynı ana uygulamanın kök adresine dönsün.
-          chrome = target / "assets/js/components/chrome.js"
-          if chrome.is_file():
-              source_text = chrome.read_text(encoding="utf-8")
-              source_text = source_text.replace(
-                  'href="\${base}../index.html">Klasik görünüm</a>',
-                  'href="\${base}index.html">Ana sayfa</a>'
-              )
-              chrome.write_text(source_text, encoding="utf-8")
-
-          # SEO canonical, sitemap ve robots adreslerini ana site köküne taşı.
+          content = rows.read_text(encoding="utf-8")
+          content = content.replace("../../../../data.json", "../../../data.json")
+          rows.write_text(content, encoding="utf-8")
+          # Keep the old-worker retirement script so existing browsers clear stale caches.
+          shutil.copy2("docs/service-worker.js", target / "service-worker.js")
+          # Production canonical URLs are prepared in the candidate; this does not touch docs/.
           old_url = "https://mehmetomeroglu4-ai.github.io/sirket-buyume/preview-sec/yeni/"
           new_url = "https://mehmetomeroglu4-ai.github.io/sirket-buyume/"
-          text_suffixes = {".html", ".xml", ".txt", ".js", ".json", ".webmanifest"}
           for path in target.rglob("*"):
-              if not path.is_file() or "preview-sec" in path.parts or path.suffix.lower() not in text_suffixes:
+              if not path.is_file():
                   continue
               try:
                   text = path.read_text(encoding="utf-8")
-              except UnicodeDecodeError:
+              except (UnicodeDecodeError, OSError):
                   continue
-              if old_url in text:
-                  path.write_text(text.replace(old_url, new_url), encoding="utf-8")
+              updated = text.replace(old_url, new_url)
+              if updated != text:
+                  path.write_text(updated, encoding="utf-8")
+          pages = list((target / "sirket").glob("*/index.html"))
+          if len(pages) < 400:
+              raise SystemExit(f"Insufficient company SEO pages: {len(pages)}")
+          print(f"Release candidate updated: {len(pages)} company pages; production docs untouched.")
           PY
-      - name: Keep legacy preview route pointing to current app
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          html = """<!doctype html>
-          <html lang="tr">
-          <head>
-          <meta charset="utf-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1">
-          <meta name="robots" content="noindex,follow">
-          <title>FinSözlük — Yeni sürüme yönlendiriliyorsunuz</title>
-          <link rel="canonical" href="https://mehmetomeroglu4-ai.github.io/sirket-buyume/preview-sec/yeni/">
-          <meta http-equiv="refresh" content="0;url=yeni/">
-          <script>location.replace(new URL('yeni/', location.href).href);</script>
-          </head>
-          <body><p>FinSözlük'ün güncel sürümüne yönlendiriliyorsunuz. <a href="yeni/">Devam etmek için tıklayın.</a></p></body>
-          </html>
-          """
-          Path("docs/preview-sec/index.html").write_text(html, encoding="utf-8")
-          PY
-      - name: Commit preview-sec only (live homepage untouched)
+      - name: Commit release candidate only
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/
+          git add "FinSözlük Yayınlama hazırlık/02-temiz-yayın-adayı/site"
           if git diff --cached --quiet; then
-            echo "unchanged"
+            echo "Release candidate unchanged."
           else
-            git commit -m "Publish SEC-only FinSozluk app at main URL"
+            git commit -m "Refresh FinSozluk clean release candidate"
             git fetch origin main
             git rebase origin/main
             git push origin HEAD:main

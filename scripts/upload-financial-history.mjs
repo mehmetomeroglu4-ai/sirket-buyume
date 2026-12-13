@@ -8,7 +8,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-const base = path.resolve('docs/preview-sec');
+const base = path.resolve(process.env.FINANCIAL_HISTORY_SOURCE || 'FinSözlük Yayınlama hazırlık/02-temiz-yayın-adayı/site');
 const url = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const bucket = 'financial-history-private';
