@@ -232,7 +232,7 @@ export function openAuthModal(mode = 'login') {
         };
         if (reg) authForm.querySelector('[type="submit"]').disabled = true;
         googleBtn.disabled = true;
-        getSiteSettings().then(settings => {
+        import('./site-settings.js?v=20261213-authfix1').then(({ getSiteSettings }) => getSiteSettings()).then(settings => {
           googleBtn.hidden = !settings.google_login_enabled;
           googleBtn.disabled = false;
           if (!settings.member_registration_enabled) {
@@ -244,6 +244,11 @@ export function openAuthModal(mode = 'login') {
           } else if (reg) {
             authForm.querySelector('[type="submit"]').disabled = false;
           }
+        }).catch(error => {
+          console.error('Site ayarları yüklenemedi:', error);
+          googleBtn.hidden = true;
+          googleBtn.disabled = false;
+          if (reg) authForm.querySelector('[type=submit]').disabled = false;
         });
         switchBtn.onclick = () => openAuthModal(reg ? 'login' : 'register');
         m.querySelector('#fszGoogleAuth').onclick = async () => {
