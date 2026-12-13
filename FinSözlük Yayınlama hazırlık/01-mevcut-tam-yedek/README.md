@@ -1,13 +1,11 @@
-# Şirket Büyüme Takibi
+# Tam kaynak dosya yedeği
 
-companiesmarketcap.com verisini (Market Cap ve Earnings) önceki yıl sonuyla karşılaştırır.
+- Kaynak depo: mehmetomeroglu4-ai/sirket-buyume
+- Kaynak commit: 24a4d8041d735712294d36033a0b1eb98ff237fc
+- Kaynak commit'teki takip edilen dosyaların tamamı: 1.157 dosya.
+- Dosyalar Git blob/tree nesnelerine bağlanarak içerik değiştirilmeden korunmuştur.
+- Yedek yalnızca kod/depo dosyaları, statik veri snapshot'ları, workflow ve migration dosyalarını kapsar.
 
-## Bilgisayarda (Python)
-    python3 update_data.py
-Sonra `docs/index.html` dosyasını çift tıklayın. Ek paket gerekmez. İlk çalıştırma birkaç dakika sürer.
+**Bu, Supabase canlı veritabanının fiziksel yedeği değildir.** Auth kullanıcıları, veritabanı satırları, Storage nesneleri ve sağlayıcı ayarları bu klasörde bulunmaz. Bunların güvenli yedeği ayrıca alınmalı ve geri yükleme testi yapılmalıdır.
 
-## GitHub'da (otomatik, her gün)
-1. Bu klasörün içeriğini yeni bir GitHub deposuna yükleyin (`.github` klasörü dahil).
-2. Settings → Pages → Source: "Deploy from a branch", Branch: `main`, klasör: `/docs`.
-3. Actions sekmesi → "Veriyi güncelle" → Run workflow (ilk çalıştırma). Sonra her gün 08:00'de kendiliğinden güncellenir.
-4. Sayfa: https://KULLANICI.github.io/DEPO/
+Bu klasör üretim yayını değildir. Eski uygulama dosyaları burada yalnızca geçmiş sürüme geri dönebilmek için saklanır.
