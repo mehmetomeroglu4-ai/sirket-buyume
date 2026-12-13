@@ -369,7 +369,7 @@ function initHeader(base) {
     if (u) {
       const role = u.app_metadata?.role || '';
       const adminLink = document.getElementById('amAdmin');
-      if (adminLink) adminLink.hidden = !['admin','super_admin','moderator'].includes(role);
+      if (adminLink) adminLink.hidden = !['admin','super_admin'].includes(role);
 
       // Önce hızlıca oturumdaki adı göster; ardından asıl kullanıcı adını veritabanından al.
       let displayName = username(u);
