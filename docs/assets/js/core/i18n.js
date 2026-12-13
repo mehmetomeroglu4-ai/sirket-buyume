@@ -266,7 +266,7 @@ Object.assign(WORDS, {
   'FinSözlük bilgilendirme ve eğitim amaçlıdır; yatırım tavsiyesi veya alım-satım önerisi sunmaz.':'FinSözlük is for informational and educational purposes and does not provide investment advice or trading recommendations.',
   'Yatırım kararı vermeden önce şirketlerin resmî raporlarını inceleyin.':'Review companies’ official reports before making investment decisions.',
   'Bu sayfadaki bilgiler yatırım tavsiyesi değildir.':'The information on this page is not investment advice.',
-  'Veriler SEC EDGAR’dan alınır, hatalar olabilir.':'Data is sourced from SEC EDGAR and may contain errors.'
+  'Veriler SEC EDGAR’dan alınır, hatalar olabilir.':'Data is sourced from SEC EDGAR and may contain errors.',
   'FinSözlük — Şirketler · Finansal veri terminali':'FinSözlük — Companies · Financial Data Terminal',
   'FinSözlük — Döviz, altın ve emtia piyasaları':'FinSözlük — Currency, Gold and Commodity Markets',
   'FinSözlük — 93 finans terimi, formüller ve açıklamalar':'FinSözlük — 93 Financial Terms, Formulas and Explanations',
