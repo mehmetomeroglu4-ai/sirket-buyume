@@ -54,7 +54,7 @@ export function initPostPage() {
       <div><div class="reply-meta"><b>${esc(r.username)}</b> <a class="profile-inline-link" href="${base}topluluk/profil.html?id=${encodeURIComponent(r.user_id)}">Profili</a> <span>· ${esc(ago(r.created_at))}</span>
       ${getUser() && (getUser().id === r.user_id || ['admin','super_admin','moderator'].includes(getUser().app_metadata?.role)) ? '<button class="reply-del" data-del="' + r.id + '">' + (getUser().id === r.user_id ? 'Sil' : 'Yönetici · Sil') + '</button>' : ''}
       ${getUser() && getUser().id !== r.user_id ? '<button class="reply-del" data-report-comment="' + r.id + '">Bildir</button>' : ''}</div>
-      <p>${esc(r.body)}</p></div></div>`;
+      <p data-user-content>${esc(r.body)}</p></div></div>`;
 
     const draw = () => {
       const me = getUser();
@@ -62,7 +62,7 @@ export function initPostPage() {
       root.innerHTML = `
         <div class="post-hero">
           <span class="pc-cat">${esc(topic.category)}</span>
-          <h1>${esc(topic.title)}</h1>
+          <h1 data-user-content>${esc(topic.title)}</h1>
           <div class="post-meta">
             <span class="pc-avatar lg">${esc(initialsOf(topic.username))}</span>
             <span><a class="profile-inline-link" href="${base}topluluk/profil.html?id=${encodeURIComponent(topic.user_id)}"><b>${esc(topic.username)}</b></a></span><span class="dot"></span>
@@ -71,7 +71,7 @@ export function initPostPage() {
           </div>
           <div class="post-tags">${tickers}</div>
         </div>
-        <div class="post-body">${topic.body.split(/\n{2,}|\n/).filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('')}</div>
+        <div class="post-body" data-user-content>${topic.body.split(/\n{2,}|\n/).filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('')}</div>
         <div class="post-actions">
           <button class="btn ghost ${liked ? 'on' : ''}" id="likePost">Faydalı <span id="likeCount">${likes.length}</span></button>
           ${me && (me.id === topic.user_id || ['admin','super_admin','moderator'].includes(me.app_metadata?.role)) ? '<button class="btn ghost" id="delPost">' + (me.id === topic.user_id ? 'Sil' : 'Yönetici · Gönderiyi sil') + '</button>' : '<button class="btn ghost" id="reportPost">Bildir</button>'}
