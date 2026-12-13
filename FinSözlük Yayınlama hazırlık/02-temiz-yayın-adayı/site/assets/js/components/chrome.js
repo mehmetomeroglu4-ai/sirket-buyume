@@ -1,6 +1,5 @@
 import { showToast } from './toast.js';
 import { getTheme, toggleTheme, favCount, getFavs } from '../core/store.js';
-import { fmtDateTime } from '../core/format.js';
 import { getUser, getClient, onUser, signOut, openAuthModal, username, initials } from '../core/auth.js?v=20261214-favqueue1';
 
 let closeAllSuggestions = () => {};
@@ -104,7 +103,6 @@ function headerHTML(base, page) {
 }
 
 function footerHTML(base) {
-  const updated = UPDATED ? fmtDateTime(UPDATED) : '—';
   return `<div class="shell">
   <footer class="foot">
     <div class="left">
