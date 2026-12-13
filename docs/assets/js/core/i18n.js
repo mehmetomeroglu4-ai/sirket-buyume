@@ -339,6 +339,8 @@ export function initI18n() {
     tools.append(label);
     label.querySelector('select').addEventListener('change', e => setLanguage(e.target.value));
   }
+  const languageSelect = document.getElementById('siteLanguage');
+  if (languageSelect) languageSelect.value = current;
   if (current === 'en') { translateElement(document.head); translateElement(document.body); }
   const observer = new MutationObserver(records => {
     if (current !== 'en') return;
