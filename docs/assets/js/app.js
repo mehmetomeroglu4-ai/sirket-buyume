@@ -12,6 +12,7 @@ import { initProfilePage } from './pages/profile.js?v=20261212-5';
 import { initModerationPage } from './pages/moderation.js?v=20261212-2';
 import { initAdminPage } from './pages/admin.js?v=20261213-2';
 import { initPublicBanners } from './components/banners.js?v=20261213-1';
+import { mountDailyTerm } from './components/daily-term.js?v=20261213-1';
 import { ready, getUser } from './core/auth.js?v=20261212-10';
 import { getSiteSettings } from './core/site-settings.js?v=20261212-6';
 
@@ -45,6 +46,9 @@ async function startApp() {
   }
   initPublicBanners();
   if (pages[page]) pages[page]();
-  if (page === 'companies') initCommunityPreview();
+  if (page === 'companies') {
+    initCommunityPreview();
+    mountDailyTerm();
+  }
 }
 startApp();
