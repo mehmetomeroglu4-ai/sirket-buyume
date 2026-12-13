@@ -171,6 +171,19 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Preserve the validated output, refresh the checkout to the latest
+          # main commit, then apply the validated Pages tree on top of it.
+          mv docs .finsozluk-release-ready
+          git fetch origin main
+          git reset --hard origin/main
+          rm -rf docs
+          mv .finsozluk-release-ready docs
+
           git add -A docs
+          if git diff --cached --quiet; then
+            echo "Validated production tree already matches main."
+            exit 0
+          fi
           git commit -m "Publish validated FinSozluk release"
           git push origin HEAD:main
