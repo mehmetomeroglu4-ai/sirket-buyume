@@ -1,5 +1,5 @@
 import { initAuth } from './core/auth.js?v=20261213-favs1';
-import { mountChrome } from './components/chrome.js?v=20261213-2';
+import { mountChrome } from './components/chrome.js?v=20261213-favs2';
 import { mountToast } from './components/toast.js';
 import { mountDrawer } from './components/drawer.js?v=20261213-favs1';
 import { initCompaniesPage } from './pages/companies.js?v=20261213-favs1';
