@@ -163,6 +163,8 @@ export async function initPublicBanners() {
   const placements = [...new Set(data.map(b => b.placement))];
   for (const placement of placements) {
     if (placement === 'mobile_infeed') continue;
+    // Kenar bannerlarını dar ekranlarda DOM'a hiç ekleme.
+    if (['side_left','side_right'].includes(placement) && window.matchMedia('(max-width: 1199px)').matches) continue;
     insertPlacementCarousel(placement, data.filter(b => b.placement === placement));
   }
   // Mobil orta alan yalnızca yönetim panelinde bu konum için yüklenen
