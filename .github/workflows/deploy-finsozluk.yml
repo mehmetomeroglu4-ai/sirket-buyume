@@ -78,6 +78,19 @@ jobs:
           if staging.exists():
               shutil.rmtree(staging)
           shutil.copytree(source, staging)
+
+          # Keep every routed page on one shared auth module instance. Query-string
+          # mismatches create separate Supabase clients and can leave page modules
+          # waiting forever on a different, never-initialized ready promise.
+          for js_path in staging.rglob("*.js"):
+              text = js_path.read_text(encoding="utf-8", errors="replace")
+              text = re.sub(
+                  r"((?:\\.\\.?/)+(?:core/)?auth\\.js\\?v=)[^'\"\\s]+",
+                  r"\\g<1>20261214-bootfix1",
+                  text
+              )
+              js_path.write_text(text, encoding="utf-8")
+
           shutil.copy2(live_data, staging / "data.json")
           (staging / "data").mkdir(parents=True, exist_ok=True)
           shutil.copy2(live_market, staging / "data" / "market-data.json")
