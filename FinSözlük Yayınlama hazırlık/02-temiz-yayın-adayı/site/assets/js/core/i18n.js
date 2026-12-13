@@ -166,6 +166,118 @@ Object.assign(WORDS, {
   'Önceki reklam':'Previous ad','Sonraki reklam':'Next ad','Reklam alanını kapat':'Close ad placement'
 });
 
+Object.assign(WORDS, {
+  'Ana menü':'Main menu','Tanımı aç':'Open definition','Tüm terimler':'All terms',
+  'Terim ara':'Search terms','Terim bulunamadı':'Term not found',
+  'Detayları görüntüle':'View details','Filtreleri temizle':'Clear filters',
+  'Tüm filtreleri temizle':'Clear all filters','Sayfa başına':'Per page',
+  'Aramanızla eşleşen kayıt bulunamadı.':'No matching records found.',
+  'Veriler yükleniyor…':'Loading data…','Veri alınamadı.':'Could not retrieve data.',
+  'Bir hata oluştu.':'Something went wrong.','Lütfen tekrar deneyin.':'Please try again.',
+  'Henüz içerik yok.':'No content yet.','İçerik bulunamadı.':'Content not found.',
+  'Giriş yap / Kayıt ol':'Log in / Sign up','Kayıt ol':'Sign up',
+  'Hesap':'Account','Hesap menüsü':'Account menu',
+  'Bildirimi gönder':'Submit report','İçeriği bildir':'Report content',
+  'Bildirim nedeni':'Reason for report','Açıklama (isteğe bağlı)':'Details (optional)',
+  'Kısaca açıklayın…':'Briefly describe…','Yorum gönder':'Submit comment',
+  'Yanıt gönder':'Submit reply','Takip et':'Follow','Takipçiler':'Followers',
+  'Takip edilenler':'Following','Şirketleri karşılaştır':'Compare companies',
+  'Karşılaştırma listesi':'Comparison list','Grafik yükleniyor…':'Loading chart…',
+  'Grafik verisi bulunamadı.':'Chart data not found.',
+  'Yıllık finansal veriler':'Annual financial data',
+  'Çeyreklik finansal veriler':'Quarterly financial data',
+  'Gelir tablosu':'Income statement','Bilanço':'Balance sheet',
+  'Nakit akış tablosu':'Cash flow statement',
+  'Mobil akış içi sponsorlu kart':'Mobile in-feed sponsored card',
+  'Mobil akış içi sponsorlu kart yalnızca 900 px ve altındaki ekranlarda görünür. Masaüstünde sol/sağ dikey banner yerleşimlerini kullanın.':'The mobile in-feed sponsored card appears only on screens 900 px wide or narrower. Use left/right vertical banners on desktop.',
+  'Site dili':'Site language','Sonuçları göster':'Show results',
+  'Sonuçları temizle':'Clear results',
+  'Sözlük alanı ziyaretçilere kapalı.':'The glossary is not available to visitors.',
+  'Terimleri görüntülemek için giriş yapın.':'Log in to view terms.',
+  'Genel sohbet':'General discussion','Şirket analizleri':'Company analysis',
+  'Çeyreklik sonuçlar':'Quarterly results','Yatırım fikirleri':'Investment ideas',
+  'şimdi':'just now','dk önce':'min ago','sa önce':'hr ago','gün önce':'days ago'
+});
+
+Object.assign(WORDS, {
+  'Veri terminali':'Data Terminal','Veriye dayalı tartışma':'Data-driven discussion',
+  'Çeyreklik sonuçlar, FCF ve marjlar üzerine notlar.':'Notes on quarterly results, FCF, and margins.',
+  'İddia değil, tablodaki veriye dayanan analizler.':'Evidence-based analysis, not speculation.',
+  'Yeni gönderi':'New post','Sırala':'Sort','En yeni':'Newest',
+  'En çok etkileşim':'Most engaged','Bu hafta özet':'This week at a glance',
+  'yazar':'authors','gönderi':'posts','yanıt':'replies','Topluluk kuralları':'Community guidelines',
+  'Gönderini tablodaki bir metrik veya dönemle ilişkilendir.':'Link your post to a metric or period in the data table.',
+  'Yatırım tavsiyesi verme; veri ve yöntem paylaş.':'Do not give investment advice; share data and methodology.',
+  'Kaynağı belirt, kişisel saldırıdan kaçın.':'Cite your sources and avoid personal attacks.',
+  'Popüler terimler':'Popular terms','Veriye dön':'Back to data',
+  'Finans Sözlüğü':'Financial Glossary','kategori':'categories','Şirket finansallarını okurken karşılaşacağın temel kavramlar.':'Key concepts you will encounter when reading company financial statements.',
+  'Terimleri Türkçe veya İngilizce adlarıyla ara; formülleri, yorumları ve ilişkili kavramları incele.':'Search terms by their Turkish or English names; explore formulas, interpretations, and related concepts.',
+  'Şirket tablosu':'Company table','Çeyreklik tablo':'Quarterly table',
+  'Bu sayfa eğitim amaçlıdır; yatırım tavsiyesi değildir.':'This page is for educational purposes and does not constitute investment advice.',
+  'Tanımlar genel kabul gören biçimleri özetler.':'Definitions summarize generally accepted forms.',
+  'Şirketler ve veri sağlayıcılar bazı metrikleri farklı yöntemlerle hesaplayabilir.':'Companies and data providers may calculate some metrics using different methods.',
+  'Karşılaştırma yaparken kullanılan tanımı, dönemi ve kaynağı kontrol et.':'Check the definition, period, and source when making comparisons.',
+  'Sözlükten tabloya':'From glossary to table',
+  'Bir terimi öğrendikten sonra şirketlerin finansal sonuçlarını aynı ölçütlerle karşılaştır.':'After learning a term, compare companies’ financial results using the same metrics.',
+  'Doğrudan terim bağlantısı':'Direct term link','Her terimin kendi bağlantısı vardır.':'Every term has its own link.',
+  'Örneğin #t53 Serbest Nakit Akışı bağlantısını paylaşabilirsin.':'For example, you can share the Free Cash Flow link #t53.',
+  'Özgün içerikler:':'Original content:','SEC ve üçüncü taraf içerikler hariçtir':'excluding SEC and third-party content',
+  'Gönderideki şirketler':'Companies in this post','Diğer gönderiler':'Other posts',
+  'Üye profili':'Member profile','İçerik bildirimleri':'Content reports',
+  'Üyeler tarafından bildirilen gönderi ve yorumları inceleyin.':'Review posts and comments reported by members.',
+  'Şirketlerin yıllık finansal performansını inceleyin ve en fazla dört şirketi aynı grafikte karşılaştırın.':'Explore companies’ annual financial performance and compare up to four companies on one chart.',
+  'Finansal performans':'Financial performance','Yıllık karşılaştırma':'Annual comparison',
+  'İlk yıl = 100':'First year = 100','Mali yıl bitiş tarihleri esas alınır.':'Fiscal year-end dates are used.',
+  'SEC’te bulunmayan değerler tahmin edilmez.':'Values not available in SEC filings are not estimated.',
+  'Şirketler':'Companies','Kâr eden şirketlerin oranı':'Share of profitable companies',
+  'Piyasa nabzı':'Market pulse','En büyük net kâr':'Largest net income',
+  'En hızlı gelir büyümesi':'Fastest revenue growth','Geliri $1 Mr üzeri şirketler':'Companies with revenue above $1B',
+  'Tabloda gör':'View in table','FCF liderleri':'FCF leaders',
+  'Son 12 ay serbest nakit akışı':'Last 12 months free cash flow',
+  'En yüksek net marj':'Highest net margin','En yüksek FCF marjı':'Highest FCF margin',
+  'FCF / gelir · son 12 ay':'FCF / revenue · last 12 months',
+  'En büyük zarar':'Largest loss','Son 12 ay net kâr · USD':'Last 12 months net income · USD',
+  'Şirket tablosu Veri kapsamı':'Company table Data coverage',
+  'FCF pozitif oranı':'Positive FCF ratio','kâr eden':'profitable','zarar eden':'loss-making',
+  'Arama veya filtreyi değiştirerek tekrar deneyin.':'Try changing your search or filters.',
+  'Bilgi:':'Note:','Banka, sigorta, kredi, menkul kıymet ve diğer finans şirketlerinde işletme nakit akışı − yatırım harcaması hesabı karşılaştırılabilir bir FCF ölçüsü vermediğinden bu şirketler FCF tablosu ve pozitif FCF sayacına dahil edilmez.':'For banks, insurers, lenders, securities firms, and other financial companies, operating cash flow minus capital expenditures does not provide a comparable FCF measure. These companies are excluded from the FCF table and positive FCF count.',
+  'Sonuç bulunamadı':'No results found','1–10 /':'1–10 of',
+  'Sözlük · Günün terimi':'Glossary · Term of the day','Günün terimi yükleniyor…':'Loading term of the day…',
+  'Sözlükten günlük terim yükleniyor.':'Loading the daily glossary term.',
+  'Sözlükte oku':'Read in glossary','Gelir büyümesi 12 ay':'Revenue growth · 12 months',
+  'Topluluktan':'From the community','Topluluk gönderileri yükleniyor…':'Loading community posts…',
+  'FinSözlük hakkında':'About FinSözlük','Veri kaynakları ve finansal göstergeler':'Data sources and financial metrics',
+  'FinSözlük ile şirket finansallarını nasıl inceleyebilirsiniz?':'How to analyze company financials with FinSözlük',
+  'FinSözlük, ABD’de halka açık şirketlerin finansal performansını SEC EDGAR bildirimlerinden derlenen verilerle karşılaştırmanıza yardımcı olur.':'FinSözlük helps you compare the financial performance of U.S.-listed companies using data compiled from SEC EDGAR filings.',
+  'FinSözlük, ABD\'de halka açık şirketlerin finansal performansını SEC EDGAR bildirimlerinden derlenen verilerle karşılaştırmanıza yardımcı olur.':'FinSözlük helps you compare the financial performance of U.S.-listed companies using data compiled from SEC EDGAR filings.',
+  'Finansal tutarlar ABD doları (USD) cinsinden gösterilir.':'Financial amounts are shown in U.S. dollars (USD).',
+  'Şirketlerin mali yıl takvimleri farklı olabileceğinden, karşılaştırma yaparken her göstergenin dönem sonu tarihini de kontrol edin.':'Companies may have different fiscal calendars, so check each metric’s period-end date when comparing them.',
+  'Son 12 aylık finansal sonuçlar':'Last twelve months financial results',
+  'Son 12 ay (TTM), şirketin en güncel raporlama dönemlerinden hareketle geriye dönük on iki aylık performansını ifade eder.':'Last twelve months (TTM) represents a company’s performance over the preceding twelve months based on its latest reporting periods.',
+  'Net kâr ve gelirdeki yıllık değişim, aynı uzunluktaki önceki dönemle karşılaştırma için kullanılır.':'Annual changes in net income and revenue are compared with the preceding period of equal length.',
+  'Bu oranlar şirketlerin büyüklüklerini tek başına açıklamaz; faaliyet alanı, borçluluk, marjlar ve nakit üretimiyle birlikte değerlendirilmelidir.':'These rates do not explain company size on their own; consider them alongside industry, debt, margins, and cash generation.',
+  'Serbest nakit akışı (FCF)':'Free cash flow (FCF)',
+  'Serbest nakit akışı, işletme faaliyetlerinden sağlanan nakitten sermaye harcamalarının çıkarılmasıyla hesaplanır.':'Free cash flow is calculated by subtracting capital expenditures from cash generated by operating activities.',
+  'Pozitif FCF, şirketin yatırım harcamaları sonrasında nakit ürettiğini gösterebilir; ancak tek başına finansal sağlamlık veya gelecekteki getiri anlamına gelmez.':'Positive FCF may indicate that a company generates cash after investment spending, but it does not by itself imply financial strength or future returns.',
+  'Hesaplama ve raporlama farklılıkları nedeniyle şirketin resmî SEC bildirimlerini kontrol etmek önemlidir.':'Because calculation and reporting practices vary, it is important to check the company’s official SEC filings.',
+  'Finansal veriler ve piyasa göstergeleri':'Financial data and market indicators',
+  'Şirket finansallarını incelemek için şirket dizinini kullanabilir, piyasalar sayfasında döviz ve emtia göstergelerini takip edebilir, finans terimlerinin açıklamaları için FinSözlük sözlüğüne göz atabilirsiniz.':'Use the company directory to review financial statements, follow currency and commodity indicators on the markets page, and browse the FinSözlük glossary for financial definitions.',
+  'Piyasa göstergeleri ile şirket finansalları farklı kaynaklardan gelebilir; her veri setinin kaynak ve güncelleme tarihini ayrı değerlendirin.':'Market indicators and company financials may come from different sources; assess the source and update date of each dataset separately.',
+  'FinSözlük bilgilendirme ve eğitim amaçlıdır; yatırım tavsiyesi veya alım-satım önerisi sunmaz.':'FinSözlük is for informational and educational purposes and does not provide investment advice or trading recommendations.',
+  'Yatırım kararı vermeden önce şirketlerin resmî raporlarını inceleyin.':'Review companies’ official reports before making investment decisions.',
+  'Bu sayfadaki bilgiler yatırım tavsiyesi değildir.':'The information on this page is not investment advice.',
+  'Veriler SEC EDGAR’dan alınır, hatalar olabilir.':'Data is sourced from SEC EDGAR and may contain errors.',
+  'FinSözlük — Şirketler · Finansal veri terminali':'FinSözlük — Companies · Financial Data Terminal',
+  'FinSözlük — Döviz, altın ve emtia piyasaları':'FinSözlük — Currency, Gold and Commodity Markets',
+  'FinSözlük — 93 finans terimi, formüller ve açıklamalar':'FinSözlük — 93 Financial Terms, Formulas and Explanations',
+  'finsozluk — Topluluk':'finsozluk — Community',
+  'Gönderi — finsozluk Topluluk':'Post — finsozluk Community',
+  'Üye Profili — finsozluk':'Member Profile — finsozluk',
+  'Moderasyon — finsozluk':'Moderation — finsozluk',
+  'Finansal Geçmiş | finsozluk':'Financial History | finsozluk',
+  'Yönetim Paneli — finsozluk':'Admin Panel — finsozluk',
+});
+
 const NORMALIZED = new Map(Object.entries(WORDS).map(([tr,en]) => [tr.trim().toLocaleLowerCase('tr-TR'), en]));
 const ATTRS = ['placeholder','title','aria-label'];
 let current = 'tr';
@@ -203,6 +315,7 @@ function setLanguage(lang) {
   if (select) select.value = current;
   if (current === 'tr') location.reload();
   else {
+    translateElement(document.head);
     translateElement(document.body);
     window.dispatchEvent(new CustomEvent('fsz:language', {detail:{lang:current}}));
   }
@@ -226,7 +339,7 @@ export function initI18n() {
     tools.append(label);
     label.querySelector('select').addEventListener('change', e => setLanguage(e.target.value));
   }
-  if (current === 'en') translateElement(document.body);
+  if (current === 'en') { translateElement(document.head); translateElement(document.body); }
   const observer = new MutationObserver(records => {
     if (current !== 'en') return;
     for (const record of records) {
@@ -237,6 +350,7 @@ export function initI18n() {
       });
     }
   });
+  observer.observe(document.head, {subtree:true,childList:true,characterData:true});
   observer.observe(document.body, {subtree:true,childList:true,characterData:true});
   return {setLanguage};
 }
