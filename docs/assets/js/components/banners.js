@@ -1,6 +1,6 @@
 import { getClient, ready } from '../core/auth.js?v=20261213-authfix1';
 import { esc } from '../core/format.js';
-import { getSiteSettings } from '../core/site-settings.js?v=20261213-favs2';
+import { getSiteSettings } from '../core/site-settings.js?v=20261213-authfix2';
 
 function safeUrl(value) {
   try { const u = new URL(value, location.href); return ['http:','https:'].includes(u.protocol) ? u.href : ''; }
@@ -107,9 +107,12 @@ function insertPlacementCarousel(placement, banners) {
     if(placement==='side_right')document.body.classList.add('has-side-banner-right');
   }
   if (placement === 'home_top') {
-    const reserve = host.querySelector(':scope > #homeBannerReserve');
-    if (reserve) reserve.replaceWith(wrap);
-    else host.insertBefore(wrap, host.children[1] || null);
+    // Ana sayfa üst bannerını doğrudan başlık bloğunun arkasına yerleştir.
+    // Boş rezerv alanına bağımlı kalma; eski HTML/cache sürümlerinde de görünür olsun.
+    const pageHead = document.querySelector('main.shell .page-head');
+    if (pageHead) pageHead.insertAdjacentElement('afterend', wrap);
+    else host.prepend(wrap);
+    document.getElementById('homeBannerReserve')?.remove();
   } else if (placement === 'glossary') host.insertBefore(wrap,host.children[1]||null);
   else if (global) host.append(wrap);
   else host.prepend(wrap);
