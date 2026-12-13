@@ -127,39 +127,42 @@ async function syncFavs() {
   }
 }
 
-window.addEventListener('fsz:favs', async ev => {
-  const now = new Set(ev.detail);
-  const added = [...now].filter(t => !prevFavs.has(t));
-  const removed = [...prevFavs].filter(t => !now.has(t));
-  prevFavs = new Set(now);
-  const activeUser = user;
-  if (!client || !activeUser) return;
-  try {
-    for (const t of added) {
-      if (!user || user.id !== activeUser.id) return;
-      if (byTicker[t]) {
+let favWriteQueue = Promise.resolve();
+window.addEventListener('fsz:favs', ev => {
+  const requestedFavs = new Set(ev.detail);
+  favWriteQueue = favWriteQueue.then(async () => {
+    const activeUser = user;
+    if (!client || !activeUser) return;
+    if (!user || user.id !== activeUser.id) return;
+    // Her değişikliği sırayla yaz; hızlı tıklamalarda DELETE/UPSERT sırası bozulmasın.
+    const added = [...requestedFavs].filter(t => !prevFavs.has(t));
+    const removed = [...prevFavs].filter(t => !requestedFavs.has(t));
+    try {
+      for (const t of added) {
+        if (!user || user.id !== activeUser.id) return;
+        if (!byTicker[t]) continue;
         const { error } = await client.from('favorites').upsert(
           { user_id: activeUser.id, cik: byTicker[t] },
           { onConflict: 'user_id,cik' }
         );
         if (error) throw error;
       }
-    }
-    for (const t of removed) {
-      if (!user || user.id !== activeUser.id) return;
-      if (byTicker[t]) {
+      for (const t of removed) {
+        if (!user || user.id !== activeUser.id) return;
+        if (!byTicker[t]) continue;
         const { error } = await client.from('favorites')
           .delete()
           .eq('user_id', activeUser.id)
           .eq('cik', byTicker[t]);
         if (error) throw error;
       }
+      if (!user || user.id !== activeUser.id) return;
+      prevFavs = requestedFavs;
+    } catch (e) {
+      console.warn('Favori değişikliği sunucuya kaydedilemedi.', e);
+      if (user && user.id === activeUser.id) await syncFavs();
     }
-  } catch (e) {
-    console.warn('Favori değişikliği sunucuya kaydedilemedi.', e);
-    // Başarısız yazma sonrası gerçek hesap durumunu tekrar yükle.
-    if (user && user.id === activeUser.id) syncFavs();
-  }
+  }).catch(error => console.warn('Favori kuyruğu hatası:', error));
 });
 
 /* ---------- giriş / kayıt penceresi ---------- */
