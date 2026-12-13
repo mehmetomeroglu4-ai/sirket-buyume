@@ -6,20 +6,22 @@ import { initCompaniesPage } from './pages/companies.js?v=20261213-favs1';
 import { initMarketsPage } from './pages/markets.js';
 import { initGlossaryPage } from './pages/glossary.js?v=20261213-authfix2';
 import { initTermPage } from './pages/term.js';
-import { initCommunityPage, initCommunityPreview } from './pages/community.js?v=20261213-authfix2';
-import { initPostPage } from './pages/post.js?v=20261213-authfix2';
-import { initProfilePage } from './pages/profile.js?v=20261213-authfix2';
+import { initCommunityPage, initCommunityPreview } from './pages/community.js?v=20261213-usercontent1';
+import { initPostPage } from './pages/post.js?v=20261213-usercontent1';
+import { initProfilePage } from './pages/profile.js?v=20261213-usercontent1';
 import { initModerationPage } from './pages/moderation.js?v=20261213-authfix2';
-import { initAdminPage } from './pages/admin.js?v=20261213-authfix2';
-import { initPublicBanners } from './components/banners.js?v=20261213-bannerfix1';
+import { initAdminPage } from './pages/admin.js?v=20261213-i18n-mobile1';
+import { initPublicBanners } from './components/banners.js?v=20261213-mobile-infeed1';
 import { mountDailyTerm } from './components/daily-term.js?v=20261213-1';
 import { ready, getUser } from './core/auth.js?v=20261213-authfix1';
 import { getSiteSettings } from './core/site-settings.js?v=20261213-authfix2';
+import { initI18n } from './core/i18n.js?v=20261213-i18n-mobile1';
 
 const page = document.body.dataset.page;
 
 initAuth();
 mountChrome();
+const i18n = initI18n();
 mountToast();
 mountDrawer();
 
@@ -38,6 +40,7 @@ const pages = {
 async function startApp() {
   await ready;
   const settings = await getSiteSettings();
+  try { if (!localStorage.getItem('finsozluk_lang') && settings.default_language === 'en') i18n.setLanguage('en'); } catch {}
   const user = getUser();
   const privileged = ['admin', 'super_admin'].includes(user?.app_metadata?.role);
   if (settings.maintenance_mode && !privileged) {

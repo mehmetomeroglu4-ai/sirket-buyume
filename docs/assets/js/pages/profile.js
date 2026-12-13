@@ -63,7 +63,7 @@ export function initProfilePage() {
     root.innerHTML = `
       <section class="profile-hero panel">
         <div class="profile-avatar">${esc(initialsOf(display))}</div>
-        <div class="profile-identity"><span class="pc-cat">TOPLULUK ÜYESİ</span><h1>${esc(display)}</h1><p>@${esc(username)}</p><div class="profile-bio">${esc(bio || 'Henüz biyografi eklenmemiş.')}</div><small>Katılım: ${esc(joined)}</small></div>
+        <div class="profile-identity"><span class="pc-cat">TOPLULUK ÜYESİ</span><h1>${esc(display)}</h1><p>@${esc(username)}</p><div class="profile-bio" data-user-content>${esc(bio || 'Henüz biyografi eklenmemiş.')}</div><small>Katılım: ${esc(joined)}</small></div>
         ${own ? '<button class="btn primary" id="editProfile">Profili düzenle</button>' : '<button class="btn primary" id="followProfile">'+(isFollowing ? 'Takibi bırak' : 'Takip et')+'</button>'}
       </section>
       <section class="profile-stats">

@@ -27,7 +27,7 @@ function postCard(p, base) {
   const excerpt = p.body.length > 190 ? p.body.slice(0, 190).trimEnd() + '…' : p.body;
   const replies = p.comments && p.comments[0] ? p.comments[0].count : 0;
   const likes = p.likes && p.likes[0] ? p.likes[0].count : 0;
-  return `<article class="post-card">
+  return `<article class="post-card" data-user-content>
     <div class="pc-head"><span class="pc-cat">${esc(p.category)}</span><span class="pc-time">${esc(ago(p.created_at))}</span></div>
     <h3><a href="${base}topluluk/konu.html?id=${encodeURIComponent(p.id)}">${esc(p.title)}</a></h3>
     <p>${esc(excerpt)}</p>
@@ -209,7 +209,7 @@ export function initCommunityPreview() {
       const title = esc(p.title || '');
       const category = esc(p.category || 'Genel sohbet');
       const author = esc(p.username || 'Üye');
-      return `<a class="post" href="${base}topluluk/konu.html?id=${encodeURIComponent(p.id)}">
+      return `<a class="post" data-user-content href="${base}topluluk/konu.html?id=${encodeURIComponent(p.id)}">
         <span class="cat">${category}</span>
         <span class="ttl">${title}</span>
         <span class="meta">@${author} · ${esc(ago(p.created_at))} · ${replies} yanıt</span>

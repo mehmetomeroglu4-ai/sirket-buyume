@@ -1,0 +1,41 @@
+name: FinSozluk feature checks
+
+on:
+  push:
+    branches:
+      - finsozluk-i18n-mobile-ads
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check JavaScript module syntax
+        run: |
+          node --input-type=module --check < docs/assets/js/core/i18n.js
+          node --input-type=module --check < docs/assets/js/components/banners.js
+          node --input-type=module --check < docs/assets/js/app.js
+          node --input-type=module --check < docs/assets/js/pages/financial-history.js
+          node --input-type=module --check < docs/assets/js/reset-password.js
+          node --input-type=module --check < 'FinSözlük Yayınlama hazırlık/02-temiz-yayın-adayı/site/assets/js/core/i18n.js'
+          node --input-type=module --check < 'FinSözlük Yayınlama hazırlık/02-temiz-yayın-adayı/site/assets/js/components/banners.js'
+          node --input-type=module --check < 'FinSözlük Yayınlama hazırlık/02-temiz-yayın-adayı/site/assets/js/app.js'
+          node --input-type=module --check < 'FinSözlük Yayınlama hazırlık/02-temiz-yayın-adayı/site/assets/js/pages/financial-history.js'
+          node --input-type=module --check < 'FinSözlük Yayınlama hazırlık/02-temiz-yayın-adayı/site/assets/js/reset-password.js'
+      - name: Test SEO page generator from its source branch
+        run: |
+          git fetch origin feature/seo-static-company-pages
+          git worktree add /tmp/seo-source FETCH_HEAD
+          python -m py_compile /tmp/seo-source/scripts/generate_seo_pages.py
+          python -m unittest discover -s /tmp/seo-source/tests -p "test_generate_seo_pages.py"

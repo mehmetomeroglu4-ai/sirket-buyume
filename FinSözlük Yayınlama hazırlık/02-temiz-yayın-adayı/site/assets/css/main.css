@@ -1382,3 +1382,15 @@
 .notification-copy b{font-weight:700}
 .notification-copy small{display:block;color:var(--muted);font-size:9.5px;margin-top:3px}
 @media(max-width:760px){.notification-panel{right:-42px}.header-tools{gap:5px}}
+
+/* Shared language control */
+.site-language-control{display:flex;align-items:center;flex:none}
+.site-language-control select{height:32px;min-width:48px;padding:0 7px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:700 10px Inter,sans-serif;cursor:pointer}
+/* Mobile fallback for desktop side-banner inventory */
+.public-banner-slot-mobile_infeed{display:none}
+@media(max-width:900px){
+  .public-banner-slot-mobile_infeed{display:block;width:100%;margin:14px 0 18px;}
+  .public-banner-mobile_infeed{width:100%;max-width:100%;margin:0;}
+  .public-banner-mobile_infeed .public-banner-media{width:100%;min-height:54px;max-height:138px;}
+  .public-banner-mobile_infeed .public-banner-media img{width:100%;height:auto;max-height:130px;object-fit:contain;}
+}
