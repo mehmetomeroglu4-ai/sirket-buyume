@@ -1,5 +1,5 @@
 import { initAuth, getClient, ready } from './core/auth.js?v=20261212-10';
-import { initI18n } from './core/i18n.js?v=20261213-i18n1';
+import { initI18n } from './core/i18n.js?v=20261213-i18n-mobile1';
 
 initI18n();
 
