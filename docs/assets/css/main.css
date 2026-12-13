@@ -1394,3 +1394,11 @@
   .public-banner-mobile_infeed .public-banner-media{width:100%;min-height:54px;max-height:138px;}
   .public-banner-mobile_infeed .public-banner-media img{width:100%;height:auto;max-height:130px;object-fit:contain;}
 }
+
+
+/* Son güvenlik katmanı: masaüstü kenar bannerları mobil/tablet genişliğinde görünmez. */
+@media(max-width:1199px){
+  .public-banner-slot-side_left,.public-banner-slot-side_right,
+  .public-banner-side_left,.public-banner-side_right{display:none!important;visibility:hidden!important;}
+  body.has-side-banner-left,body.has-side-banner-right{padding-left:0!important;padding-right:0!important;}
+}
