@@ -334,8 +334,10 @@ function setLanguage(lang) {
   try { localStorage.setItem(STORAGE_KEY, current); } catch {}
   document.documentElement.lang = current;
   document.documentElement.dataset.language = current;
-  const select = document.getElementById('siteLanguage');
-  if (select) select.value = current;
+  ['siteLanguage','mobileSiteLanguage'].forEach(id => {
+    const select = document.getElementById(id);
+    if (select) select.value = current;
+  });
   if (current === 'tr') location.reload();
   else {
     translateElement(document.head);
@@ -351,7 +353,7 @@ export function initI18n() {
   const tools = document.querySelector('.header-tools') || document.querySelector('.header-inner') || document.querySelector('.company-language-control') || document.querySelector('.reset-card') || document.querySelector('main');
   if (!document.getElementById('siteLanguageStyle')) {
     const style = document.createElement('style'); style.id = 'siteLanguageStyle';
-    style.textContent = '.site-language-control{display:flex;align-items:center;flex:none;margin-left:auto}.site-language-control select{height:32px;min-width:48px;padding:0 7px;border:1px solid var(--line,#dce2eb);border-radius:8px;background:var(--surface,#fff);color:var(--ink,#172033);font:700 10px Inter,sans-serif;cursor:pointer}';
+    style.textContent = '.site-language-control{display:flex;align-items:center;flex:none;margin-left:auto;gap:7px}.site-language-control select{height:32px;min-width:48px;padding:0 7px;border:1px solid var(--line,#dce2eb);border-radius:8px;background:var(--surface,#fff);color:var(--ink,#172033);font:700 10px Inter,sans-serif;cursor:pointer}.site-language-mobile{display:flex;width:100%;justify-content:space-between;padding:8px 12px;border-top:1px solid var(--line);margin:4px 0 0}.site-language-caption{font-size:12px;font-weight:600;color:var(--muted,var(--ink))}';
     document.head.append(style);
   }
   if (tools && !document.getElementById('siteLanguage')) {
@@ -364,6 +366,18 @@ export function initI18n() {
   }
   const languageSelect = document.getElementById('siteLanguage');
   if (languageSelect) languageSelect.value = current;
+  // Mobil dil seçicisini hamburger menüsünün içine koy; masaüstü araç alanından bağımsız görünür.
+  const mobileNav = document.getElementById('mobileNav');
+  if (mobileNav && !document.getElementById('mobileSiteLanguage')) {
+    const mobileLabel = document.createElement('label');
+    mobileLabel.className = 'site-language-control site-language-mobile';
+    mobileLabel.setAttribute('aria-label', 'Mobile site language');
+    mobileLabel.innerHTML = '<span class="site-language-caption">Language</span><select id="mobileSiteLanguage" aria-label="Site language"><option value="tr">TR</option><option value="en">EN</option></select>';
+    mobileNav.append(mobileLabel);
+    mobileLabel.querySelector('select').addEventListener('change', e => setLanguage(e.target.value));
+  }
+  const mobileLanguageSelect = document.getElementById('mobileSiteLanguage');
+  if (mobileLanguageSelect) mobileLanguageSelect.value = current;
   if (current === 'en') { translateElement(document.head); translateElement(document.body); }
   const observer = new MutationObserver(records => {
     if (current !== 'en') return;
