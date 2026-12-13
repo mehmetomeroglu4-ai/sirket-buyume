@@ -28,9 +28,11 @@ const expectedPrivateResponse = http.expectedStatuses(200, 401, 403);
 export const options = {
   stages: [
     { duration: '20s', target: 25 },
-    { duration: '25s', target: 50 },
-    { duration: '30s', target: 100 },
-    { duration: '35s', target: 100 },
+    { duration: '20s', target: 50 },
+    { duration: '25s', target: 100 },
+    { duration: '25s', target: 150 },
+    { duration: '25s', target: 200 },
+    { duration: '60s', target: 250 },
     { duration: '20s', target: 0 },
   ],
   thresholds: {
