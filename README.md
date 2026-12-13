@@ -1,13 +1,15 @@
-# Şirket Büyüme Takibi
+# FinSözlük
 
-companiesmarketcap.com verisini (Market Cap ve Earnings) önceki yıl sonuyla karşılaştırır.
+ABD halka açık şirketlerinin finansal performansını SEC EDGAR verileriyle inceleyen; finans sözlüğü, piyasa verileri ve üye topluluğu içeren web uygulaması.
 
-## Bilgisayarda (Python)
-    python3 update_data.py
-Sonra `docs/index.html` dosyasını çift tıklayın. Ek paket gerekmez. İlk çalıştırma birkaç dakika sürer.
+## Yapı
+- `docs/`: GitHub Pages yayın alanı ve uygulama dosyaları.
+- `FinSözlük Yayınlama hazırlık/`: değiştirilmeyen tam yedek, temiz yayın adayı, test raporları ve yayın kayıtları.
+- `scripts/`: resmi piyasa verisi ve özel finansal geçmiş senkronizasyon araçları.
+- `.github/workflows/`: kontrollü veri güncelleme, test ve yayın iş akışları.
+- `supabase/`: veritabanı migration ve kurulum SQL dosyaları.
 
-## GitHub'da (otomatik, her gün)
-1. Bu klasörün içeriğini yeni bir GitHub deposuna yükleyin (`.github` klasörü dahil).
-2. Settings → Pages → Source: "Deploy from a branch", Branch: `main`, klasör: `/docs`.
-3. Actions sekmesi → "Veriyi güncelle" → Run workflow (ilk çalıştırma). Sonra her gün 08:00'de kendiliğinden güncellenir.
-4. Sayfa: https://KULLANICI.github.io/DEPO/
+Eski CompaniesMarketCap/Market Cap & Earnings uygulaması emekliye ayrılmıştır; kaynak dosyaları yedekte tutulur, aktif uygulama akışında kullanılmaz.
+
+## Yayın ilkesi
+Canlıya aktarım yalnızca temiz yayın adayı doğrulandıktan, veri yolları ve SEO adresleri kontrol edildikten, kullanıcı akışları test edildikten ve geri dönüş noktası kaydedildikten sonra yapılır.
