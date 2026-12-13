@@ -1,6 +1,8 @@
 import http from 'k6/http';
 import { check, sleep } from 'k6';
+import { Counter } from 'k6/metrics';
 
+const statusCodes = new Counter('http_status_codes');
 const base = (__ENV.BASE_URL || 'https://mehmetomeroglu4-ai.github.io/sirket-buyume').replace(/\/$/, '');
 const pages = [
   '/index.html',
@@ -34,6 +36,10 @@ export default function () {
     timeout: '15s',
     redirects: 5,
   });
+  statusCodes.add(1, { status: String(response.status), page: path });
+  if ((response.status < 200 || response.status >= 400) && __ITER === 0 && __VU <= 18) {
+    console.error(`HTTP ${response.status} for ${path}; body preview: ${String(response.body || '').slice(0, 180).replace(/\\s+/g, ' ')}`);
+  }
   check(response, {
     'HTTP status is successful': (r) => r.status >= 200 && r.status < 400,
     'response has content': (r) => r.body && r.body.length > 0,
