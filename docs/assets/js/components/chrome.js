@@ -1,6 +1,6 @@
 import { showToast } from './toast.js';
 import { getTheme, toggleTheme, favCount, getFavs } from '../core/store.js';
-import { getUser, getClient, onUser, signOut, openAuthModal, username, initials } from '../core/auth.js?v=20261214-favqueue1';
+import { getUser, getClient, onUser, signOut, openAuthModal, username, initials } from '../core/auth.js?v=20261214-bootfix1';
 
 let closeAllSuggestions = () => {};
 
