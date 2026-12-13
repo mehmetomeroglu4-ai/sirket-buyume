@@ -1,6 +1,6 @@
-import { getClient, ready } from '../core/auth.js?v=20261213-favs1';
+import { getClient, ready } from '../core/auth.js?v=20261213-favs2';
 import { esc } from '../core/format.js';
-import { getSiteSettings } from '../core/site-settings.js?v=20261213-favs1';
+import { getSiteSettings } from '../core/site-settings.js?v=20261213-favs2';
 
 function safeUrl(value) {
   try { const u = new URL(value, location.href); return ['http:','https:'].includes(u.protocol) ? u.href : ''; }
