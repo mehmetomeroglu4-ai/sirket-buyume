@@ -278,7 +278,23 @@ Object.assign(WORDS, {
   'Yönetim Paneli — finsozluk':'Admin Panel — finsozluk',
 });
 
+Object.assign(WORDS, {
+  'ABD halka açık şirketlerinin net kârı, geliri ve serbest nakit akışı — SEC EDGAR\'dan, tek ekranda.':'Net income, revenue, and free cash flow for U.S. public companies — from SEC EDGAR, all in one place.',
+  'Tek tek şirketlerin ötesinde tablonun genişliği: kârlılık, büyüme, nakit üretimi ve marjlar.':'Beyond individual companies: breadth of profitability, growth, cash generation, and margins.',
+  'Kâr eden şirketlerin oranı, yükselişin ne kadar geniş bir tabana yayıldığını gösterir.':'The share of profitable companies shows how broadly gains are distributed.',
+  'Şirketler ve veri sağlayıcılar bazı metrikleri farklı yöntemlerle hesaplayabilir.':'Companies and data providers may calculate some metrics using different methods.',
+  'Son güncelleme ·':'Last updated ·','Son 12 ay · tüm şirketler':'Last 12 months · all companies',
+  'Yıllık net kâr değişimi':'Annual net income change','Listelenen şirket':'Listed companies',
+  'SEC kaydı tarandı':'SEC filings scanned','Toplam net kâr':'Total net income',
+  'Veri güncel':'Data up to date','Kâr edenler':'Profitable','Zarar edenler':'Loss-making',
+  'FCF pozitif':'Positive FCF','Genel bakış':'Overview','Çeyreklik':'Quarterly',
+  'Sonuç bulunamadı':'No results found','Arama veya filtreyi değiştirerek tekrar deneyin.':'Try changing your search or filters.',
+  '1–10 /':'1–10 of','Gelir büyümesi':'Revenue growth','12 ay':'12 months',
+  'Bilgi':'Note','Bilgi:':'Note:'
+});
+
 const NORMALIZED = new Map(Object.entries(WORDS).map(([tr,en]) => [tr.trim().toLocaleLowerCase('tr-TR'), en]));
+const PREFIXES = [...NORMALIZED.entries()].filter(([key]) => key.length >= 4).sort((a,b) => b[0].length - a[0].length);
 const ATTRS = ['placeholder','title','aria-label'];
 let current = 'tr';
 function translateTextNode(node) {
@@ -286,8 +302,15 @@ function translateTextNode(node) {
   const parent = node.parentElement;
   if (!parent || parent.closest('script,style,code,pre,textarea,input,[contenteditable="true"],[data-no-translate],[data-user-content]')) return;
   const raw = node.nodeValue, trimmed = raw.trim();
-  const translated = NORMALIZED.get(trimmed.toLocaleLowerCase('tr-TR'));
-  if (translated) node.nodeValue = raw.replace(trimmed, translated);
+  const lower = trimmed.toLocaleLowerCase('tr-TR');
+  const translated = NORMALIZED.get(lower);
+  if (translated) {
+    node.nodeValue = raw.replace(trimmed, translated);
+    return;
+  }
+  // Translate known interface prefixes while preserving dates, counts and other dynamic values.
+  const prefix = PREFIXES.find(([key]) => lower.startsWith(key) && /^\s/.test(trimmed.slice(key.length, key.length + 1)));
+  if (prefix) node.nodeValue = raw.replace(trimmed, prefix[1] + trimmed.slice(prefix[0].length));
 }
 function translateElement(root=document) {
   if (current !== 'en') return;
@@ -339,6 +362,8 @@ export function initI18n() {
     tools.append(label);
     label.querySelector('select').addEventListener('change', e => setLanguage(e.target.value));
   }
+  const languageSelect = document.getElementById('siteLanguage');
+  if (languageSelect) languageSelect.value = current;
   if (current === 'en') { translateElement(document.head); translateElement(document.body); }
   const observer = new MutationObserver(records => {
     if (current !== 'en') return;
