@@ -247,6 +247,7 @@ Object.assign(WORDS, {
   'FinSözlük hakkında':'About FinSözlük','Veri kaynakları ve finansal göstergeler':'Data sources and financial metrics',
   'FinSözlük ile şirket finansallarını nasıl inceleyebilirsiniz?':'How to analyze company financials with FinSözlük',
   'FinSözlük, ABD’de halka açık şirketlerin finansal performansını SEC EDGAR bildirimlerinden derlenen verilerle karşılaştırmanıza yardımcı olur.':'FinSözlük helps you compare the financial performance of U.S.-listed companies using data compiled from SEC EDGAR filings.',
+  'FinSözlük, ABD\'de halka açık şirketlerin finansal performansını SEC EDGAR bildirimlerinden derlenen verilerle karşılaştırmanıza yardımcı olur.':'FinSözlük helps you compare the financial performance of U.S.-listed companies using data compiled from SEC EDGAR filings.',
   'Finansal tutarlar ABD doları (USD) cinsinden gösterilir.':'Financial amounts are shown in U.S. dollars (USD).',
   'Şirketlerin mali yıl takvimleri farklı olabileceğinden, karşılaştırma yaparken her göstergenin dönem sonu tarihini de kontrol edin.':'Companies may have different fiscal calendars, so check each metric’s period-end date when comparing them.',
   'Son 12 aylık finansal sonuçlar':'Last twelve months financial results',
@@ -264,6 +265,15 @@ Object.assign(WORDS, {
   'Yatırım kararı vermeden önce şirketlerin resmî raporlarını inceleyin.':'Review companies’ official reports before making investment decisions.',
   'Bu sayfadaki bilgiler yatırım tavsiyesi değildir.':'The information on this page is not investment advice.',
   'Veriler SEC EDGAR’dan alınır, hatalar olabilir.':'Data is sourced from SEC EDGAR and may contain errors.'
+  'FinSözlük — Şirketler · Finansal veri terminali':'FinSözlük — Companies · Financial Data Terminal',
+  'FinSözlük — Döviz, altın ve emtia piyasaları':'FinSözlük — Currency, Gold and Commodity Markets',
+  'FinSözlük — 93 finans terimi, formüller ve açıklamalar':'FinSözlük — 93 Financial Terms, Formulas and Explanations',
+  'finsozluk — Topluluk':'finsozluk — Community',
+  'Gönderi — finsozluk Topluluk':'Post — finsozluk Community',
+  'Üye Profili — finsozluk':'Member Profile — finsozluk',
+  'Moderasyon — finsozluk':'Moderation — finsozluk',
+  'Finansal Geçmiş | finsozluk':'Financial History | finsozluk',
+  'Yönetim Paneli — finsozluk':'Admin Panel — finsozluk',
 });
 
 const NORMALIZED = new Map(Object.entries(WORDS).map(([tr,en]) => [tr.trim().toLocaleLowerCase('tr-TR'), en]));
@@ -303,6 +313,7 @@ function setLanguage(lang) {
   if (select) select.value = current;
   if (current === 'tr') location.reload();
   else {
+    translateElement(document.head);
     translateElement(document.body);
     window.dispatchEvent(new CustomEvent('fsz:language', {detail:{lang:current}}));
   }
@@ -326,7 +337,7 @@ export function initI18n() {
     tools.append(label);
     label.querySelector('select').addEventListener('change', e => setLanguage(e.target.value));
   }
-  if (current === 'en') translateElement(document.body);
+  if (current === 'en') { translateElement(document.head); translateElement(document.body); }
   const observer = new MutationObserver(records => {
     if (current !== 'en') return;
     for (const record of records) {
@@ -337,6 +348,7 @@ export function initI18n() {
       });
     }
   });
+  observer.observe(document.head, {subtree:true,childList:true,characterData:true});
   observer.observe(document.body, {subtree:true,childList:true,characterData:true});
   return {setLanguage};
 }
