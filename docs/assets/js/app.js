@@ -1,19 +1,8 @@
-import { initAuth } from './core/auth.js?v=20261214-favqueue1';
-import { mountChrome } from './components/chrome.js?v=20261213-ticker3';
+import { initAuth, ready, getUser } from './core/auth.js?v=20261214-bootfix1';
+import { mountChrome } from './components/chrome.js?v=20261214-bootfix1';
 import { mountToast } from './components/toast.js';
-import { mountDrawer } from './components/drawer.js?v=20261213-favs1';
-import { initCompaniesPage } from './pages/companies.js?v=20261213-favs1';
-import { initMarketsPage } from './pages/markets.js';
-import { initGlossaryPage } from './pages/glossary.js?v=20261213-authfix2';
-import { initTermPage } from './pages/term.js';
-import { initCommunityPage, initCommunityPreview } from './pages/community.js?v=20261213-usercontent1';
-import { initPostPage } from './pages/post.js?v=20261213-usercontent1';
-import { initProfilePage } from './pages/profile.js?v=20261213-usercontent1';
-import { initModerationPage } from './pages/moderation.js?v=20261213-authfix2';
-import { initAdminPage } from './pages/admin.js?v=20261214-mobilelang1';
-import { initPublicBanners } from './components/banners.js?v=20261213-mobile-infeed1';
-import { mountDailyTerm } from './components/daily-term.js?v=20261213-1';
-import { ready, getUser } from './core/auth.js?v=20261214-favqueue1';
+import { mountDrawer } from './components/drawer.js?v=20261214-bootfix1';
+import { mountDailyTerm } from './components/daily-term.js?v=20261214-bootfix1';
 import { getSiteSettings } from './core/site-settings.js?v=20261213-authfix2';
 import { initI18n } from './core/i18n.js?v=20261214-mobilelang1';
 
@@ -25,33 +14,55 @@ const i18n = initI18n();
 mountToast();
 mountDrawer();
 
-const pages = {
-  companies: initCompaniesPage,
-  markets: initMarketsPage,
-  glossary: initGlossaryPage,
-  term: initTermPage,
-  community: initCommunityPage,
-  post: initPostPage,
-  profile: initProfilePage,
-  moderation: initModerationPage,
-  admin: initAdminPage
+// Public content must not wait for Supabase/CDN authentication to finish.
+if (page === 'companies') mountDailyTerm();
+
+const pageLoaders = {
+  companies: async () => (await import('./pages/companies.js?v=20261214-bootfix1')).initCompaniesPage(),
+  markets: async () => (await import('./pages/markets.js')).initMarketsPage(),
+  glossary: async () => (await import('./pages/glossary.js?v=20261213-authfix2')).initGlossaryPage(),
+  term: async () => (await import('./pages/term.js')).initTermPage(),
+  community: async () => (await import('./pages/community.js?v=20261213-usercontent1')).initCommunityPage(),
+  post: async () => (await import('./pages/post.js?v=20261213-usercontent1')).initPostPage(),
+  profile: async () => (await import('./pages/profile.js?v=20261213-usercontent1')).initProfilePage(),
+  moderation: async () => (await import('./pages/moderation.js?v=20261213-authfix2')).initModerationPage(),
+  admin: async () => (await import('./pages/admin.js?v=20261214-mobilelang1')).initAdminPage()
 };
 
-async function startApp() {
-  await ready;
-  const settings = await getSiteSettings();
-  try { if (!localStorage.getItem('finsozluk_lang') && settings.default_language === 'en') i18n.setLanguage('en'); } catch {}
-  const user = getUser();
-  const privileged = ['admin', 'super_admin'].includes(user?.app_metadata?.role);
-  if (settings.maintenance_mode && !privileged) {
-    document.body.innerHTML = `<main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg,#f5f7fb);color:var(--text,#182230)"><section style="max-width:620px;text-align:center;background:var(--panel,#fff);padding:40px;border:1px solid var(--line,#e5e7eb);border-radius:20px"><h1 style="margin:0 0 12px">${String(settings.site_name || 'FinSözlük').replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]))}</h1><p style="font-size:18px;line-height:1.7">${String(settings.maintenance_message || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</p></section></main>`;
-    return;
-  }
-  initPublicBanners();
-  if (pages[page]) pages[page]();
-  if (page === 'companies') {
-    initCommunityPreview();
-    mountDailyTerm();
+async function mountPage() {
+  try {
+    if (pageLoaders[page]) await pageLoaders[page]();
+    if (page === 'companies') {
+      const community = await import('./pages/community.js?v=20261213-usercontent1');
+      community.initCommunityPreview();
+    }
+  } catch (error) {
+    console.error('Sayfa modülü başlatılamadı:', error);
+    const status = document.getElementById('status');
+    if (status) status.textContent = 'Sayfa verileri yüklenemedi. Lütfen sayfayı yenileyin.';
   }
 }
-startApp();
+
+async function startServices() {
+  try {
+    await ready;
+    const settings = await getSiteSettings();
+    try {
+      if (!localStorage.getItem('finsozluk_lang') && settings.default_language === 'en') i18n.setLanguage('en');
+    } catch {}
+    const user = getUser();
+    const privileged = ['admin', 'super_admin'].includes(user?.app_metadata?.role);
+    if (settings.maintenance_mode && !privileged) {
+      document.body.innerHTML = `<main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg,#f5f7fb);color:var(--text,#182230)"><section style="max-width:620px;text-align:center;background:var(--panel,#fff);padding:40px;border:1px solid var(--line,#e5e7eb);border-radius:20px"><h1 style="margin:0 0 12px">${String(settings.site_name || 'FinSözlük').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</h1><p style="font-size:18px;line-height:1.7">${String(settings.maintenance_message || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</p></section></main>`;
+      return;
+    }
+    const { initPublicBanners } = await import('./components/banners.js?v=20261213-mobile-infeed1');
+    initPublicBanners();
+  } catch (error) {
+    // Public pages remain usable even if optional settings or banners fail.
+    console.warn('İsteğe bağlı site servisleri başlatılamadı:', error);
+  }
+}
+
+mountPage();
+startServices();

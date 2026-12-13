@@ -1,4 +1,3 @@
-import { BY_TICKER } from '../data/rows.js';
 import { TERM_IDS } from '../data/terms.js';
 import {
   $,
@@ -205,7 +204,12 @@ export function openCompanyDrawer(row) {
   openShell('Şirket profili');
 }
 
-export function openCompanyByTicker(ticker) {
-  const row = BY_TICKER[ticker];
-  if (row) openCompanyDrawer(row);
+export async function openCompanyByTicker(ticker) {
+  try {
+    const { BY_TICKER } = await import('../data/rows.js?v=20261214-bootfix1');
+    const row = BY_TICKER[ticker];
+    if (row) openCompanyDrawer(row);
+  } catch (error) {
+    console.warn('Şirket profili verisi yüklenemedi:', error);
+  }
 }
