@@ -169,7 +169,7 @@ export function initCommunityPage() {
   document.getElementById('newPostBtn')?.addEventListener('click', () => openNewTopic(load));
   ready.then(() => {
     const u = getUser();
-    if (u?.app_metadata?.role === 'moderator') {
+    if (['admin','super_admin','moderator'].includes(u?.app_metadata?.role)) {
       const actions = document.querySelector('.head-actions');
       if (actions && !document.getElementById('moderationLink')) {
         const link = document.createElement('a');
