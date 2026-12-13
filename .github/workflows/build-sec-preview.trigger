@@ -8,3 +8,5 @@ SEC SIC metadata, financial-sector FCF exclusion, dashboard counters and empty-s
 SEC predecessor CIK continuity fix for Exxon Mobil and consistent growth-transition labels; rebuild again after current run.
 
 Publish the verified SEC build to the main FinSozluk homepage. Root-path deployment enabled.
+
+Production deployment retry: legacy updater retired; publish SEC-only FinSozluk at docs root. 2026-12-13.
