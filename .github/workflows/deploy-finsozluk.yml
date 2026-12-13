@@ -85,8 +85,8 @@ jobs:
           for js_path in staging.rglob("*.js"):
               text = js_path.read_text(encoding="utf-8", errors="replace")
               text = re.sub(
-                  r"((?:\\.\\.?/)+(?:core/)?auth\\.js\\?v=)[^'\"\\s]+",
-                  r"\\g<1>20261214-bootfix1",
+                  r"((?:\.\.?/)+(?:core/)?auth\.js\?v=)[^'\"\s]+",
+                  r"\g<1>20261214-bootfix1",
                   text
               )
               js_path.write_text(text, encoding="utf-8")
