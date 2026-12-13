@@ -6,16 +6,16 @@ import { initCompaniesPage } from './pages/companies.js?v=20261213-favs1';
 import { initMarketsPage } from './pages/markets.js';
 import { initGlossaryPage } from './pages/glossary.js?v=20261213-authfix2';
 import { initTermPage } from './pages/term.js';
-import { initCommunityPage, initCommunityPreview } from './pages/community.js?v=20261213-authfix2';
-import { initPostPage } from './pages/post.js?v=20261213-authfix2';
+import { initCommunityPage, initCommunityPreview } from './pages/community.js?v=20261213-usercontent1';
+import { initPostPage } from './pages/post.js?v=20261213-usercontent1';
 import { initProfilePage } from './pages/profile.js?v=20261213-authfix2';
 import { initModerationPage } from './pages/moderation.js?v=20261213-authfix2';
 import { initAdminPage } from './pages/admin.js?v=20261213-authfix2';
-import { initPublicBanners } from './components/banners.js?v=20261213-mobile-infeed';
+import { initPublicBanners } from './components/banners.js?v=20261213-mobilefeed2';
 import { mountDailyTerm } from './components/daily-term.js?v=20261213-1';
 import { ready, getUser } from './core/auth.js?v=20261213-authfix1';
 import { getSiteSettings } from './core/site-settings.js?v=20261213-authfix2';
-import { initI18n } from './core/i18n.js?v=20261213-i18n1';
+import { initI18n } from './core/i18n.js?v=20261213-i18n2';
 
 const page = document.body.dataset.page;
 
