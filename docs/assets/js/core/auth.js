@@ -3,7 +3,7 @@
  * CDN'den yüklenemezse site üyeliksiz çalışmaya devam eder.
  */
 import { ROWS } from '../data/rows.js';
-import { getFavs, mergeFavs } from './store.js';
+import { getFavs, replaceFavs, clearFavs } from './store.js';
 import { esc } from './format.js';
 import { showToast } from '../components/toast.js';
 import { getSiteSettings } from './site-settings.js?v=20261212-6';
@@ -32,8 +32,16 @@ export function onUser(cb) {
 }
 
 function setUser(u) {
-  const changed = (u && u.id) !== (user && user.id);
-  user = u || null;
+  const nextUser = u || null;
+  const changed = (nextUser && nextUser.id) !== (user && user.id);
+  if (changed) {
+    user = nextUser;
+    // Önceki hesabın favorilerini yeni hesaba taşımadan belleği temizle.
+    prevFavs = new Set();
+    clearFavs();
+  } else {
+    user = nextUser;
+  }
   listeners.forEach(cb => cb(user));
   if (changed && user) syncFavs();
 }
@@ -95,41 +103,63 @@ export async function signOut() {
   showToast('Çıkış yapıldı.');
 }
 
-/* ---------- favoriler: bu tarayıcıda (ticker) + hesapta (cik) ---------- */
+/* ---------- favoriler: her hesap için Supabase tek kaynak ---------- */
 
 const byCik = Object.fromEntries(ROWS.map(r => [r.cik, r.ticker]));
 const byTicker = Object.fromEntries(ROWS.map(r => [r.ticker, r.cik]));
 let prevFavs = getFavs();
 
 async function syncFavs() {
-  if (!client || !user) return;
+  const syncingUser = user;
+  if (!client || !syncingUser) return;
   try {
-    const { data, error } = await client.from('favorites').select('cik');
+    const { data, error } = await client
+      .from('favorites')
+      .select('cik')
+      .eq('user_id', syncingUser.id);
     if (error) throw error;
-    const serverCiks = new Set((data || []).map(x => x.cik));
-    const missing = [...getFavs()].map(t => byTicker[t]).filter(c => c && !serverCiks.has(c));
-    if (missing.length) {
-      const { error: e2 } = await client.from('favorites').upsert(missing.map(cik => ({ user_id: user.id, cik })));
-      if (e2) throw e2;
-    }
-    mergeFavs([...serverCiks].map(c => byCik[c]).filter(Boolean));
-    prevFavs = getFavs();
+    // İstek sürerken hesap değiştiyse eski yanıtı ekrana uygulama.
+    if (!user || user.id !== syncingUser.id) return;
+    const accountFavs = (data || []).map(x => byCik[x.cik]).filter(Boolean);
+    prevFavs = new Set(accountFavs);
+    replaceFavs(accountFavs);
   } catch (e) {
-    console.warn('favori senkronu başarısız', e);
+    console.warn('Hesap favorileri yüklenemedi; başka hesaptan yerel favori kullanılmadı.', e);
   }
 }
 
 window.addEventListener('fsz:favs', async ev => {
-  const now = ev.detail;
+  const now = new Set(ev.detail);
   const added = [...now].filter(t => !prevFavs.has(t));
   const removed = [...prevFavs].filter(t => !now.has(t));
   prevFavs = new Set(now);
-  if (!client || !user) return;
+  const activeUser = user;
+  if (!client || !activeUser) return;
   try {
-    for (const t of added) if (byTicker[t]) await client.from('favorites').upsert({ user_id: user.id, cik: byTicker[t] });
-    for (const t of removed) if (byTicker[t]) await client.from('favorites').delete().eq('user_id', user.id).eq('cik', byTicker[t]);
+    for (const t of added) {
+      if (!user || user.id !== activeUser.id) return;
+      if (byTicker[t]) {
+        const { error } = await client.from('favorites').upsert(
+          { user_id: activeUser.id, cik: byTicker[t] },
+          { onConflict: 'user_id,cik' }
+        );
+        if (error) throw error;
+      }
+    }
+    for (const t of removed) {
+      if (!user || user.id !== activeUser.id) return;
+      if (byTicker[t]) {
+        const { error } = await client.from('favorites')
+          .delete()
+          .eq('user_id', activeUser.id)
+          .eq('cik', byTicker[t]);
+        if (error) throw error;
+      }
+    }
   } catch (e) {
-    console.warn('favori kaydı başarısız', e);
+    console.warn('Favori değişikliği sunucuya kaydedilemedi.', e);
+    // Başarısız yazma sonrası gerçek hesap durumunu tekrar yükle.
+    if (user && user.id === activeUser.id) syncFavs();
   }
 });
 
