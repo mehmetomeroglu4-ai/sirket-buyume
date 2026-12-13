@@ -2,7 +2,7 @@
  * Canlı veri: ../data.json (SEC EDGAR derlemesi) → uygulama satırları.
  * Eski kompakt biçim (FIN_DATA) yalnızca yedek olarak desteklenir.
  */
-const DATA_URL = new URL('../../../../data.json', import.meta.url);
+const DATA_URL = new URL('../../../data.json', import.meta.url);
 
 const r1 = v => (v == null ? null : Math.round(v * 10) / 10);
 

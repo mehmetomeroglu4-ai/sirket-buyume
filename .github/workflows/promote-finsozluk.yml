@@ -41,7 +41,7 @@ jobs:
               "piyasalar/index.html", "sozluk/index.html",
               "topluluk/index.html", "admin/index.html",
               "financial-history.html", "reset-password.html",
-              "service-worker.js"
+              "service-worker.js", "data.json"
           ]
           missing = [p for p in required if not (source / p).is_file()]
           if missing:
