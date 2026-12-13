@@ -89,7 +89,7 @@ jobs:
               html = html_path.read_text(encoding="utf-8", errors="replace")
               html = re.sub(
                   r'(assets/js/app\.js\?v=)[^"]+',
-                  r'\g<1>20261214-release1',
+                  r'\g<1>20261214-release2',
                   html
               )
               html_path.write_text(html, encoding="utf-8")
@@ -140,6 +140,14 @@ jobs:
 
           print(f"VALIDATED: {len(company_pages)} company pages; {len(data['rows'])} SEC rows; {len(list(staging.rglob('*')))} entries.")
           PY
+
+      - name: Validate JavaScript syntax
+        shell: bash
+        run: |
+          find "release-candidate/FinSözlük Yayınlama hazırlık/02-temiz-yayın-adayı/site/assets/js" -type f -name '*.js' -print0 |
+          while IFS= read -r -d '' file; do
+            node --input-type=module --check < "$file"
+          done
 
       - name: Replace production Pages folder only after validation
         run: |
