@@ -162,10 +162,11 @@ export async function initPublicBanners() {
   if (!data.some(b => b.placement === 'home_top')) document.getElementById('homeBannerReserve')?.remove();
   const placements = [...new Set(data.map(b => b.placement))];
   for (const placement of placements) {
+    if (placement === 'mobile_infeed') continue;
     insertPlacementCarousel(placement, data.filter(b => b.placement === placement));
   }
-  // Yan dikey reklamlar masaüstünde aynı yerde kalır. Mobilde gizlenmek yerine
-  // tek bir yatay sponsorlu içerik akışı olarak şirket listesinin içine taşınır.
-  const sideBanners = data.filter(b => ['side_left','side_right'].includes(b.placement));
-  if (sideBanners.length) insertPlacementCarousel('mobile_infeed', sideBanners);
+  // Mobil akışta açıkça seçilen banner'lar ile masaüstü yan banner envanterini
+  // tek bir carousel'de birleştir; aynı reklamın iki kez görünmesini önle.
+  const mobileBanners = data.filter(b => ['mobile_infeed','side_left','side_right'].includes(b.placement));
+  if (mobileBanners.length) insertPlacementCarousel('mobile_infeed', mobileBanners);
 }
