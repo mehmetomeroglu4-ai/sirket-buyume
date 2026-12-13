@@ -2,7 +2,7 @@
 """Fetch dated official market observations for FinSozluk's public ticker."""
 import csv, datetime as dt, json, re, urllib.request, xml.etree.ElementTree as ET
 from pathlib import Path
-OUT=Path("docs/preview-sec/yeni/data/market-data.json")
+OUT=Path("docs/data/market-data.json")
 UA="FinSozlukMarketData/1.1 (+https://mehmetomeroglu4-ai.github.io/sirket-buyume/)"
 def get(url,timeout=22):
     req=urllib.request.Request(url,headers={"User-Agent":UA,"Accept":"*/*"})

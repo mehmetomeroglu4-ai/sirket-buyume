@@ -29,16 +29,15 @@ jobs:
         run: |
           set -euo pipefail
           snapshot="$(mktemp)"
-          cp docs/preview-sec/yeni/data/market-data.json "$snapshot"
+          cp docs/data/market-data.json "$snapshot"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for attempt in 1 2 3; do
             git fetch origin main
             git reset --hard origin/main
-            cp "$snapshot" docs/preview-sec/yeni/data/market-data.json
             mkdir -p docs/data
             cp "$snapshot" docs/data/market-data.json
-            git add docs/preview-sec/yeni/data/market-data.json docs/data/market-data.json
+            git add docs/data/market-data.json
             if git diff --cached --quiet; then
               echo "Market snapshot is already current."
               exit 0
