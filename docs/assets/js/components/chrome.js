@@ -182,6 +182,7 @@ function mountMarketTicker() {
         const delta = document.createElement('small');
         delta.className = 'market-up';
         delta.textContent = '▲';
+        delta.style.cssText = 'display:inline-block!important;color:#16a36a!important;font-size:15px!important;font-weight:900!important;line-height:1!important;opacity:1!important;visibility:visible!important;'
         delta.title = 'Önceki güncellemeye göre yükseldi';
         delta.setAttribute('aria-label', 'Önceki güncellemeye göre artış');
         link.append(delta);
@@ -189,6 +190,7 @@ function mountMarketTicker() {
         const delta = document.createElement('small');
         delta.className = 'market-down';
         delta.textContent = '▼';
+        delta.style.cssText = 'display:inline-block!important;color:#e05252!important;font-size:15px!important;font-weight:900!important;line-height:1!important;opacity:1!important;visibility:visible!important;'
         delta.title = 'Önceki güncellemeye göre düştü';
         delta.setAttribute('aria-label', 'Önceki güncellemeye göre düşüş');
         link.append(delta);
