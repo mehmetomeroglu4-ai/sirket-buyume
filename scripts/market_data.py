@@ -27,6 +27,27 @@ def xml_date(root):
         match=re.search(r"(20\d{2}-\d{2}-\d{2}|\d{2}\.\d{2}\.\d{4}|\d{2}/\d{2}/20\d{2})",value)
         if match:return match.group(1)
     return None
+def parse_tcmb_date(value):
+    for fmt in ("%d.%m.%Y","%Y-%m-%d","%d/%m/%Y"):
+        try:return dt.datetime.strptime(str(value),fmt).date()
+        except (TypeError,ValueError):pass
+    return None
+def previous_tcmb_rates(current_date):
+    # TCMB archive format: /kurlar/YYYYMM/DDMMYYYY.xml
+    for offset in range(1,11):
+        day=current_date-dt.timedelta(days=offset)
+        url="https://www.tcmb.gov.tr/kurlar/%s/%s.xml"%(day.strftime("%Y%m"),day.strftime("%d%m%Y"))
+        try:
+            root=ET.fromstring(get(url))
+            rates={}
+            for code in ("USD","EUR","GBP"):
+                node=root.find(".//Currency[@CurrencyCode='%s']"%code)
+                rates[code]=number(node.findtext("ForexSelling") if node is not None else None)
+            if any(v is not None for v in rates.values()):
+                return day.strftime("%d.%m.%Y"),rates
+        except Exception:
+            continue
+    return None,{}
 def main():
     try:old=json.loads(OUT.read_text(encoding="utf-8")).get("items",{})
     except Exception:old={}
@@ -39,10 +60,16 @@ def main():
     try:
         root=ET.fromstring(get("https://www.tcmb.gov.tr/kurlar/today.xml"))
         date=root.attrib.get("Tarih") or dt.date.today().isoformat()
+        current_date=parse_tcmb_date(date)
+        previous_date,previous_rates=previous_tcmb_rates(current_date) if current_date else (None,{})
         for code,label in [("USD","USD/TRY"),("EUR","EUR/TRY"),("GBP","GBP/TRY")]:
             node=root.find(".//Currency[@CurrencyCode='%s']"%code)
             value=number(node.findtext("ForexSelling") if node is not None else None)
             put(code,label,value,"TRY",date,"TCMB","https://www.tcmb.gov.tr/kurlar/today.xml",4)
+            if code in items:
+                previous_value=previous_rates.get(code)
+                items[code]["change"]=round(value-previous_value,8) if previous_value is not None else None
+                items[code]["comparison_date"]=previous_date
     except Exception as exc:print("TCMB unavailable:",exc)
     # Borsa Istanbul reference prices are TRY per kilogram; display the derived TRY/gram.
     try:
@@ -57,8 +84,13 @@ def main():
         try:
             url="https://fred.stlouisfed.org/graph/fredgraph.csv?id="+series+"&cosd="+(dt.date.today()-dt.timedelta(days=120)).isoformat()
             rows=list(csv.DictReader(get(url).decode("utf-8-sig").splitlines()))
-            found=next(((row.get("DATE") or row.get("observation_date"),number(row.get(series))) for row in reversed(rows) if number(row.get(series)) is not None),None)
-            if found:put(key,label,found[1],"USD/varil",found[0],"EIA · FRED","https://fred.stlouisfed.org/series/"+series,2)
+            observations=[(row.get("DATE") or row.get("observation_date"),number(row.get(series))) for row in rows if number(row.get(series)) is not None]
+            if observations:
+                latest=observations[-1]
+                previous=observations[-2] if len(observations)>1 else None
+                put(key,label,latest[1],"USD/varil",latest[0],"EIA · FRED","https://fred.stlouisfed.org/series/"+series,2)
+                items[key]["change"]=round(latest[1]-previous[1],8) if previous else None
+                items[key]["comparison_date"]=previous[0] if previous else None
             else:print(series+": no recent observation")
         except Exception as exc:print(series+" unavailable:",exc)
     # Preserve outages transparently: old values keep their original observation date and are marked stale.
@@ -69,17 +101,12 @@ def main():
             entry["change"]=None
             items[key]=entry
     for key,entry in items.items():
-        previous=old.get(key,{})
-        if entry.get("stale") or previous.get("value") is None:
+        # Yön yalnızca kaynağın gerçek bir önceki iş günü/gözlemiyle karşılaştırıldığında üretilir.
+        # Eski dosya anlık görüntüsü karşılaştırma kaynağı olarak kullanılmaz.
+        if entry.get("stale"):
             entry["change"]=None
-            continue
-        # Aynı piyasa gözlemi gün içinde tekrar yayımlanıyorsa günlük yönü sıfırlama.
-        # Yalnızca kaynakta yeni bir gözlem tarihi oluştuğunda yeni fark hesapla.
-        same_observation = str(entry.get("date") or "") == str(previous.get("date") or "")
-        if same_observation and previous.get("change") is not None:
-            entry["change"]=previous["change"]
         else:
-            entry["change"]=round(entry["value"]-previous["value"],8)
+            entry.setdefault("change",None)
     OUT.parent.mkdir(parents=True,exist_ok=True)
     OUT.write_text(json.dumps({"updated_at":checked,"items":items},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print("Market observations:",len(items),"fresh:",sum(not v.get("stale") for v in items.values()))
