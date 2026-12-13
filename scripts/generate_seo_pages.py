@@ -105,7 +105,7 @@ main{{max-width:900px;margin:0 auto;padding:32px 20px 64px}}a{{color:var(--accen
 h1{{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:8px 0}}.muted{{color:var(--muted)}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:28px 0}}
 .card{{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}}.card h2{{font-size:14px;color:var(--muted);margin:0 0 8px}}.value{{font-size:clamp(20px,3vw,28px);font-weight:750;overflow-wrap:anywhere}}.sub{{font-size:13px;color:var(--muted);margin-top:6px}}
 section{{margin-top:28px}}h2{{font-size:20px}}footer{{border-top:1px solid var(--line);margin-top:38px;padding-top:20px;color:var(--muted);font-size:13px}}
-</style></head><body><div class="company-language-control"></div><script type="module">import { initI18n } from "../../assets/js/core/i18n.js?v=20261213-i18n1"; initI18n();</script><main>
+</style></head><body><div class="company-language-control"></div><script type="module">import { initI18n } from "../../assets/js/core/i18n.js?v=20261213-i18n-mobile1"; initI18n();</script><main>
 <a href="../../index.html">← FinSözlük şirket terminali</a>
 <p class="eyebrow">SEC EDGAR · ABD halka açık şirketleri</p>
 <h1>{name} ({ticker})</h1>
@@ -136,7 +136,7 @@ def render_directory(rows, updated):
 <meta name="description" content="SEC EDGAR verilerine göre net kârı en yüksek ilk 500 ABD şirketinin finansal sayfaları.">
 <link rel="canonical" href="{SITE_URL}sirketler/">
 <style>body{{margin:0;background:#0b1220;color:#edf3fb;font:16px/1.6 system-ui}}main{{max-width:960px;margin:auto;padding:30px 20px}}a{{color:#55b8ff}}li{{padding:8px 0;border-bottom:1px solid #26364d}}.muted{{color:#9aabc1}}</style></head>
-<body><div class="company-language-control"></div><script type="module">import { initI18n } from "../assets/js/core/i18n.js?v=20261213-i18n1"; initI18n();</script><main><a href="../index.html">← FinSözlük</a><h1>SEC Verisine Göre Net Kârı En Yüksek 500 ABD Şirketi</h1>
+<body><div class="company-language-control"></div><script type="module">import { initI18n } from "../assets/js/core/i18n.js?v=20261213-i18n-mobile1"; initI18n();</script><main><a href="../index.html">← FinSözlük</a><h1>SEC Verisine Göre Net Kârı En Yüksek 500 ABD Şirketi</h1>
 <p class="muted">SEC EDGAR verileri · Net kâra göre azalan sıralama · Son güncelleme: {date_label(updated)}</p><ol>{''.join(links)}</ol>
 <p>Veri kaynağı SEC EDGAR'dır. Bu içerik yatırım tavsiyesi değildir; veriler hata veya gecikme içerebilir.</p></main></body></html>"""
 
