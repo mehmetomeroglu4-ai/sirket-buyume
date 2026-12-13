@@ -31,7 +31,7 @@ function renderSuggestions(){
   if(!input||!box||!authUser||!rows.length)return;
   const q=input.value.trim().toLocaleLowerCase();
   const matches=rows.map(r=>({r,rank:!q?0:r.ticker.toLocaleLowerCase().startsWith(q)?0:r.name.toLocaleLowerCase().startsWith(q)?1:label(r).toLocaleLowerCase().includes(q)?2:-1}))
-    .filter(x=>x.rank>=0).sort((a,b)=>a.rank-b.rank||a.r.name.localeCompare(b.r.name)).slice(0,12);
+    .filter(x=>x.rank>=0).sort((a,b)=>a.rank-b.rank||a.r.name.localeCompare(b.r.name));
   box.innerHTML=matches.map(({r},i)=>'<button type="button" role="option" aria-selected="'+(i===suggestionIndex)+'" data-company="'+r.historyKey.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"><strong>'+r.name.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</strong><span>'+r.ticker.replace(/[&<>"']/g,'')+'</span></button>').join('');
   box.hidden=!matches.length||(!q&&document.activeElement!==input);
   input.setAttribute('aria-expanded',String(!box.hidden));
