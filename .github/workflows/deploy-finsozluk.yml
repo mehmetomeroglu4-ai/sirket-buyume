@@ -87,8 +87,8 @@ jobs:
           for html_path in staging.rglob("*.html"):
               html = html_path.read_text(encoding="utf-8", errors="replace")
               html = re.sub(
-                  r"(assets/js/app\\.js\\?v=)[^'\\"]+",
-                  r"\\g<1>20261214-release1",
+                  r'(assets/js/app\.js\?v=)[^"]+',
+                  r'\g<1>20261214-release1',
                   html
               )
               html_path.write_text(html, encoding="utf-8")
@@ -122,7 +122,7 @@ jobs:
 
           for html_path in staging.rglob("*.html"):
               html = html_path.read_text(encoding="utf-8", errors="replace")
-              for value in re.findall(r"\\b(?:href|src)\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]", html, re.I):
+              for value in re.findall(r"""\b(?:href|src)\s*=\s*["']([^"']+)["']""", html, re.I):
                   value = value.strip()
                   if not value or value.startswith(("#", "?", "/")) or re.match(r"^(https?:|mailto:|tel:|data:|javascript:|//)", value, re.I):
                       continue
