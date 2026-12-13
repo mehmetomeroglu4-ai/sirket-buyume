@@ -37,8 +37,8 @@ export default function () {
     redirects: 5,
   });
   statusCodes.add(1, { status: String(response.status), page: path });
-  if ((response.status < 200 || response.status >= 400) && __ITER === 0 && __VU <= 18) {
-    console.error(`HTTP ${response.status} for ${path}; body preview: ${String(response.body || '').slice(0, 180).replace(/\\s+/g, ' ')}`);
+  if (response.status < 200 || response.status >= 400) {
+    console.error(`HTTP_DIAGNOSTIC status=${response.status} vu=${__VU} iteration=${__ITER} page=${path} body=${String(response.body || '').slice(0, 220).replace(/\\s+/g, ' ')}`);
   }
   check(response, {
     'HTTP status is successful': (r) => r.status >= 200 && r.status < 400,
