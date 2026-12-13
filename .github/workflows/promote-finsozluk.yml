@@ -17,19 +17,20 @@ concurrency:
 
 jobs:
   promote:
-    if: github.event_name == 'workflow_dispatch' && inputs.confirm == 'PUBLISH_FINSOZLUK'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.confirm == 'PUBLISH_FINSOZLUK'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
 
       - name: Validate and promote the clean release candidate
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re, shutil
+          import json, re, shutil
 
           root = Path(".")
           docs = root / "docs"
@@ -46,6 +47,16 @@ jobs:
           missing = [p for p in required if not (source / p).is_file()]
           if missing:
               raise SystemExit("Release candidate incomplete: " + ", ".join(missing))
+          # Validate the live SEC data dependency before touching the Pages directory.
+          data = json.loads((source / "data.json").read_text(encoding="utf-8"))
+          if len(data.get("rows", [])) < 3000:
+              raise SystemExit("SEC data row count unexpectedly low.")
+          market = json.loads((source / "data/market-data.json").read_text(encoding="utf-8"))
+          if not {"USD", "EUR", "GBP"}.issubset(set(market.get("items", {}))):
+              raise SystemExit("Official FX data is incomplete.")
+          rows_source = (source / "assets/js/data/rows.js").read_text(encoding="utf-8")
+          if "../../../data.json" not in rows_source or "../../../../data.json" in rows_source:
+              raise SystemExit("rows.js data.json path is not set for the production root.")
           company_pages = list((source / "sirket").glob("*/index.html"))
           if len(company_pages) < 400:
               raise SystemExit(f"Company page count too low: {len(company_pages)}")
@@ -75,6 +86,24 @@ jobs:
                       pass
           if leftovers:
               raise SystemExit("Preview URLs remain: " + ", ".join(leftovers[:10]))
+          # Check local HTML href/src references in staging before replacing the live site.
+          broken = []
+          for html_path in staging.rglob("*.html"):
+              html = html_path.read_text(encoding="utf-8", errors="replace")
+              for value in re.findall(r'\\b(?:href|src)\\s*=\\s*["\\']([^"\\']+)["\\']', html, re.I):
+                  value = value.strip()
+                  if not value or value.startswith("#") or value.startswith("?") or re.match(r"^(https?:|mailto:|tel:|data:|javascript:|//)", value, re.I):
+                      continue
+                  local = value.split("#", 1)[0].split("?", 1)[0]
+                  if not local:
+                      continue
+                  target = (staging / local.lstrip("/")) if local.startswith("/") else (html_path.parent / local)
+                  if target.is_dir():
+                      target = target / "index.html"
+                  if not target.exists():
+                      broken.append(f"{html_path.relative_to(staging)} -> {value}")
+          if broken:
+              raise SystemExit("Broken local HTML references: " + "; ".join(broken[:20]))
           # Keep the retirement worker so browsers with an old registration
           # remove stale caches; the candidate carries this exact file.
           if docs.exists():
