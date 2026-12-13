@@ -1,4 +1,4 @@
-import { initAuth } from './core/auth.js?v=20261213-favs1';
+import { initAuth } from './core/auth.js?v=20261213-favs2';
 import { mountChrome } from './components/chrome.js?v=20261213-favs2';
 import { mountToast } from './components/toast.js';
 import { mountDrawer } from './components/drawer.js?v=20261213-favs1';
@@ -13,8 +13,8 @@ import { initModerationPage } from './pages/moderation.js?v=20261213-1';
 import { initAdminPage } from './pages/admin.js?v=20261213-favs2';
 import { initPublicBanners } from './components/banners.js?v=20261213-1';
 import { mountDailyTerm } from './components/daily-term.js?v=20261213-1';
-import { ready, getUser } from './core/auth.js?v=20261213-favs1';
-import { getSiteSettings } from './core/site-settings.js?v=20261213-favs1';
+import { ready, getUser } from './core/auth.js?v=20261213-favs2';
+import { getSiteSettings } from './core/site-settings.js?v=20261213-favs2';
 
 const page = document.body.dataset.page;
 
