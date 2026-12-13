@@ -1,5 +1,5 @@
 import { initAuth, ready, getClient, onUser, signOut as sharedSignOut } from '../core/auth.js?v=20261214-bootfix1';
-import { getSiteSettings } from '../core/site-settings.js?v=20261212-6';
+import { getSiteSettings } from '../core/site-settings.js?v=20261214-bootfix1';
 import { mountChrome } from '../components/chrome.js?v=20261214-bootfix1';
 import { mountToast } from '../components/toast.js';
 import { mountDrawer } from '../components/drawer.js?v=20261214-bootfix1';
