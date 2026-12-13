@@ -15,7 +15,7 @@ import { initPublicBanners } from './components/banners.js?v=20261213-mobilefeed
 import { mountDailyTerm } from './components/daily-term.js?v=20261213-1';
 import { ready, getUser } from './core/auth.js?v=20261213-authfix1';
 import { getSiteSettings } from './core/site-settings.js?v=20261213-authfix2';
-import { initI18n } from './core/i18n.js?v=20261213-i18n2';
+import { initI18n } from './core/i18n.js?v=20261213-i18n3';
 
 const page = document.body.dataset.page;
 
