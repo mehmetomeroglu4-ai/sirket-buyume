@@ -17,6 +17,13 @@
 .history-page .controls label{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:12px;min-width:150px}
 .history-page input,.history-page select{font:inherit;color:var(--ink);background:var(--surface-2, var(--surface, #fff));border:1px solid var(--line);border-radius:9px;padding:10px 12px;max-width:100%}
 .history-page #company{min-width:min(280px,75vw)}
+.history-page .company-search{position:relative;width:100%}
+.history-page #companySuggestions{position:absolute;z-index:1000;top:calc(100% + 5px);left:0;right:0;max-height: min(52vh,420px);overflow-y:auto;background:var(--surface,#fff);border:1px solid var(--line);border-radius:11px;box-shadow:0 12px 30px #0002;padding:5px}
+.history-page #companySuggestions[hidden]{display:none}
+.history-page #companySuggestions button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:11px 12px;border:0;border-radius:7px;background:transparent;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.history-page #companySuggestions button:hover,.history-page #companySuggestions button[aria-selected="true"]{background:var(--surface-2,#eef2f7)}
+.history-page #companySuggestions button span{color:var(--muted);font-size:12px;font-weight:700}
+.history-page .controls label:has(.company-search){min-width:min(320px,100%)}
 .history-page .primary{background:var(--brand);color:white;border:1px solid var(--brand);border-radius:9px;padding:10px 14px;font-weight:600}
 .history-page button{cursor:pointer}
 .history-page .chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
@@ -51,7 +58,7 @@
 <form id="secureLogin"><label class="muted" for="secureEmail" id="emailLabel">E-posta</label><input id="secureEmail" type="email" autocomplete="username" required style="display:block;width:100%;margin:6px 0 12px"><label class="muted" for="securePassword" id="passwordLabel">Şifre</label><input id="securePassword" type="password" autocomplete="current-password" minlength="8" required style="display:block;width:100%;margin:6px 0 12px"><button type="button" id="googleLogin" hidden style="margin:0 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--ink);font-weight:600">Google ile giriş yap</button><p class="muted" style="margin:0 0 10px">veya e-posta ile</p><button class="primary" type="submit" id="loginButton">Giriş yap</button><button type="button" id="registerButton">Hesap oluştur</button><button type="button" id="forgotPassword" style="border:0;background:transparent;color:var(--brand);padding:8px 0">Şifremi unuttum</button><p id="authMessage" class="note" aria-live="polite"></p></form></section>
 <div id="appContent" hidden>
 <section class="panel"><div class="controls">
-<label><span id="companyLabel">Şirket ara ve ekle</span><input id="company" list="companies" placeholder="Şirket adı veya sembol"><datalist id="companies"></datalist></label>
+<label><span id="companyLabel">Şirket ara ve ekle</span><div class="company-search"><input id="company" type="search" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="companySuggestions" aria-expanded="false" placeholder="Şirket adı veya sembol"><div id="companySuggestions" role="listbox" aria-label="Şirket önerileri" hidden></div></div></label>
 <button class="primary" id="add">Karşılaştırmaya ekle</button>
 <label><span id="periodLabel">Dönem</span><select id="years"><option value="10">10 yıl</option><option value="15">15 yıl</option><option value="20" selected>20 yıl</option></select></label>
 <label><span id="metricLabel">Finansal gösterge</span><select id="metric">
