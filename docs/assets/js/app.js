@@ -21,7 +21,7 @@ const page = document.body.dataset.page;
 
 initAuth();
 mountChrome();
-initI18n();
+const i18n = initI18n();
 mountToast();
 mountDrawer();
 
@@ -40,6 +40,7 @@ const pages = {
 async function startApp() {
   await ready;
   const settings = await getSiteSettings();
+  try { if (!localStorage.getItem('finsozluk_lang') && settings.default_language === 'en') i18n.setLanguage('en'); } catch {}
   const user = getUser();
   const privileged = ['admin', 'super_admin'].includes(user?.app_metadata?.role);
   if (settings.maintenance_mode && !privileged) {
