@@ -26,7 +26,7 @@ const pageLoaders = {
   post: async () => (await import('./pages/post.js?v=20261214-bootfix1')).initPostPage(),
   profile: async () => (await import('./pages/profile.js?v=20261214-bootfix1')).initProfilePage(),
   moderation: async () => (await import('./pages/moderation.js?v=20261214-bootfix1')).initModerationPage(),
-  admin: async () => (await import('./pages/admin.js?v=20261214-bootfix1')).initAdminPage()
+  admin: async () => (await import('./pages/admin.js?v=20261214-mobile-infeed1')).initAdminPage()
 };
 
 async function mountPage() {
@@ -56,7 +56,7 @@ async function startServices() {
       document.body.innerHTML = `<main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg,#f5f7fb);color:var(--text,#182230)"><section style="max-width:620px;text-align:center;background:var(--panel,#fff);padding:40px;border:1px solid var(--line,#e5e7eb);border-radius:20px"><h1 style="margin:0 0 12px">${String(settings.site_name || 'FinSözlük').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</h1><p style="font-size:18px;line-height:1.7">${String(settings.maintenance_message || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</p></section></main>`;
       return;
     }
-    const { initPublicBanners } = await import('./components/banners.js?v=20261214-bootfix1');
+    const { initPublicBanners } = await import('./components/banners.js?v=20261214-mobile-infeed1');
     initPublicBanners();
   } catch (error) {
     // Public pages remain usable even if optional settings or banners fail.
