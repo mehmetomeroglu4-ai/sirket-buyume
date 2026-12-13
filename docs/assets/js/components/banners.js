@@ -1,4 +1,4 @@
-import { getClient, ready } from '../core/auth.js?v=20261213-favs2';
+import { getClient, ready } from '../core/auth.js?v=20261213-authfix1';
 import { esc } from '../core/format.js';
 import { getSiteSettings } from '../core/site-settings.js?v=20261213-favs2';
 
