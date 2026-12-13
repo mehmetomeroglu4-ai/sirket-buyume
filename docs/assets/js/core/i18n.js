@@ -82,6 +82,8 @@ const WORDS = {
   'Güvenlik nedeniyle bu alan yalnızca yöneticilere açıktır.':'For security reasons, this area is available to administrators only.',
   'Önceki reklam':'Previous ad','Sonraki reklam':'Next ad','Reklam alanını kapat':'Close ad placement',
   'Reklam':'Advertisement','Reklam alanı':'Ad placement','Sponsorlu içerik':'Sponsored content',
+  'Mobil akış içi sponsorlu kart':'Mobile in-feed sponsored card',
+  'Mobil akış içi sponsorlu kart yalnızca 900 px ve altındaki ekranlarda görünür. Masaüstünde sol/sağ dikey banner yerleşimlerini kullanın.':'Mobile in-feed sponsored cards appear only on screens 900 px wide or narrower. Use left/right vertical banner placements on desktop.',
   'Arama önerileri':'Search suggestions','Arama sonuçları':'Search results','Tümü göster':'Show all',
   'Veri kapsamı':'Data coverage','Listelenen şirket':'Listed companies','SEC kaydı tarandı':'SEC filings scanned',
   'Son 12 ay · tüm şirketler':'Last 12 months · all companies','Yıllık net kâr değişimi':'Annual net income change',
