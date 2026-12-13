@@ -3,7 +3,7 @@ import { getSiteSettings } from '../core/site-settings.js?v=20261212-6';
 import { mountChrome } from '../components/chrome.js';
 import { mountToast } from '../components/toast.js';
 import { mountDrawer } from '../components/drawer.js';
-import { initI18n } from '../core/i18n.js?v=20261213-i18n1';
+import { initI18n } from '../core/i18n.js?v=20261213-i18n-mobile1';
 
 'use strict';
 const $=s=>document.querySelector(s), colors=['#2563eb','#dc6b25','#169b62','#9b59b6'];
