@@ -174,30 +174,29 @@ function mountMarketTicker() {
       const value = document.createElement('strong');
       value.textContent = fmt(item.value, item.digits || 2) + (item.unit === 'TRY/gr' ? ' ₺' : item.unit === 'USD/varil' ? ' $' : '');
       link.append(label, value);
+      // Kurun yanında yalnızca yön sembolü göster: artış yeşil, düşüş kırmızı.
+      // Değişim yoksa veya karşılaştırma verisi bulunmuyorsa gereksiz ok/değer basma.
+      const change = Number(item.change);
+      const hasComparison = item.change !== null && item.change !== undefined && Number.isFinite(change);
+      if (hasComparison && change > 0) {
+        const delta = document.createElement('small');
+        delta.className = 'market-up';
+        delta.textContent = '▲';
+        delta.title = 'Önceki güncellemeye göre yükseldi';
+        delta.setAttribute('aria-label', 'Önceki güncellemeye göre artış');
+        link.append(delta);
+      } else if (hasComparison && change < 0) {
+        const delta = document.createElement('small');
+        delta.className = 'market-down';
+        delta.textContent = '▼';
+        delta.title = 'Önceki güncellemeye göre düştü';
+        delta.setAttribute('aria-label', 'Önceki güncellemeye göre düşüş');
+        link.append(delta);
+      }
       const date = document.createElement('small');
       date.className = item.stale ? 'market-date market-stale' : 'market-date';
       date.textContent = (item.stale ? 'ESKİ · ' : '') + String(item.date || '');
       link.append(date);
-      const delta = document.createElement('small');
-      const hasComparison = item.change !== null && item.change !== undefined && Number.isFinite(Number(item.change));
-      if (!hasComparison) {
-        delta.className = 'market-flat';
-        delta.textContent = '—';
-        delta.title = 'Önceki güncellemeyle karşılaştırma bulunmuyor';
-      } else if (Number(item.change) > 0) {
-        delta.className = 'market-up';
-        delta.textContent = '▲ +' + fmt(Number(item.change), item.digits || 2);
-        delta.title = 'Önceki güncellemeye göre yükseldi';
-      } else if (Number(item.change) < 0) {
-        delta.className = 'market-down';
-        delta.textContent = '▼ ' + fmt(Number(item.change), item.digits || 2);
-        delta.title = 'Önceki güncellemeye göre düştü';
-      } else {
-        delta.className = 'market-flat';
-        delta.textContent = '→ 0,00';
-        delta.title = 'Önceki güncellemeye göre değişmedi';
-      }
-      link.append(delta);
       items.append(link);
     });
     if (!entries.length) {
