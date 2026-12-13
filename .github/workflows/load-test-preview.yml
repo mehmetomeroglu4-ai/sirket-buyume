@@ -1,25 +1,32 @@
-name: Preview static-site load test
+name: FinSozluk manual load test
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "scripts/loadtest-preview.js"
-      - ".github/workflows/load-test-preview.yml"
+    inputs:
+      confirm:
+        description: "Type RUN_LOAD_TEST to send staged traffic to the live FinSozluk site"
+        required: true
+        default: "NO"
+        type: string
 
 permissions:
   contents: read
 
+concurrency:
+  group: finsozluk-load-test
+  cancel-in-progress: false
+
 jobs:
   k6-load-test:
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'RUN_LOAD_TEST'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Run staged k6 load test against preview only
+      - name: Run staged load test against FinSozluk
         uses: grafana/k6-action@v0.3.1
         with:
           filename: scripts/loadtest-preview.js
         env:
-          BASE_URL: https://mehmetomeroglu4-ai.github.io/sirket-buyume/preview-sec/yeni
+          BASE_URL: https://mehmetomeroglu4-ai.github.io/sirket-buyume
