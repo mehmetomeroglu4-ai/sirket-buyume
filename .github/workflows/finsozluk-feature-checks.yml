@@ -28,6 +28,11 @@ jobs:
           node --input-type=module --check < docs/assets/js/app.js
           node --input-type=module --check < docs/assets/js/pages/financial-history.js
           node --input-type=module --check < docs/assets/js/reset-password.js
+          node --input-type=module --check < 'FinSözlük Yayınlama hazırlık/02-temiz-yayın-adayı/site/assets/js/core/i18n.js'
+          node --input-type=module --check < 'FinSözlük Yayınlama hazırlık/02-temiz-yayın-adayı/site/assets/js/components/banners.js'
+          node --input-type=module --check < 'FinSözlük Yayınlama hazırlık/02-temiz-yayın-adayı/site/assets/js/app.js'
+          node --input-type=module --check < 'FinSözlük Yayınlama hazırlık/02-temiz-yayın-adayı/site/assets/js/pages/financial-history.js'
+          node --input-type=module --check < 'FinSözlük Yayınlama hazırlık/02-temiz-yayın-adayı/site/assets/js/reset-password.js'
       - name: Test SEO page generator from its source branch
         run: |
           git fetch origin feature/seo-static-company-pages
