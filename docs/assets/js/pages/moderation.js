@@ -1,4 +1,4 @@
-import { getClient, getUser, ready, onUser, openAuthModal } from '../core/auth.js?v=20261214-bootfix1';
+import { getClient, getUser, ready, onUser, openAuthModal } from '../core/auth.js?v=20261214-authready1';
 import { esc } from '../core/format.js';
 
 export function initModerationPage() {
