@@ -1,4 +1,4 @@
-import { initAuth, getClient, ready } from './core/auth.js?v=20261214-bootfix1';
+import { initAuth, getClient, ready } from './core/auth.js?v=20261214-authready1';
 import { initI18n } from './core/i18n.js?v=20261214-mobilelang1';
 
 initI18n();
