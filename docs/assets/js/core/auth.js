@@ -233,6 +233,7 @@ export function openAuthModal(mode = 'login') {
           const email = authForm.elements.email.value.trim();
           if (!email) { authMsg.textContent = 'Önce e-posta adresini yaz.'; authForm.elements.email.focus(); return; }
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { authMsg.textContent = 'Geçerli bir e-posta adresi yaz.'; authForm.elements.email.focus(); return; }
+          await ready;
           if (!client) { authMsg.textContent = 'Üyelik servisine ulaşılamadı. Sayfayı yenileyip tekrar dene.'; return; }
           forgotBtn.disabled = true;
           authMsg.textContent = 'Bağlantı gönderiliyor…';
@@ -271,6 +272,7 @@ export function openAuthModal(mode = 'login') {
         m.querySelector('#fszGoogleAuth').onclick = async () => {
           const googleBtn = m.querySelector('#fszGoogleAuth');
           const msg = m.querySelector('#fszAuthMsg');
+          await ready;
           if (!client) { msg.textContent = 'Üyelik servisine ulaşılamadı. Sayfayı yenileyip tekrar dene.'; return; }
           googleBtn.disabled = true;
           msg.textContent = 'Google hesabına yönlendiriliyorsun…';
@@ -293,6 +295,7 @@ export function openAuthModal(mode = 'login') {
           e.preventDefault();
           const f = e.target, msg = m.querySelector('#fszAuthMsg'), btn = f.querySelector('button[type=submit]');
           const v = Object.fromEntries(new FormData(f));
+          await ready;
           if (!client) { msg.textContent = 'Üyelik servisine ulaşılamadı. Sayfayı yenileyip tekrar dene.'; return; }
           btn.disabled = true; msg.textContent = 'Bekleyin…';
           try {
