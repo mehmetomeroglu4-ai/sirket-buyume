@@ -79,8 +79,8 @@ html[data-theme=dark]{--bg:#0a0f17;--surface:#101722;--surface-2:#0c121b;--ink:#
 <footer class="foot"><div><b>finsozluk</b> · SEC EDGAR verileri ve finansal eğitim</div><div class="foot-links"><a href="../index.html">Şirket tablosu</a><a href="../index.html?tab=quarterly">Çeyreklik tablo</a><a href="../topluluk/index.html">Topluluk</a><a href="https://creativecommons.org/licenses/by/4.0/deed.tr" target="_blank" rel="license noopener">Özgün içerikler: CC BY 4.0</a><span>· SEC ve üçüncü taraf içerikler hariçtir</span><span>Yatırım tavsiyesi değildir</span></div></footer>
 
 <script type="module">
-import { getClient, ready } from '../assets/js/core/auth.js?v=20261214-authready2';
-await ready;
+import { getClient, initAuth } from '../assets/js/core/auth.js?v=20261214-authready2';
+await initAuth();
 // t(kategori, Türkçe ad, İngilizce ad, kısaltma, tanım, formül, nasıl yorumlanır, ilişkili terimler[])
 const T=(c,tr,en,ab,d,f,r,rel)=>({c,tr,en,ab,d,f,r,rel:rel||[]});
 const CATS=["Piyasa ve hisse","Değerleme","Gelir tablosu","Marjlar","Bilanço","Nakit akışı","Getiri ve verimlilik","Sermaye dağıtımı","Büyüme ve dönemler","Standartlar ve kurumlar"];
@@ -207,7 +207,7 @@ try {
       categoryIndex = CATS.length - 1;
     }
     const item = T(categoryIndex, term.name, '', term.abbreviation || '', term.description || '', term.formula || '', '', []);
-    item.id = 'managed-' + term.id;
+    item.id = 1000000000 + Number(term.id);
     item.cat = CATS[categoryIndex];
     D.push(item);
   }
@@ -258,11 +258,9 @@ render();
 if(location.hash.startsWith('#t')){const id=+location.hash.slice(2);if(!isNaN(id))openTerm(id)}
 </script>
 <script type="module">
-import { initAuth } from '../assets/js/core/auth.js?v=20261214-authready2';
 import { mountChrome } from '../assets/js/components/chrome.js?v=20261214-authunify3';
 import { initI18n } from '../assets/js/core/i18n.js?v=20261214-mobilelang2';
-// Önce ortak başlığı oluştur; dil seçicisi daha sonra aynı başlık araçlarına eklenir.
-initAuth();
+// Supabase istemcisi ilk modülde başlatıldı; burada yalnızca ortak başlık ve dili kur.
 mountChrome();
 initI18n();
 </script>
