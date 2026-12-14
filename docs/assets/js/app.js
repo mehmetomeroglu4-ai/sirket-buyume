@@ -1,5 +1,5 @@
 import { initAuth, ready, getUser } from './core/auth.js?v=20261214-authready1';
-import { mountChrome } from './components/chrome.js?v=20261214-dailyterm2';
+import { mountChrome } from './components/chrome.js?v=20261214-authunify2';
 import { mountToast } from './components/toast.js';
 import { mountDrawer } from './components/drawer.js?v=20261214-dailyterm2';
 import { mountDailyTerm } from './components/daily-term.js?v=20261214-dailyterm2';
@@ -22,18 +22,18 @@ const pageLoaders = {
   markets: async () => (await import('./pages/markets.js')).initMarketsPage(),
   glossary: async () => (await import('./pages/glossary.js?v=20261214-dailyterm2')).initGlossaryPage(),
   term: async () => (await import('./pages/term.js')).initTermPage(),
-  community: async () => (await import('./pages/community.js?v=20261214-dailyterm2')).initCommunityPage(),
-  post: async () => (await import('./pages/post.js?v=20261214-dailyterm2')).initPostPage(),
-  profile: async () => (await import('./pages/profile.js?v=20261214-dailyterm2')).initProfilePage(),
-  moderation: async () => (await import('./pages/moderation.js?v=20261214-dailyterm2')).initModerationPage(),
-  admin: async () => (await import('./pages/admin.js?v=20261214-authready1')).initAdminPage()
+  community: async () => (await import('./pages/community.js?v=20261214-authunify2')).initCommunityPage(),
+  post: async () => (await import('./pages/post.js?v=20261214-authunify2')).initPostPage(),
+  profile: async () => (await import('./pages/profile.js?v=20261214-authunify2')).initProfilePage(),
+  moderation: async () => (await import('./pages/moderation.js?v=20261214-authunify2')).initModerationPage(),
+  admin: async () => (await import('./pages/admin.js?v=20261214-authunify2')).initAdminPage()
 };
 
 async function mountPage() {
   try {
     if (pageLoaders[page]) await pageLoaders[page]();
     if (page === 'companies') {
-      const community = await import('./pages/community.js?v=20261214-dailyterm2');
+      const community = await import('./pages/community.js?v=20261214-authunify2');
       community.initCommunityPreview();
     }
   } catch (error) {
