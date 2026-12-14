@@ -3,7 +3,7 @@ import { mountChrome } from './components/chrome.js?v=20261214-authunify2';
 import { mountToast } from './components/toast.js';
 import { mountDrawer } from './components/drawer.js?v=20261214-dailyterm2';
 import { mountDailyTerm } from './components/daily-term.js?v=20261214-dailyterm2';
-import { getSiteSettings } from './core/site-settings.js?v=20261214-dailyterm2';
+import { getSiteSettings } from './core/site-settings.js?v=20261214-bannerfix1';
 import { initI18n } from './core/i18n.js?v=20261214-mobilelang1';
 
 const page = document.body.dataset.page;
