@@ -20,27 +20,27 @@ html[data-theme=dark]{--bg:#0a0f17;--surface:#101722;--surface-2:#0c121b;--ink:#
 @media(max-width:560px){.brand>span{font-size:17px}.page-head{align-items:flex-start;flex-direction:column}.title-row h1{font-size:25px}.head-actions{width:100%}.head-actions .btn{flex:1}.rail{grid-template-columns:1fr}.shell{padding:18px 14px 34px}.foot{padding:16px 14px 24px}.foot-links{gap:9px}.live{font-size:8px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 </style>
+<link rel="stylesheet" href="../assets/css/main.css?v=20261214-glossaryheader1">
+<style>
+/* Keep global search available in the compact glossary header on phones. */
+@media(max-width:760px){
+  .header-tools .search-host{display:block;width:clamp(76px,23vw,112px)}
+  .header-tools .search-mini{display:flex;width:100%;height:36px;padding:0 7px;gap:5px}
+  .header-tools .search-mini input{font-size:10px}
+  .header-tools .search-mini kbd{display:none}
+  .header-inner{gap:8px!important;padding-left:12px!important;padding-right:12px!important}
+}
+</style>
+
 </head>
-<body>
-<header class="site-header"><div class="header-inner">
-<a class="brand" href="../index.html" aria-label="FinSözlük ana sayfa"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3f7bff"/><stop offset="1" stop-color="#1b3fae"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="18" fill="url(#lgBlue)"/><path d="M20 12h24a9 9 0 0 1 9 9v12a9 9 0 0 1-9 9H32l-8 8 1.5-8H20a9 9 0 0 1-9-9V21a9 9 0 0 1 9-9z" fill="#fff"/><rect x="19" y="27" width="5" height="8" rx="2.5" fill="#2457d6"/><rect x="27" y="23" width="5" height="12" rx="2.5" fill="#2457d6"/><rect x="35" y="19" width="5" height="16" rx="2.5" fill="#0a7d3c"/></svg><span><span class="fin">fin</span>sozluk</span></a>
-<nav class="main-nav" aria-label="Ana menü"><a href="../piyasalar/index.html">Piyasalar</a><a href="../index.html">Şirket tablosu</a><a class="active" href="index.html" aria-current="page">Sözlük</a><a href="../topluluk/index.html">Topluluk</a><a href="../financial-history.html">Finansal Geçmiş</a></nav>
-<div class="header-tools"><button class="icon-btn" id="themeBtn" type="button" aria-label="Temayı değiştir" title="Temayı değiştir"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l-1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button class="mobile-menu-btn" id="menuBtn" type="button" aria-label="Menüyü aç" aria-controls="mobileNav" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
-<nav class="mobile-nav" id="mobileNav" aria-label="Mobil menü" hidden><a href="../piyasalar/index.html">Piyasalar</a><a href="../index.html">Şirket tablosu</a><a class="active" href="index.html" aria-current="page">Sözlük</a><a href="../topluluk/index.html">Topluluk</a><a href="../financial-history.html">Finansal Geçmiş</a><a href="../index.html?tab=quarterly">Çeyreklik tablo</a></nav>
-</div></header>
-<main class="shell" id="top">
+<body data-page="glossary-standalone" data-base="../">
+<div data-site-header></div><main class="shell" id="top">
 <div class="page-head"><div><div class="crumb">Veri terminali <span>/</span> Sözlük</div><div class="title-row"><h1>Finans Sözlüğü</h1><span class="live"><i></i>93 terim · 10 kategori</span></div><p class="lede">Şirket finansallarını okurken karşılaşacağın temel kavramlar. Terimleri Türkçe veya İngilizce adlarıyla ara; formülleri, yorumları ve ilişkili kavramları incele.</p></div><div class="head-actions"><a class="btn" href="../index.html">Şirket tablosu ↗</a><a class="btn" href="../index.html?tab=quarterly">Çeyreklik tablo ↗</a><a class="btn primary" href="../topluluk/index.html">Topluluk ↗</a></div></div>
 <div class="gloss-layout"><section aria-label="Terimler"><div class="gloss-tools"><input type="search" id="q" placeholder="Terim, kısaltma veya İngilizce karşılığı ara (ör. FCF, free cash flow)" autocomplete="off" aria-label="Sözlükte ara"><div class="chips" id="chips" role="group" aria-label="Kategoriler"></div></div><div class="gloss-head"><h2>Tüm terimler</h2><div class="count" id="count"></div></div><div class="az" id="az" aria-label="Alfabetik gezinme"></div><div id="list" aria-live="polite"></div><div class="note">Bu sayfa eğitim amaçlıdır; yatırım tavsiyesi değildir. Tanımlar genel kabul gören biçimleri özetler. Şirketler ve veri sağlayıcılar bazı metrikleri farklı yöntemlerle hesaplayabilir. Karşılaştırma yaparken kullanılan tanımı, dönemi ve kaynağı kontrol et.</div></section>
 <aside class="rail" aria-label="Sözlük bağlantıları"><section class="rail-card"><h2>Günün terimi</h2><p id="today"></p></section><section class="rail-card"><h3>Sözlükten tabloya</h3><p>Bir terimi öğrendikten sonra şirketlerin finansal sonuçlarını aynı ölçütlerle karşılaştır.</p><div class="rail-links"><a href="../index.html">Şirket tablosu <span>↗</span></a><a href="../index.html?tab=quarterly">Çeyreklik tablo <span>↗</span></a><a href="../topluluk/index.html">Topluluk <span>↗</span></a></div></section><section class="rail-card"><h3>Doğrudan terim bağlantısı</h3><p>Her terimin kendi bağlantısı vardır. Örneğin <a href="#t53" onclick="openTerm(53);return false">#t53 Serbest Nakit Akışı</a> bağlantısını paylaşabilirsin.</p></section></aside></div>
 </main>
 <footer class="foot"><div><b>finsozluk</b> · SEC EDGAR verileri ve finansal eğitim</div><div class="foot-links"><a href="../index.html">Şirket tablosu</a><a href="../index.html?tab=quarterly">Çeyreklik tablo</a><a href="../topluluk/index.html">Topluluk</a><a href="https://creativecommons.org/licenses/by/4.0/deed.tr" target="_blank" rel="license noopener">Özgün içerikler: CC BY 4.0</a><span>· SEC ve üçüncü taraf içerikler hariçtir</span><span>Yatırım tavsiyesi değildir</span></div></footer>
-<script>
-const themeBtn=document.getElementById('themeBtn');
-themeBtn.addEventListener('click',()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=next;try{localStorage.setItem('finsozluk_theme',next)}catch(e){}});
-const menuBtn=document.getElementById('menuBtn'),mobileNav=document.getElementById('mobileNav');
-menuBtn.addEventListener('click',()=>{const open=menuBtn.getAttribute('aria-expanded')!=='true';menuBtn.setAttribute('aria-expanded',String(open));menuBtn.setAttribute('aria-label',open?'Menüyü kapat':'Menüyü aç');mobileNav.hidden=!open;});
-document.addEventListener('click',e=>{if(!mobileNav.hidden&&!mobileNav.contains(e.target)&&!menuBtn.contains(e.target)){mobileNav.hidden=true;menuBtn.setAttribute('aria-expanded','false');menuBtn.setAttribute('aria-label','Menüyü aç')}});
-</script>
+
 <script>
 // t(kategori, Türkçe ad, İngilizce ad, kısaltma, tanım, formül, nasıl yorumlanır, ilişkili terimler[])
 const T=(c,tr,en,ab,d,f,r,rel)=>({c,tr,en,ab,d,f,r,rel:rel||[]});
@@ -193,6 +193,12 @@ render();
 if(location.hash.startsWith('#t')){const id=+location.hash.slice(2);if(!isNaN(id))openTerm(id)}
 </script>
 <script type="module">import { initI18n } from '../assets/js/core/i18n.js?v=20261214-mobilelang1'; initI18n();</script>
+<script type="module">
+import { initAuth } from '../assets/js/core/auth.js?v=20261214-authready1';
+import { mountChrome } from '../assets/js/components/chrome.js?v=20261214-authunify2';
+initAuth();
+mountChrome();
+</script>
 <script type="module">import { mountCookieConsent } from '../assets/js/components/cookie-consent.js?v=20261214-consent1'; mountCookieConsent();</script>
 </body>
 </html>
