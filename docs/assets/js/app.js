@@ -1,9 +1,9 @@
-import { initAuth, ready, getUser } from './core/auth.js?v=20261214-bootfix1';
-import { mountChrome } from './components/chrome.js?v=20261214-bootfix1';
+import { initAuth, ready, getUser } from './core/auth.js?v=20261214-dailyterm2';
+import { mountChrome } from './components/chrome.js?v=20261214-dailyterm2';
 import { mountToast } from './components/toast.js';
-import { mountDrawer } from './components/drawer.js?v=20261214-bootfix1';
-import { mountDailyTerm } from './components/daily-term.js?v=20261214-bootfix1';
-import { getSiteSettings } from './core/site-settings.js?v=20261214-bootfix1';
+import { mountDrawer } from './components/drawer.js?v=20261214-dailyterm2';
+import { mountDailyTerm } from './components/daily-term.js?v=20261214-dailyterm2';
+import { getSiteSettings } from './core/site-settings.js?v=20261214-dailyterm2';
 import { initI18n } from './core/i18n.js?v=20261214-mobilelang1';
 
 const page = document.body.dataset.page;
@@ -18,14 +18,14 @@ mountDrawer();
 if (page === 'companies') mountDailyTerm();
 
 const pageLoaders = {
-  companies: async () => (await import('./pages/companies.js?v=20261214-bootfix1')).initCompaniesPage(),
+  companies: async () => (await import('./pages/companies.js?v=20261214-dailyterm2')).initCompaniesPage(),
   markets: async () => (await import('./pages/markets.js')).initMarketsPage(),
-  glossary: async () => (await import('./pages/glossary.js?v=20261214-bootfix1')).initGlossaryPage(),
+  glossary: async () => (await import('./pages/glossary.js?v=20261214-dailyterm2')).initGlossaryPage(),
   term: async () => (await import('./pages/term.js')).initTermPage(),
-  community: async () => (await import('./pages/community.js?v=20261214-bootfix1')).initCommunityPage(),
-  post: async () => (await import('./pages/post.js?v=20261214-bootfix1')).initPostPage(),
-  profile: async () => (await import('./pages/profile.js?v=20261214-bootfix1')).initProfilePage(),
-  moderation: async () => (await import('./pages/moderation.js?v=20261214-bootfix1')).initModerationPage(),
+  community: async () => (await import('./pages/community.js?v=20261214-dailyterm2')).initCommunityPage(),
+  post: async () => (await import('./pages/post.js?v=20261214-dailyterm2')).initPostPage(),
+  profile: async () => (await import('./pages/profile.js?v=20261214-dailyterm2')).initProfilePage(),
+  moderation: async () => (await import('./pages/moderation.js?v=20261214-dailyterm2')).initModerationPage(),
   admin: async () => (await import('./pages/admin.js?v=20261214-mobile-infeed2')).initAdminPage()
 };
 
@@ -33,7 +33,7 @@ async function mountPage() {
   try {
     if (pageLoaders[page]) await pageLoaders[page]();
     if (page === 'companies') {
-      const community = await import('./pages/community.js?v=20261214-bootfix1');
+      const community = await import('./pages/community.js?v=20261214-dailyterm2');
       community.initCommunityPreview();
     }
   } catch (error) {
