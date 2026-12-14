@@ -30,6 +30,43 @@ html[data-theme=dark]{--bg:#0a0f17;--surface:#101722;--surface-2:#0c121b;--ink:#
   .header-tools .search-mini kbd{display:none}
   .header-inner{gap:8px!important;padding-left:12px!important;padding-right:12px!important}
 }
+/* Glossary header: keep global search and account controls visible on desktop and mobile. */
+.header-inner{width:100%;max-width:1320px}
+.header-tools{display:flex!important;align-items:center;flex:0 0 auto;min-width:0;gap:8px}
+.header-tools .search-host{display:block!important;flex:0 1 190px;width:190px;min-width:120px}
+.header-tools .search-mini{display:flex!important;width:100%;min-width:0}
+.header-tools .account{display:block!important;flex:0 0 auto}
+.header-tools #accountBtn{display:grid!important;visibility:visible!important;opacity:1!important}
+.header-tools #themeBtn{display:grid!important;flex:0 0 auto}
+.site-language-control{display:flex!important;flex:0 0 auto;margin-left:0!important}
+@media(max-width:1100px){
+  .header-inner{gap:10px!important;padding-left:14px!important;padding-right:14px!important}
+  .main-nav{gap:0!important}
+  .main-nav a{padding-left:6px!important;padding-right:6px!important}
+  .header-tools{gap:5px!important}
+  .header-tools .search-host{width:150px;flex-basis:150px;min-width:105px}
+}
+@media(max-width:860px){
+  .main-nav{display:none!important}
+  .mobile-menu-btn{display:flex!important}
+  .header-tools .search-host{display:block!important;width:clamp(92px,22vw,150px);flex:0 1 clamp(92px,22vw,150px);min-width:82px}
+  .header-tools .search-mini{display:flex!important;height:36px;padding:0 7px;gap:5px}
+  .header-tools .search-mini input{display:block!important;min-width:0;font-size:10px}
+  .header-tools .search-mini kbd{display:none!important}
+  .header-tools .account{display:block!important}
+  .header-tools #accountBtn{display:grid!important}
+  .header-inner{gap:7px!important;padding-left:10px!important;padding-right:10px!important}
+  .header-tools{gap:4px!important}
+}
+@media(max-width:430px){
+  .brand .word{font-size:15px!important}
+  .brand{gap:5px!important}
+  .header-tools .search-host{width:88px;flex-basis:88px;min-width:76px}
+  .header-tools .search-mini{padding:0 5px}
+  .header-tools .search-mini input{font-size:9px}
+  .header-tools #themeBtn{width:30px;height:32px}
+  .header-tools .site-language-control select{min-width:42px;padding:0 4px}
+}
 </style>
 
 </head>
@@ -192,12 +229,14 @@ $('q').addEventListener('input',e=>{q=e.target.value;render()});
 render();
 if(location.hash.startsWith('#t')){const id=+location.hash.slice(2);if(!isNaN(id))openTerm(id)}
 </script>
-<script type="module">import { initI18n } from '../assets/js/core/i18n.js?v=20261214-mobilelang1'; initI18n();</script>
 <script type="module">
 import { initAuth } from '../assets/js/core/auth.js?v=20261214-authready1';
-import { mountChrome } from '../assets/js/components/chrome.js?v=20261214-authunify2';
+import { mountChrome } from '../assets/js/components/chrome.js?v=20261214-authunify3';
+import { initI18n } from '../assets/js/core/i18n.js?v=20261214-mobilelang2';
+// Önce ortak başlığı oluştur; dil seçicisi daha sonra aynı başlık araçlarına eklenir.
 initAuth();
 mountChrome();
+initI18n();
 </script>
 <script type="module">import { mountCookieConsent } from '../assets/js/components/cookie-consent.js?v=20261214-consent1'; mountCookieConsent();</script>
 </body>
