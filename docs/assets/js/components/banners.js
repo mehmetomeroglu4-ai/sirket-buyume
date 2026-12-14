@@ -1,4 +1,4 @@
-import { getClient, ready } from '../core/auth.js?v=20261214-authready1';
+import { getClient, ready } from '../core/auth.js?v=20261214-authready2';
 import { esc } from '../core/format.js';
 
 function safeUrl(value) {
