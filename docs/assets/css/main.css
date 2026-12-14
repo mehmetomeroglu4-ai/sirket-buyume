@@ -1402,3 +1402,39 @@
   .public-banner-side_left,.public-banner-side_right{display:none!important;visibility:hidden!important;}
   body.has-side-banner-left,body.has-side-banner-right{padding-left:0!important;padding-right:0!important;}
 }
+
+
+/* Larger fixed bottom banner: improve image visibility without changing top banner sizing. */
+.public-banner-slot-site_bottom{
+  height:148px!important;
+  padding:8px 42px 8px 8px!important;
+}
+.public-banner-slot-site_bottom .public-banner-carousel-viewport,
+.public-banner-slot-site_bottom .public-banner-carousel-track,
+.public-banner-slot-site_bottom .public-banner-carousel-slide,
+.public-banner-slot-site_bottom .public-banner,
+.public-banner-slot-site_bottom .public-banner-media{
+  height:100%!important;
+}
+.public-banner-slot-site_bottom .public-banner{
+  margin:0!important;
+  border:0!important;
+  border-radius:8px!important;
+}
+.public-banner-slot-site_bottom .public-banner-media img{
+  display:block;
+  width:100%!important;
+  height:100%!important;
+  max-height:none!important;
+  object-fit:contain!important;
+}
+@media(max-width:900px){
+  .public-banner-slot-site_bottom{height:124px!important}
+}
+@media(max-width:760px){
+  .public-banner-slot-site_bottom{
+    height:104px!important;
+    width:calc(100vw - 12px)!important;
+    padding:6px 34px 6px 6px!important;
+  }
+}
