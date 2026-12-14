@@ -107,17 +107,136 @@ T(9,"SPK","Sermaye Piyasası Kurulu","SPK","Türkiye'de sermaye piyasasını dü
 T(9,"Bağımsız Denetim","Independent Audit","","Finansal tabloların bağımsız denetçi tarafından denetlenmesi ve denetçinin bu tablolar hakkında görüş bildirmesidir.","—","Olumlu görüş yaygındır. Şartlı görüş, olumsuz görüş veya görüş bildirmekten kaçınma önemli uyarılardır; denetçi raporunun gerekçesi ve süreklilik değerlendirmesi de okunmalıdır.",["10-K"])
 ].map((x,i)=>{x.id=i;x.cat=CATS[x.c];return x});
 
-export function mountDailyTerm() {
-  const card = document.getElementById('dailyTermCard');
-  if (!card || !D.length) return;
-  const day = Math.floor(Date.now() / 864e5);
-  const term = D[day % D.length];
+// Gün değişimi Türkiye saatine (Europe/Istanbul) göre hesaplanır.
+const EN_DESC = {
+  "Market Capitalization":"The total market value of a company's outstanding shares.",
+  "Shares Outstanding":"The total number of shares currently held by all shareholders.",
+  "Free Float":"The portion of a company's shares available for public trading.",
+  "Beta":"A measure of a stock's volatility relative to the overall market.",
+  "Index":"A basket of securities used to track the performance of a market or segment.",
+  "Enterprise Value":"A measure of a company's total operating value, including debt and subtracting cash.",
+  "Price-to-Earnings":"The share price relative to the company's earnings per share.",
+  "Forward P/E":"The share price relative to forecast earnings per share.",
+  "Price/Earnings-to-Growth":"The P/E ratio adjusted for the expected earnings growth rate.",
+  "Price-to-Sales":"A company's market value relative to its annual revenue.",
+  "Price-to-Book":"A company's market value relative to its shareholders' equity.",
+  "EV/EBITDA":"Enterprise value divided by earnings before interest, taxes, depreciation and amortization.",
+  "EV/Sales":"Enterprise value divided by revenue.",
+  "Earnings Yield":"The inverse of the P/E ratio, expressed as earnings relative to share price.",
+  "FCF Yield":"Free cash flow expressed as a percentage of market capitalization.",
+  "Earnings Per Share":"The portion of a company's net income attributable to each share.",
+  "Diluted EPS":"Earnings per share assuming potentially dilutive securities become shares.",
+  "Book Value Per Share":"Shareholders' equity attributable to each outstanding share.",
+  "Revenue / Sales":"The total income a company earns from selling goods and services.",
+  "Cost of Revenue / COGS":"The direct costs associated with producing goods or delivering services.",
+  "Gross Profit":"Revenue remaining after subtracting the cost of revenue.",
+  "Operating Expenses":"Costs of running the business, such as research, sales and administration.",
+  "Research & Development":"Spending on developing new products, services and technologies.",
+  "Selling, General & Administrative":"Sales, marketing, payroll and general administrative expenses.",
+  "EBITDA":"Earnings before interest, taxes, depreciation and amortization.",
+  "Operating Income / EBIT":"Profit from core operations before interest and income taxes.",
+  "Depreciation & Amortization":"The allocation of long-lived asset costs over their useful lives.",
+  "Interest Expense":"The cost a company incurs for borrowing money.",
+  "Pre-Tax Income":"A company's profit after expenses and interest but before income taxes.",
+  "Effective Tax Rate":"Income tax expense as a share of pre-tax income.",
+  "Net Income":"The profit remaining after all expenses, interest and taxes.",
+  "One-Time Items":"Non-recurring gains or losses that can distort reported earnings.",
+  "Gross Margin":"The percentage of revenue remaining after direct production costs.",
+  "Operating Margin":"Operating income expressed as a percentage of revenue.",
+  "EBITDA Margin":"EBITDA expressed as a percentage of revenue.",
+  "Net Profit Margin":"The percentage of revenue that remains as net income.",
+  "FCF Margin":"Free cash flow expressed as a percentage of revenue.",
+  "Assets":"Resources controlled by a company that are expected to provide economic benefits.",
+  "Current Assets":"Assets expected to be converted into cash within one year.",
+  "Liabilities":"A company's debts and other obligations to third parties.",
+  "Shareholders' Equity":"The residual value of assets after subtracting liabilities.",
+  "Cash & Equivalents":"Cash and highly liquid short-term investments.",
+  "Net Debt":"Total debt minus cash and cash equivalents.",
+  "Debt-to-Equity":"Total debt relative to shareholders' equity.",
+  "Net Debt / EBITDA":"Net debt relative to EBITDA, a broad measure of leverage.",
+  "Current Ratio":"Current assets divided by current liabilities.",
+  "Quick Ratio":"Liquid current assets relative to current liabilities, excluding inventory.",
+  "Interest Coverage":"Operating income divided by interest expense.",
+  "Goodwill":"The premium paid in an acquisition above the fair value of identifiable net assets.",
+  "Working Capital":"Current assets minus current liabilities.",
+  "Deferred Revenue":"Amounts billed or collected for goods and services not yet delivered.",
+  "Operating Cash Flow":"Cash generated by a company's core business operations.",
+  "Capital Expenditures":"Cash spent on long-lived assets such as facilities, equipment and technology.",
+  "Free Cash Flow":"Cash generated from operations after capital expenditures.",
+  "Cash Conversion":"A measure of how effectively accounting profit turns into operating cash flow.",
+  "Stock-Based Compensation":"Employee compensation paid in shares, restricted stock or stock options.",
+  "Return on Equity":"Net income relative to average shareholders' equity.",
+  "Return on Assets":"Net income relative to average total assets.",
+  "Return on Invested Capital":"After-tax operating profit relative to the capital invested in the business.",
+  "Asset Turnover":"Revenue generated for each unit of average assets.",
+  "DuPont Analysis":"A breakdown of return on equity into margin, asset turnover and leverage.",
+  "Dividend":"A distribution of company earnings or cash to shareholders.",
+  "Dividend Yield":"Annual dividends per share relative to the share price.",
+  "Payout Ratio":"The share of net income distributed to shareholders as dividends.",
+  "Share Buyback":"A company's purchase of its own shares from the market.",
+  "Dilution":"The reduction in existing shareholders' ownership percentage when new shares are issued.",
+  "Total Shareholder Return":"The total return from share-price changes and dividends over a period.",
+  "Year-over-Year":"A comparison of a period with the same period one year earlier.",
+  "Quarter-over-Quarter":"A comparison of one quarter with the immediately preceding quarter.",
+  "Compound Annual Growth Rate":"The annualized rate at which a value grows over multiple years.",
+  "Trailing Twelve Months":"The total results for the most recent twelve-month period.",
+  "Most Recent Quarter":"The latest reported three-month financial period.",
+  "Fiscal Year":"A company's twelve-month accounting and reporting period.",
+  "Base Effect":"A change in the comparison baseline that can make growth rates appear unusually high or low.",
+  "Organic Growth":"Growth generated by existing operations, excluding acquisitions and disposals.",
+  "Guidance":"Management's outlook for future financial or operating performance.",
+  "Consensus Estimate":"The average or combined forecast from analysts covering a company.",
+  "Earnings Surprise":"The difference between reported earnings and analyst expectations.",
+  "Rule of 40":"A software-company benchmark combining revenue growth and profit margin.",
+  "Earnings Season":"The period when public companies report quarterly or annual results.",
+  "Generally Accepted Accounting Principles":"The accounting standards used for financial reporting in the United States.",
+  "Non-GAAP":"A financial measure adjusted to exclude or reclassify items under a company's chosen definition.",
+  "Adjusted Earnings":"Reported earnings modified to exclude selected items considered non-recurring or non-core.",
+  "International Financial Reporting Standards":"International accounting standards used in many countries.",
+  "U.S. Securities and Exchange Commission":"The U.S. federal agency that oversees securities markets and public-company disclosures.",
+  "Annual Report (Form 10-K)":"A public company's comprehensive annual filing with the SEC.",
+  "Quarterly Report (Form 10-Q)":"A public company's periodic quarterly filing with the SEC.",
+  "Current Report (Form 8-K)":"An SEC filing used to disclose significant events between periodic reports.",
+  "Form 20-F":"The annual report form generally used by foreign private issuers listed in the United States.",
+  "eXtensible Business Reporting Language":"A structured data format used to make business and financial reports machine-readable.",
+  "Kamuyu Aydınlatma Platformu":"Turkey's public disclosure platform for companies and capital-market announcements.",
+  "Sermaye Piyasası Kurulu":"Turkey's Capital Markets Board, which regulates the country's capital markets.",
+  "Independent Audit":"An independent examination of financial statements and related disclosures."
+};
+function istanbulDayKey() {
+  const parts = new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+  const v = Object.fromEntries(parts.map(p => [p.type,p.value]));
+  return v.year + '-' + v.month + '-' + v.day;
+}
+function currentLanguage() {
+  return document.documentElement.dataset.language === 'en' || document.documentElement.lang === 'en' ? 'en' : 'tr';
+}
+function renderDailyTerm(card, dayKey) {
+  const day = Math.floor(Date.parse(dayKey + 'T00:00:00Z') / 864e5);
+  const term = D[((day % D.length) + D.length) % D.length];
+  const en = currentLanguage() === 'en';
   card.href = 'sozluk/index.html#t' + term.id;
   const name = card.querySelector('#dailyTermName');
   const desc = card.querySelector('#dailyTermDesc');
   const formula = card.querySelector('#dailyTermFormula');
-  if (name) name.textContent = term.tr;
-  if (desc) desc.textContent = term.d;
-  if (formula) formula.textContent = term.f;
-  card.setAttribute('aria-label', 'Günün terimi: ' + term.tr + '. Sözlükte oku.');
+  const title = en ? term.en : term.tr;
+  if (name) name.textContent = title || term.tr;
+  if (desc) desc.textContent = en ? (EN_DESC[term.en] || 'A financial concept used to analyze company performance and financial statements.') : term.d;
+  if (formula) formula.textContent = en ? 'See the glossary entry for the definition and calculation.' : term.f;
+  card.setAttribute('aria-label', (en ? 'Term of the day: ' : 'Günün terimi: ') + title + (en ? '. Read in the glossary.' : '. Sözlükte oku.'));
+}
+export function mountDailyTerm() {
+  const card = document.getElementById('dailyTermCard');
+  if (!card || !D.length) return;
+  let dayKey = istanbulDayKey();
+  renderDailyTerm(card, dayKey);
+  window.addEventListener('fsz:language', () => renderDailyTerm(card, dayKey));
+  // Sayfa gece yarısı açık kalırsa da yeni terimi otomatik göster.
+  window.setInterval(() => {
+    const nextDay = istanbulDayKey();
+    if (nextDay !== dayKey) {
+      dayKey = nextDay;
+      renderDailyTerm(card, dayKey);
+    }
+  }, 30000);
 }
