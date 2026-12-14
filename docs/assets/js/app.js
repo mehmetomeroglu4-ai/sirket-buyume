@@ -5,12 +5,14 @@ import { mountDrawer } from './components/drawer.js?v=20261214-dailyterm2';
 import { mountDailyTerm } from './components/daily-term.js?v=20261214-dailyterm2';
 import { getSiteSettings } from './core/site-settings.js?v=20261214-bannerfix1';
 import { initI18n } from './core/i18n.js?v=20261214-mobilelang1';
+import { mountCookieConsent } from './components/cookie-consent.js?v=20261214-consent1';
 
 const page = document.body.dataset.page;
 
 initAuth();
 mountChrome();
 const i18n = initI18n();
+mountCookieConsent();
 mountToast();
 mountDrawer();
 
