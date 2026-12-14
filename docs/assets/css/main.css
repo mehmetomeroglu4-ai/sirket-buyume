@@ -1438,3 +1438,13 @@
     padding:6px 34px 6px 6px!important;
   }
 }
+
+/* Give the fixed bottom banner a little more horizontal room. */
+.public-banner-slot-site_bottom{
+  width:min(1120px,calc(100vw - 24px))!important;
+}
+@media(max-width:760px){
+  .public-banner-slot-site_bottom{
+    width:calc(100vw - 8px)!important;
+  }
+}
