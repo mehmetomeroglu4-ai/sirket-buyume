@@ -191,5 +191,5 @@ export function mountCookieConsent() {
   setLanguage();
   if (!consent) open(false);
   else close();
-  window.addEventListener('finsozluk:languagechange', setLanguage);
+  window.addEventListener('fsz:language', setLanguage);
 }
