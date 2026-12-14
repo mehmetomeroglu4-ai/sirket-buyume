@@ -28,7 +28,7 @@ const pageLoaders = {
   post: async () => (await import('./pages/post.js?v=20261214-authunify2')).initPostPage(),
   profile: async () => (await import('./pages/profile.js?v=20261214-authunify2')).initProfilePage(),
   moderation: async () => (await import('./pages/moderation.js?v=20261214-authunify2')).initModerationPage(),
-  admin: async () => (await import('./pages/admin.js?v=20261214-authunify2')).initAdminPage()
+  admin: async () => (await import('./pages/admin.js?v=20261214-authready2')).initAdminPage()
 };
 
 async function mountPage() {
