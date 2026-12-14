@@ -1,4 +1,4 @@
-import { getClient, getUser, ready, onUser, openAuthModal } from '../core/auth.js?v=20261214-dailyterm2';
+import { getClient, getUser, ready, onUser, openAuthModal } from '../core/auth.js?v=20261214-authready1';
 import { esc } from '../core/format.js';
 
 const isAdmin = u => ['admin','super_admin'].includes(u?.app_metadata?.role);
