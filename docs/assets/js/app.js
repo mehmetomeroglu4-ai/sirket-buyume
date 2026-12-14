@@ -1,4 +1,4 @@
-import { initAuth, ready, getUser } from './core/auth.js?v=20261214-dailyterm2';
+import { initAuth, ready, getUser } from './core/auth.js?v=20261214-authready1';
 import { mountChrome } from './components/chrome.js?v=20261214-dailyterm2';
 import { mountToast } from './components/toast.js';
 import { mountDrawer } from './components/drawer.js?v=20261214-dailyterm2';
@@ -26,7 +26,7 @@ const pageLoaders = {
   post: async () => (await import('./pages/post.js?v=20261214-dailyterm2')).initPostPage(),
   profile: async () => (await import('./pages/profile.js?v=20261214-dailyterm2')).initProfilePage(),
   moderation: async () => (await import('./pages/moderation.js?v=20261214-dailyterm2')).initModerationPage(),
-  admin: async () => (await import('./pages/admin.js?v=20261214-mobile-infeed2')).initAdminPage()
+  admin: async () => (await import('./pages/admin.js?v=20261214-authready1')).initAdminPage()
 };
 
 async function mountPage() {
