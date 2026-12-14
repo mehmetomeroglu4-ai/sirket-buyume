@@ -1,6 +1,5 @@
 import { getClient, ready } from '../core/auth.js?v=20261214-authready1';
 import { esc } from '../core/format.js';
-import { getSiteSettings } from '../core/site-settings.js?v=20261213-authfix2';
 
 function safeUrl(value) {
   try { const u = new URL(value, location.href); return ['http:','https:'].includes(u.protocol) ? u.href : ''; }
@@ -146,9 +145,17 @@ export async function initPublicBanners() {
   await ready;
   const client = getClient();
   if (!client) return;
-  const settings = await getSiteSettings();
-  if (settings.announcements_enabled) await insertAnnouncements(client);
-  if (!settings.banner_ads_enabled) { document.getElementById('homeBannerReserve')?.remove(); return; }
+  // Bannerları site ayarları RPC'sine bağımlı bırakma: RPC gecikse bile reklamlar yüklenir.
+  // Yönetim ayarı kapalıysa yalnızca açıkça false döndüğü durumda gizle.
+  let settings = null;
+  try {
+    settings = await Promise.race([
+      import('../core/site-settings.js?v=20261214-bannerfix2').then(m => m.getSiteSettings()),
+      new Promise(resolve => setTimeout(() => resolve(null), 1800))
+    ]);
+  } catch (error) { console.warn('Banner ayarı okunamadı; banner yüklemesi sürdürülecek.', error); }
+  if (settings?.announcements_enabled) await insertAnnouncements(client);
+  if (settings?.banner_ads_enabled === false) { document.getElementById('homeBannerReserve')?.remove(); return; }
   const { data, error } = await client
     .from('site_banners')
     .select('id,title,image_url,target_url,placement,is_sponsored')
@@ -158,7 +165,8 @@ export async function initPublicBanners() {
     console.warn('Banner kayıtları alınamadı:', error.message);
     return;
   }
-  if (!data?.length) { document.getElementById('homeBannerReserve')?.remove(); return; }
+  if (!data?.length) { document.getElementById('homeBannerReserve')?.remove(); console.info('Aktif banner kaydı bulunamadı.'); return; }
+  console.info('FinSözlük banner kayıtları yüklendi:', data.map(b => ({ id: b.id, placement: b.placement })));
   if (!data.some(b => b.placement === 'home_top')) document.getElementById('homeBannerReserve')?.remove();
   const placements = [...new Set(data.map(b => b.placement))];
   for (const placement of placements) {
