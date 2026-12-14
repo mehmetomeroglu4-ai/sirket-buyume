@@ -78,7 +78,9 @@ html[data-theme=dark]{--bg:#0a0f17;--surface:#101722;--surface-2:#0c121b;--ink:#
 </main>
 <footer class="foot"><div><b>finsozluk</b> · SEC EDGAR verileri ve finansal eğitim</div><div class="foot-links"><a href="../index.html">Şirket tablosu</a><a href="../index.html?tab=quarterly">Çeyreklik tablo</a><a href="../topluluk/index.html">Topluluk</a><a href="https://creativecommons.org/licenses/by/4.0/deed.tr" target="_blank" rel="license noopener">Özgün içerikler: CC BY 4.0</a><span>· SEC ve üçüncü taraf içerikler hariçtir</span><span>Yatırım tavsiyesi değildir</span></div></footer>
 
-<script>
+<script type="module">
+import { getClient, ready } from '../assets/js/core/auth.js?v=20261214-authready2';
+await ready;
 // t(kategori, Türkçe ad, İngilizce ad, kısaltma, tanım, formül, nasıl yorumlanır, ilişkili terimler[])
 const T=(c,tr,en,ab,d,f,r,rel)=>({c,tr,en,ab,d,f,r,rel:rel||[]});
 const CATS=["Piyasa ve hisse","Değerleme","Gelir tablosu","Marjlar","Bilanço","Nakit akışı","Getiri ve verimlilik","Sermaye dağıtımı","Büyüme ve dönemler","Standartlar ve kurumlar"];
@@ -187,6 +189,32 @@ T(9,"KAP","Kamuyu Aydınlatma Platformu","KAP","Türkiye'de halka açık şirket
 T(9,"SPK","Sermaye Piyasası Kurulu","SPK","Türkiye'de sermaye piyasasını düzenleyen ve denetleyen kurum.","—","ABD'deki SEC'in karşılığıdır.",["KAP","SEC"]),
 T(9,"Bağımsız Denetim","Independent Audit","","Finansal tabloların bağımsız denetçi tarafından denetlenmesi ve denetçinin bu tablolar hakkında görüş bildirmesidir.","—","Olumlu görüş yaygındır. Şartlı görüş, olumsuz görüş veya görüş bildirmekten kaçınma önemli uyarılardır; denetçi raporunun gerekçesi ve süreklilik değerlendirmesi de okunmalıdır.",["10-K"])
 ].map((x,i)=>{x.id=i;x.cat=CATS[x.c];return x});
+
+// Yönetim panelinden yayınlanan terimleri Supabase'den al ve sabit terimlerle birleştir.
+try {
+  const { data: managedTerms, error: managedTermsError } = await getClient()
+    .from('site_glossary_terms')
+    .select('id,name,abbreviation,category,description,formula,is_published')
+    .eq('is_published', true)
+    .order('name', { ascending: true });
+  if (managedTermsError) throw managedTermsError;
+  const normalized = value => String(value || '').trim().toLocaleLowerCase('tr');
+  for (const term of managedTerms || []) {
+    if (D.some(existing => normalized(existing.tr) === normalized(term.name))) continue;
+    let categoryIndex = CATS.findIndex(category => normalized(category) === normalized(term.category));
+    if (categoryIndex < 0) {
+      CATS.push(term.category || 'Diğer');
+      categoryIndex = CATS.length - 1;
+    }
+    const item = T(categoryIndex, term.name, '', term.abbreviation || '', term.description || '', term.formula || '', '', []);
+    item.id = 'managed-' + term.id;
+    item.cat = CATS[categoryIndex];
+    D.push(item);
+  }
+} catch (error) {
+  console.error('Yönetim sözlüğü terimleri yüklenemedi:', error);
+}
+
 
 const trl=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i');
 const $=id=>document.getElementById(id);
