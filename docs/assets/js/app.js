@@ -46,6 +46,10 @@ async function mountPage() {
 async function startServices() {
   try {
     await ready;
+    // Banner başlatmayı genel site ayarları/maintenance kontrolünden ayır.
+    // Böylece ayarlar servisi gecikse bile reklam alanları yüklenebilir.
+    const { initPublicBanners } = await import('./components/banners.js?v=20261214-bannerfix2');
+    await initPublicBanners();
     const settings = await getSiteSettings();
     try {
       if (!localStorage.getItem('finsozluk_lang') && settings.default_language === 'en') i18n.setLanguage('en');
@@ -56,8 +60,6 @@ async function startServices() {
       document.body.innerHTML = `<main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg,#f5f7fb);color:var(--text,#182230)"><section style="max-width:620px;text-align:center;background:var(--panel,#fff);padding:40px;border:1px solid var(--line,#e5e7eb);border-radius:20px"><h1 style="margin:0 0 12px">${String(settings.site_name || 'FinSözlük').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</h1><p style="font-size:18px;line-height:1.7">${String(settings.maintenance_message || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</p></section></main>`;
       return;
     }
-    const { initPublicBanners } = await import('./components/banners.js?v=20261214-authunify3');
-    initPublicBanners();
   } catch (error) {
     // Public pages remain usable even if optional settings or banners fail.
     console.warn('İsteğe bağlı site servisleri başlatılamadı:', error);
