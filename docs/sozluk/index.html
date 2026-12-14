@@ -193,5 +193,6 @@ render();
 if(location.hash.startsWith('#t')){const id=+location.hash.slice(2);if(!isNaN(id))openTerm(id)}
 </script>
 <script type="module">import { initI18n } from '../assets/js/core/i18n.js?v=20261214-mobilelang1'; initI18n();</script>
+<script type="module">import { mountCookieConsent } from '../assets/js/components/cookie-consent.js?v=20261214-consent1'; mountCookieConsent();</script>
 </body>
 </html>
