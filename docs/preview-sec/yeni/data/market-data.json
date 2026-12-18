@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T12:35:27.566573+00:00",
+  "updated_at": "2026-12-18T21:54:20.860734+00:00",
   "items": {
     "USD": {
       "label": "USD/TRY",
@@ -9,7 +9,7 @@
       "source": "TCMB",
       "url": "https://www.tcmb.gov.tr/kurlar/today.xml",
       "digits": 4,
-      "fetched_at": "2026-12-18T12:35:27.566573+00:00",
+      "fetched_at": "2026-12-18T21:54:20.860734+00:00",
       "stale": false,
       "change": 0.0188,
       "comparison_date": "17.12.2026"
@@ -22,7 +22,7 @@
       "source": "TCMB",
       "url": "https://www.tcmb.gov.tr/kurlar/today.xml",
       "digits": 4,
-      "fetched_at": "2026-12-18T12:35:27.566573+00:00",
+      "fetched_at": "2026-12-18T21:54:20.860734+00:00",
       "stale": false,
       "change": 0.1688,
       "comparison_date": "17.12.2026"
@@ -35,32 +35,32 @@
       "source": "TCMB",
       "url": "https://www.tcmb.gov.tr/kurlar/today.xml",
       "digits": 4,
-      "fetched_at": "2026-12-18T12:35:27.566573+00:00",
+      "fetched_at": "2026-12-18T21:54:20.860734+00:00",
       "stale": false,
       "change": 0.1139,
       "comparison_date": "17.12.2026"
     },
     "XAU": {
       "label": "GRAM ALTIN",
-      "value": 6092.47228,
+      "value": 6058.60742,
       "unit": "TRY/gr",
-      "date": "17.12.2026",
+      "date": "18.12.2026",
       "source": "Borsa İstanbul",
       "url": "https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",
       "digits": 2,
-      "fetched_at": "2026-12-18T12:35:27.566573+00:00",
+      "fetched_at": "2026-12-18T21:54:20.860734+00:00",
       "stale": false,
       "change": null
     },
     "XAG": {
       "label": "GRAM GÜMÜŞ",
-      "value": 69.49024,
+      "value": 70.79571,
       "unit": "TRY/gr",
-      "date": "17.12.2026",
+      "date": "18.12.2026",
       "source": "Borsa İstanbul",
       "url": "https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",
       "digits": 2,
-      "fetched_at": "2026-12-18T12:35:27.566573+00:00",
+      "fetched_at": "2026-12-18T21:54:20.860734+00:00",
       "stale": false,
       "change": null
     },
@@ -68,11 +68,11 @@
       "label": "GRAM PLATİN",
       "value": 2800.0,
       "unit": "TRY/gr",
-      "date": "17.12.2026",
+      "date": "18.12.2026",
       "source": "Borsa İstanbul",
       "url": "https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",
       "digits": 2,
-      "fetched_at": "2026-12-18T12:35:27.566573+00:00",
+      "fetched_at": "2026-12-18T21:54:20.860734+00:00",
       "stale": false,
       "change": null
     },
@@ -80,11 +80,11 @@
       "label": "GRAM PALADYUM",
       "value": 2413.52101,
       "unit": "TRY/gr",
-      "date": "17.12.2026",
+      "date": "18.12.2026",
       "source": "Borsa İstanbul",
       "url": "https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",
       "digits": 2,
-      "fetched_at": "2026-12-18T12:35:27.566573+00:00",
+      "fetched_at": "2026-12-18T21:54:20.860734+00:00",
       "stale": false,
       "change": null
     },
@@ -96,7 +96,7 @@
       "source": "EIA · FRED",
       "url": "https://fred.stlouisfed.org/series/DCOILBRENTEU",
       "digits": 2,
-      "fetched_at": "2026-12-18T12:35:27.566573+00:00",
+      "fetched_at": "2026-12-18T21:54:20.860734+00:00",
       "stale": false,
       "change": -0.95,
       "comparison_date": "2026-12-14"
@@ -109,7 +109,7 @@
       "source": "EIA · FRED",
       "url": "https://fred.stlouisfed.org/series/DCOILWTICO",
       "digits": 2,
-      "fetched_at": "2026-12-18T12:35:27.566573+00:00",
+      "fetched_at": "2026-12-18T21:54:20.860734+00:00",
       "stale": false,
       "change": -1.46,
       "comparison_date": "2026-12-14"
