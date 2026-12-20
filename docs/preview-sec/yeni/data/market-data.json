@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-20T04:52:28.745106+00:00",
+  "updated_at": "2026-12-20T12:03:39.194217+00:00",
   "items": {
     "USD": {
       "label": "USD/TRY",
@@ -9,7 +9,7 @@
       "source": "TCMB",
       "url": "https://www.tcmb.gov.tr/kurlar/today.xml",
       "digits": 4,
-      "fetched_at": "2026-12-20T04:52:28.745106+00:00",
+      "fetched_at": "2026-12-20T12:03:39.194217+00:00",
       "stale": false,
       "change": 0.0188,
       "comparison_date": "17.12.2026"
@@ -22,7 +22,7 @@
       "source": "TCMB",
       "url": "https://www.tcmb.gov.tr/kurlar/today.xml",
       "digits": 4,
-      "fetched_at": "2026-12-20T04:52:28.745106+00:00",
+      "fetched_at": "2026-12-20T12:03:39.194217+00:00",
       "stale": false,
       "change": 0.1688,
       "comparison_date": "17.12.2026"
@@ -35,7 +35,7 @@
       "source": "TCMB",
       "url": "https://www.tcmb.gov.tr/kurlar/today.xml",
       "digits": 4,
-      "fetched_at": "2026-12-20T04:52:28.745106+00:00",
+      "fetched_at": "2026-12-20T12:03:39.194217+00:00",
       "stale": false,
       "change": 0.1139,
       "comparison_date": "17.12.2026"
@@ -48,7 +48,7 @@
       "source": "Borsa İstanbul",
       "url": "https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",
       "digits": 2,
-      "fetched_at": "2026-12-20T04:52:28.745106+00:00",
+      "fetched_at": "2026-12-20T12:03:39.194217+00:00",
       "stale": false,
       "change": null
     },
@@ -60,7 +60,7 @@
       "source": "Borsa İstanbul",
       "url": "https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",
       "digits": 2,
-      "fetched_at": "2026-12-20T04:52:28.745106+00:00",
+      "fetched_at": "2026-12-20T12:03:39.194217+00:00",
       "stale": false,
       "change": null
     },
@@ -72,7 +72,7 @@
       "source": "Borsa İstanbul",
       "url": "https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",
       "digits": 2,
-      "fetched_at": "2026-12-20T04:52:28.745106+00:00",
+      "fetched_at": "2026-12-20T12:03:39.194217+00:00",
       "stale": false,
       "change": null
     },
@@ -84,7 +84,7 @@
       "source": "Borsa İstanbul",
       "url": "https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",
       "digits": 2,
-      "fetched_at": "2026-12-20T04:52:28.745106+00:00",
+      "fetched_at": "2026-12-20T12:03:39.194217+00:00",
       "stale": false,
       "change": null
     },
