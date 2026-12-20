@@ -1,45 +1,6 @@
 {
-  "updated_at": "2026-12-20T17:15:29.163043+00:00",
+  "updated_at": "2026-12-20T21:30:43.486842+00:00",
   "items": {
-    "USD": {
-      "label": "USD/TRY",
-      "value": 51.3241,
-      "unit": "TRY",
-      "date": "18.12.2026",
-      "source": "TCMB",
-      "url": "https://www.tcmb.gov.tr/kurlar/today.xml",
-      "digits": 4,
-      "fetched_at": "2026-12-20T17:15:29.163043+00:00",
-      "stale": false,
-      "change": 0.0188,
-      "comparison_date": "17.12.2026"
-    },
-    "EUR": {
-      "label": "EUR/TRY",
-      "value": 55.0322,
-      "unit": "TRY",
-      "date": "18.12.2026",
-      "source": "TCMB",
-      "url": "https://www.tcmb.gov.tr/kurlar/today.xml",
-      "digits": 4,
-      "fetched_at": "2026-12-20T17:15:29.163043+00:00",
-      "stale": false,
-      "change": 0.1688,
-      "comparison_date": "17.12.2026"
-    },
-    "GBP": {
-      "label": "GBP/TRY",
-      "value": 65.7781,
-      "unit": "TRY",
-      "date": "18.12.2026",
-      "source": "TCMB",
-      "url": "https://www.tcmb.gov.tr/kurlar/today.xml",
-      "digits": 4,
-      "fetched_at": "2026-12-20T17:15:29.163043+00:00",
-      "stale": false,
-      "change": 0.1139,
-      "comparison_date": "17.12.2026"
-    },
     "XAU": {
       "label": "GRAM ALTIN",
       "value": 6058.60742,
@@ -48,7 +9,7 @@
       "source": "Borsa İstanbul",
       "url": "https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",
       "digits": 2,
-      "fetched_at": "2026-12-20T17:15:29.163043+00:00",
+      "fetched_at": "2026-12-20T21:30:43.486842+00:00",
       "stale": false,
       "change": null
     },
@@ -60,7 +21,7 @@
       "source": "Borsa İstanbul",
       "url": "https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",
       "digits": 2,
-      "fetched_at": "2026-12-20T17:15:29.163043+00:00",
+      "fetched_at": "2026-12-20T21:30:43.486842+00:00",
       "stale": false,
       "change": null
     },
@@ -72,7 +33,7 @@
       "source": "Borsa İstanbul",
       "url": "https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",
       "digits": 2,
-      "fetched_at": "2026-12-20T17:15:29.163043+00:00",
+      "fetched_at": "2026-12-20T21:30:43.486842+00:00",
       "stale": false,
       "change": null
     },
@@ -84,9 +45,48 @@
       "source": "Borsa İstanbul",
       "url": "https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",
       "digits": 2,
-      "fetched_at": "2026-12-20T17:15:29.163043+00:00",
+      "fetched_at": "2026-12-20T21:30:43.486842+00:00",
       "stale": false,
       "change": null
+    },
+    "USD": {
+      "label": "USD/TRY",
+      "value": 51.3241,
+      "unit": "TRY",
+      "date": "18.12.2026",
+      "source": "TCMB",
+      "url": "https://www.tcmb.gov.tr/kurlar/today.xml",
+      "digits": 4,
+      "fetched_at": "2026-12-20T17:15:29.163043+00:00",
+      "stale": true,
+      "change": null,
+      "comparison_date": "17.12.2026"
+    },
+    "EUR": {
+      "label": "EUR/TRY",
+      "value": 55.0322,
+      "unit": "TRY",
+      "date": "18.12.2026",
+      "source": "TCMB",
+      "url": "https://www.tcmb.gov.tr/kurlar/today.xml",
+      "digits": 4,
+      "fetched_at": "2026-12-20T17:15:29.163043+00:00",
+      "stale": true,
+      "change": null,
+      "comparison_date": "17.12.2026"
+    },
+    "GBP": {
+      "label": "GBP/TRY",
+      "value": 65.7781,
+      "unit": "TRY",
+      "date": "18.12.2026",
+      "source": "TCMB",
+      "url": "https://www.tcmb.gov.tr/kurlar/today.xml",
+      "digits": 4,
+      "fetched_at": "2026-12-20T17:15:29.163043+00:00",
+      "stale": true,
+      "change": null,
+      "comparison_date": "17.12.2026"
     },
     "BRENT": {
       "label": "BRENT PETROL",
