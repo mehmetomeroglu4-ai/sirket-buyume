@@ -1520,3 +1520,16 @@
 .portfolio-price-check-result[data-status="matched"]{color:var(--good,#16834a)}
 .portfolio-price-check-result[data-status="near"]{color:#9a6700}
 .portfolio-price-check-result[data-status="outlier"]{color:var(--bad,#b42318)}
+
+
+/* Shared portfolio activity cards in the community feed */
+.portfolio-activity-title{display:flex;align-items:center;gap:10px;margin:10px 0 8px;font-size:16px}
+.portfolio-activity-title strong{font-size:17px;overflow-wrap:anywhere}
+.portfolio-activity-side{display:inline-flex;align-items:center;padding:5px 8px;border-radius:7px;font-size:10px;font-weight:850;letter-spacing:.04em}
+.portfolio-activity-side.buy{background:var(--good-bg,#e6f5eb);color:var(--good,#16834a)}
+.portfolio-activity-side.sell{background:var(--bad-bg,#fde8e6);color:var(--bad,#b42318)}
+.portfolio-activity-details{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--muted);font-size:12px}
+.portfolio-activity-details b{color:var(--text)}
+.portfolio-activity-details strong{color:var(--text);font-size:13px}
+.portfolio-activity-card .pc-foot{margin-top:12px}
+.portfolio-activity-card .portfolio-price-check{margin-top:10px}
