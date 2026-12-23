@@ -1,5 +1,5 @@
 import { initAuth, ready, getUser } from './core/auth.js?v=20261214-authready2';
-import { mountChrome } from './components/chrome.js?v=20261214-authunify2';
+import { mountChrome } from './components/chrome.js?v=20261223-fixedincome1';
 import { mountToast } from './components/toast.js';
 import { mountDrawer } from './components/drawer.js?v=20261214-dailyterm2';
 import { mountDailyTerm } from './components/daily-term.js?v=20261214-dailyterm2';
