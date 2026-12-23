@@ -64,16 +64,45 @@ export async function mountHomeCompanyNews() {
   if (!host) return;
   mountStyles();
   host.innerHTML = '<div class="home-news-empty">Şirket haberleri yükleniyor…</div>';
-  await ready;
+  // Haber vitrini herkese açık olmalı; üyelik/CDN başlatma süresine bağlı kalmasın.
+  let data = null;
+  let error = null;
   const sb = getClient();
-  if (!sb) { host.innerHTML = '<div class="home-news-empty">Haber servisine şu anda ulaşılamıyor.</div>'; return; }
-  const { data, error } = await sb.from('company_news_cache')
-    .select('ticker,company_name,article_title,article_url,source_domain,published_at,image_url')
-    .order('published_at', { ascending: false })
-    .limit(80);
-  if (error) {
+  if (sb) {
+    try {
+      const result = await sb.from('company_news_cache')
+        .select('ticker,company_name,article_title,article_url,source_domain,published_at,image_url')
+        .order('published_at', { ascending: false })
+        .limit(80);
+      data = result.data;
+      error = result.error;
+    } catch (e) { error = e; }
+  }
+  // Supabase JS CDN geç açılırsa veya istemci henüz hazır değilse doğrudan
+  // herkese açık REST uç noktasını kullan.
+  if (!data && error) console.warn('Supabase istemci sorgusu başarısız; REST yedeği deneniyor.', error);
+  if (!data) {
+    try {
+      const params = new URLSearchParams({
+        select: 'ticker,company_name,article_title,article_url,source_domain,published_at,image_url',
+        order: 'published_at.desc',
+        limit: '80'
+      });
+      const response = await fetch('https://hqiiirazqmqvromdahre.supabase.co/rest/v1/company_news_cache?' + params.toString(), {
+        headers: {
+          apikey: 'sb_publishable_XqaKBaUFDSk3kxHG3pT6Yw_QzXu6_4M',
+          Authorization: 'Bearer sb_publishable_XqaKBaUFDSk3kxHG3pT6Yw_QzXu6_4M'
+        },
+        cache: 'no-store'
+      });
+      if (!response.ok) throw new Error('Haber API HTTP ' + response.status);
+      data = await response.json();
+      error = null;
+    } catch (e) { error = e; }
+  }
+  if (error || !Array.isArray(data)) {
     console.warn('Ana sayfa şirket haberleri alınamadı:', error);
-    host.innerHTML = '<div class="home-news-empty">Şirket haberleri şu anda yüklenemiyor.</div>';
+    host.innerHTML = '<div class="home-news-empty">Şirket haberlerine şu anda ulaşılamıyor. Lütfen daha sonra tekrar deneyin.</div>';
     return;
   }
   const rows = (data || []).filter(row =>
