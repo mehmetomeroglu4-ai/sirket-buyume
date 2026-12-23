@@ -27,6 +27,12 @@ function tradeDate(value) {
   const d = new Date(value + 'T12:00:00');
   return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('tr-TR');
 }
+const PRICE_CHECK_LABELS = {
+  matched: 'Piyasa aralığıyla uyumlu',
+  near: 'Kontrol gerekli · piyasa aralığına yakın',
+  outlier: 'Piyasa aralığından belirgin farklı',
+  unavailable: 'Piyasa verisiyle karşılaştırılamadı'
+};
 function transactionCard(tx, own) {
   const total = Number(tx.quantity) * Number(tx.unit_price);
   const signed = tx.side === 'buy' ? '+' : '−';
@@ -41,6 +47,7 @@ function transactionCard(tx, own) {
       <strong>${money(total, tx.currency)}</strong>
     </div>
     <div class="portfolio-trade-meta"><span>${tradeDate(tx.trade_date)}</span><span>${esc(VISIBILITY[tx.visibility] || 'Takipçi görünümü')}</span></div>
+    ${tx.price_check_status ? `<div class="portfolio-price-check is-${escAttr(tx.price_check_status)}"><b>${esc(PRICE_CHECK_LABELS[tx.price_check_status] || 'Fiyat kontrolü')}</b>${tx.reference_low != null && tx.reference_high != null ? `<span>Günlük aralık: ${money(tx.reference_low, tx.reference_currency || tx.currency)} – ${money(tx.reference_high, tx.reference_currency || tx.currency)}</span>` : ''}${tx.reference_price != null ? `<span>Referans kapanış: ${money(tx.reference_price, tx.reference_currency || tx.currency)}</span>` : ''}${tx.reference_source ? `<small>${esc(tx.reference_source)} · ${tx.reference_at ? new Date(tx.reference_at).toLocaleString('tr-TR') : 'zaman bilgisi yok'}</small>` : ''}</div>` : ''}
     ${tx.note ? `<p class="portfolio-trade-note">${esc(tx.note)}</p>` : ''}
     ${own ? `<button class="btn ghost portfolio-delete" type="button" data-delete-trade="${tx.id}">Kaydı sil</button>` : ''}
   </article>`;
@@ -59,6 +66,8 @@ function openTransactionModal(sb, user, onDone) {
         <label>Adet / miktar<input name="quantity" type="number" min="0.00000001" step="any" required placeholder="10"></label>
         <label>Birim fiyat<input name="unit_price" type="number" min="0" step="any" required placeholder="250"></label>
       </div>
+      <button class="btn ghost" id="checkPortfolioPrice" type="button" style="width:100%">Piyasa fiyatıyla karşılaştır</button>
+      <div class="portfolio-price-check-result" id="portfolioPriceCheckResult" aria-live="polite"></div>
       <div class="portfolio-form-grid">
         <label>Para birimi<select name="currency"><option>TRY</option><option>USD</option><option>EUR</option><option>GBP</option><option>JPY</option></select></label>
         <label>İşlem tarihi<input name="trade_date" type="date" required min="${localDate()}" max="${localDate()}" value="${localDate()}"></label>
@@ -69,7 +78,52 @@ function openTransactionModal(sb, user, onDone) {
       <p class="fsz-muted" id="portfolioTradeMsg" aria-live="polite"></p>
     </form>`, {
       onMount(modal) {
-        modal.querySelector('#portfolioTradeForm').onsubmit = async event => {
+        let priceCheck = null;
+        const form = modal.querySelector('#portfolioTradeForm');
+        const checkButton = modal.querySelector('#checkPortfolioPrice');
+        const checkResult = modal.querySelector('#portfolioPriceCheckResult');
+        const invalidateCheck = () => {
+          if (!priceCheck) return;
+          priceCheck = null;
+          checkResult.textContent = 'Bilgiler değişti. Kaydetmeden önce fiyatı yeniden karşılaştır.';
+        };
+        ['symbol', 'asset_type', 'currency', 'unit_price'].forEach(name => {
+          form.elements[name].addEventListener('input', invalidateCheck);
+          form.elements[name].addEventListener('change', invalidateCheck);
+        });
+        checkButton.onclick = async () => {
+          const symbol = String(form.elements.symbol.value || '').trim().toLocaleUpperCase('tr-TR');
+          const unitPrice = Number(form.elements.unit_price.value);
+          if (!symbol || !Number.isFinite(unitPrice) || unitPrice <= 0) {
+            checkResult.textContent = 'Önce geçerli bir varlık kodu ve sıfırdan büyük birim fiyat gir.';
+            return;
+          }
+          checkButton.disabled = true;
+          checkResult.textContent = 'Aynı gün piyasa verisi sorgulanıyor…';
+          try {
+            const { data, error } = await sb.functions.invoke('portfolio-price-check', {
+              body: { symbol, asset_type: form.elements.asset_type.value, currency: form.elements.currency.value, unit_price: unitPrice }
+            });
+            if (error) throw error;
+            priceCheck = data || { status: 'unavailable', message: 'Piyasa verisi alınamadı.' };
+          } catch (error) {
+            console.warn('Portföy fiyat karşılaştırması:', error);
+            priceCheck = { status: 'unavailable', message: 'Fiyat servisine ulaşılamadı. İşlemi manuel olarak kaydedebilirsin.' };
+          }
+          const labels = {
+            matched: '✓ Piyasa aralığıyla uyumlu',
+            near: '! Fiyat piyasa aralığının çok az dışında',
+            outlier: '⚠ Fiyat piyasa aralığından belirgin farklı',
+            unavailable: '— Karşılaştırma yapılamadı'
+          };
+          const details = priceCheck.reference_low != null && priceCheck.reference_high != null
+            ? ` Günlük aralık: ${money(priceCheck.reference_low, priceCheck.currency || form.elements.currency.value)} – ${money(priceCheck.reference_high, priceCheck.currency || form.elements.currency.value)}.`
+            : '';
+          checkResult.textContent = `${labels[priceCheck.status] || labels.unavailable}. ${priceCheck.message || ''}${details}`;
+          checkResult.dataset.status = priceCheck.status || 'unavailable';
+          checkButton.disabled = false;
+        };
+        form.onsubmit = async event => {
           event.preventDefault();
           const form = event.currentTarget;
           const values = Object.fromEntries(new FormData(form));
@@ -92,7 +146,14 @@ function openTransactionModal(sb, user, onDone) {
             asset_name: String(values.asset_name || '').trim(),
             side: values.side, quantity, unit_price: price, currency: values.currency,
             trade_date: values.trade_date, visibility: values.visibility,
-            note: String(values.note || '').trim()
+            note: String(values.note || '').trim(),
+            price_check_status: priceCheck?.status || null,
+            reference_price: priceCheck?.reference_price ?? null,
+            reference_low: priceCheck?.reference_low ?? null,
+            reference_high: priceCheck?.reference_high ?? null,
+            reference_currency: priceCheck?.currency || null,
+            reference_source: priceCheck?.reference_source || null,
+            reference_at: priceCheck?.reference_at || null
           });
           button.disabled = false;
           if (error) { msg.textContent = 'İşlem kaydedilemedi. Lütfen tekrar dene.'; console.warn('Portföy kaydı:', error); return; }
@@ -153,7 +214,7 @@ export function initProfilePage() {
       sb.from('community_follows').select('follower_id', { count: 'exact', head: true }).eq('following_id', targetId),
       sb.from('community_follows').select('following_id', { count: 'exact', head: true }).eq('follower_id', targetId),
       own ? Promise.resolve({ data: null }) : sb.from('community_follows').select('follower_id').eq('follower_id', user.id).eq('following_id', targetId).maybeSingle(),
-      sb.from('community_portfolio_transactions').select('id,user_id,asset_type,symbol,asset_name,side,quantity,unit_price,currency,trade_date,visibility,note,created_at').eq('user_id', targetId).order('trade_date', { ascending: false }).order('created_at', { ascending: false }).limit(100)
+      sb.from('community_portfolio_transactions').select('id,user_id,asset_type,symbol,asset_name,side,quantity,unit_price,currency,trade_date,visibility,note,price_check_status,reference_price,reference_low,reference_high,reference_currency,reference_source,reference_at,created_at').eq('user_id', targetId).order('trade_date', { ascending: false }).order('created_at', { ascending: false }).limit(100)
     ]);
 
     const profile = p.data;
