@@ -117,6 +117,23 @@ function fmt(value) { return value == null ? "—" : Number(value).toLocaleStrin
 function dateLabel(date) { return new Date(date+"T00:00:00").toLocaleDateString("tr-TR",{year:"numeric",month:"short",day:"2-digit"}); }
 function yearStart(years) { const d=new Date(); d.setFullYear(d.getFullYear()-years); return d.toISOString().slice(0,10); }
 function destroyCharts(){if(historyChart){historyChart.destroy();historyChart=null;}if(curveChart){curveChart.destroy();curveChart=null;}}
+async function fetchAllObservations(curveId,startDate){
+  const all=[];
+  const pageSize=1000;
+  for(let from=0;from<15000;from+=pageSize){
+    const {data,error}=await supabase.from("fixed_income_curve_observations")
+      .select("observation_date,values")
+      .eq("curve_id",curveId)
+      .gte("observation_date",startDate)
+      .order("observation_date",{ascending:true})
+      .range(from,from+pageSize-1);
+    if(error)throw error;
+    const page=data||[];
+    all.push(...page);
+    if(page.length<pageSize)break;
+  }
+  return all;
+}
 async function loadCatalog(){
   const {data,error}=await supabase.from("fixed_income_curves").select("*").eq("is_public",true);
   if(error) throw error;
@@ -148,9 +165,10 @@ async function loadData(){
   populateControls();
   status("Gerçek piyasa verileri Supabase arşivinden yükleniyor…");
   const start=yearStart(Number($("periodSelect").value)||20);
-  const {data,error}=await supabase.from("fixed_income_curve_observations").select("observation_date,values").eq("curve_id",curveId).gte("observation_date",start).order("observation_date",{ascending:true}).limit(12000);
-  if(error){status("Veri yüklenemedi: "+error.message,"error");return;}
-  currentRows=data||[];currentCurve=curveId;currentValueKey=$("valueSelect").value;
+  try{
+    currentRows=await fetchAllObservations(curveId,start);
+  }catch(error){status("Veri yüklenemedi: "+error.message,"error");return;}
+  currentCurve=curveId;currentValueKey=$("valueSelect").value;
   $("attribution").innerHTML="<strong>Kaynak:</strong> "+meta.source_name+" · <a href='"+meta.source_url+"' target='_blank' rel='noopener'>Resmî veri sayfası</a><br><strong>Lisans:</strong> "+meta.license_note+"<br><strong>Güncelleme:</strong> "+(meta.frequency==="Günlük"?"İş günlerinde":"Aylık yayın takvimine göre")+(currentRows.length?"; son arşiv kaydı "+dateLabel(currentRows[currentRows.length-1].observation_date)+".":".");
   if(!currentRows.length){status("Henüz veri kaydı bulunmuyor. Yönetici hesabıyla giriş yapıp veri güncellemesi başlatılabilir.");updateStats(meta,[]);destroyCharts();return;}
   updateStats(meta,currentRows);
