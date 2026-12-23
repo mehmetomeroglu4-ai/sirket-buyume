@@ -457,12 +457,36 @@ let globalSeriesCatalog = [];
 let globalCountries = [];
 let globalCatalogLoaded = false;
 function globalStatus(message,kind=""){const el=$("globalDataStatus");if(el){el.textContent=message;el.className="status "+kind;}}
+function globalPeriodLabel(date){
+  const match=/^(\d{4})-(\d{2})-/.exec(date||"");
+  if(!match)return date||"";
+  const month=Number(match[2]),quarter=Math.floor((month-1)/3)+1;
+  return match[1]+" Ç"+quarter;
+}
 function globalFormat(value,unit){
   if(value==null||!Number.isFinite(Number(value)))return "—";
-  const n=Number(value);
-  const digits=Math.abs(n)>=1000?0:Math.abs(n)>=100?1:2;
-  return n.toLocaleString("tr-TR",{maximumFractionDigits:digits})+(unit==="%"||unit==="% GSYH"||unit==="% işgücü"?"%":unit==="ABD doları"?" $":unit==="Kişi"?" kişi":unit==="% GSYH"?"% GSYH":"");
+  const n=Number(value),digits=Math.abs(n)>=1000?0:Math.abs(n)>=100?1:2;
+  const suffix=unit==="ABD doları"?" $":unit==="Kişi"?" kişi":unit==="Yüzde puan"?" yüzde puan":String(unit||"").includes("%")?"%":"";
+  return n.toLocaleString("tr-TR",{maximumFractionDigits:digits})+suffix;
 }
+async function loadGlobalCountries(seriesCode){
+  if(!seriesCode)return;
+  const countryMap=new Map();
+  for(let offset=0;offset<10000;offset+=1000){
+    const q=new URLSearchParams({select:"country_code,country_name",series_code:"eq."+seriesCode,order:"country_name.asc",limit:"1000",offset:String(offset)});
+    const page=await restGet("global_indicator_observations",q.toString());
+    for(const row of page||[])if(row.country_code)countryMap.set(row.country_code,row.country_name);
+    if(!page||page.length<1000)break;
+  }
+  globalCountries=Array.from(countryMap,([code,name])=>({code,name})).sort((a,b)=>a.name.localeCompare(b.name,"tr"));
+  const countrySelect=$("globalCountrySelect"), selected=Array.from(countrySelect.selectedOptions).map(o=>o.value);
+  const preserved=globalCountries.filter(c=>selected.includes(c.code));
+  const defaults=globalCountries.filter(c=>/(t[uü]rk|türkiye|turkiye)/i.test(c.name)||/united states|almanya|germany|china|çin/i.test(c.name));
+  const chosen=preserved.length?preserved:defaults.length?defaults.slice(0,4):globalCountries.slice(0,4);
+  countrySelect.replaceChildren();
+  for(const country of globalCountries){const option=document.createElement("option");option.value=country.code;option.textContent=country.name;option.selected=chosen.some(c=>c.code===country.code);countrySelect.append(option);}
+}
+
 async function loadGlobalCatalog(){
   const q=new URLSearchParams({select:"series_code,indicator_code,indicator_name,category,unit,frequency,source_name,source_url,license_note,last_synced_at",enabled:"eq.true",order:"category.asc,indicator_name.asc",limit:"200"});
   globalSeriesCatalog=await restGet("global_indicator_series",q.toString());
@@ -470,17 +494,7 @@ async function loadGlobalCatalog(){
   seriesSelect.replaceChildren();
   for(const item of globalSeriesCatalog){const option=document.createElement("option");option.value=item.series_code;option.textContent=item.category+" · "+item.indicator_name;seriesSelect.append(option);}
   seriesSelect.value=globalSeriesCatalog.some(x=>x.series_code===previous)?previous:(globalSeriesCatalog.some(x=>x.series_code==="gdp_growth")?"gdp_growth":globalSeriesCatalog[0]?.series_code||"");
-  const countryMap=new Map();
-  for(let offset=0;offset<10000;offset+=1000){
-    const q2=new URLSearchParams({select:"country_code,country_name",series_code:"eq.gdp_growth",order:"country_name.asc",limit:"1000",offset:String(offset)});
-    const page=await restGet("global_indicator_observations",q2.toString());
-    for(const row of page||[])if(row.country_code)countryMap.set(row.country_code,row.country_name);
-    if(!page||page.length<1000)break;
-  }
-  globalCountries=Array.from(countryMap,([code,name])=>({code,name})).sort((a,b)=>a.name.localeCompare(b.name,"tr"));
-  const countrySelect=$("globalCountrySelect"), selected=Array.from(countrySelect.selectedOptions).map(o=>o.value);
-  countrySelect.replaceChildren();
-  for(const country of globalCountries){const option=document.createElement("option");option.value=country.code;option.textContent=country.name;option.selected=selected.includes(country.code)||(!selected.length&&["TUR","USA","DEU","CHN"].includes(country.code));countrySelect.append(option);}
+  await loadGlobalCountries(seriesSelect.value);
   globalCatalogLoaded=true;
 }
 function selectedGlobalCountries(){return Array.from($("globalCountrySelect").selectedOptions).map(o=>o.value);}
@@ -504,7 +518,9 @@ async function loadGlobalChart(){
   $("globalChartTitle").textContent=series.indicator_name+" · ülke karşılaştırması";
   $("globalChartUnit").textContent=series.unit+" · "+series.frequency;
   $("globalTableSource").textContent=series.source_name;
-  $("globalAttribution").innerHTML="<strong>Kaynak:</strong> "+series.source_name+" · <a href='"+series.source_url+"' target='_blank' rel='noopener'>Gösterge sayfası</a><br><strong>Lisans:</strong> "+series.license_note+"<br><a href='https://data.worldbank.org/summary-terms-of-use' target='_blank' rel='noopener'>World Bank veri kullanım koşulları</a>.";
+  const licenseUrl=String(series.source_name||"").startsWith("BIS")?"https://data.bis.org/help/legal":"https://data.worldbank.org/summary-terms-of-use";
+  const licenseLabel=String(series.source_name||"").startsWith("BIS")?"BIS veri kullanım koşulları":"World Bank veri kullanım koşulları";
+  $("globalAttribution").innerHTML="<strong>Kaynak:</strong> "+series.source_name+" · <a href='"+series.source_url+"' target='_blank' rel='noopener'>Gösterge sayfası</a><br><strong>Lisans:</strong> "+series.license_note+"<br><a href='"+licenseUrl+"' target='_blank' rel='noopener'>"+licenseLabel+"</a>.";
   $("globalCountryCount").textContent=String(countries.length);
   $("globalObservationCount").textContent=all.length.toLocaleString("tr-TR");
   if(!all.length){
@@ -518,14 +534,14 @@ async function loadGlobalChart(){
     const countryName=rows[0]?.country_name||globalCountries.find(c=>c.code===code)?.name||code;
     return {label:countryName,data:dateSet.map(d=>map.has(d)?map.get(d):null),borderWidth:2,pointRadius:2,spanGaps:false,tension:.15};
   });
-  globalHistoryChart=new Chart($("globalHistoryChart"),{type:"line",data:{labels:dateSet.map(d=>d.slice(0,4)),datasets},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{display:true,position:"bottom"},tooltip:{callbacks:{label:c=>" "+c.dataset.label+": "+globalFormat(c.parsed.y,series.unit)}}},scales:{x:{ticks:{maxTicksLimit:12,maxRotation:0},grid:{display:false}},y:{ticks:{callback:v=>Number(v).toLocaleString("tr-TR",{notation:Math.abs(v)>=1000000?"compact":"standard",maximumFractionDigits:1})}}}}});
+  globalHistoryChart=new Chart($("globalHistoryChart"),{type:"line",data:{labels:dateSet.map(globalPeriodLabel),datasets},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{display:true,position:"bottom"},tooltip:{callbacks:{label:c=>" "+c.dataset.label+": "+globalFormat(c.parsed.y,series.unit)}}},scales:{x:{ticks:{maxTicksLimit:12,maxRotation:0},grid:{display:false}},y:{ticks:{callback:v=>Number(v).toLocaleString("tr-TR",{notation:Math.abs(v)>=1000000?"compact":"standard",maximumFractionDigits:1})}}}}});
   const latestByCountry=countries.map(code=>{
     const rows=all.filter(r=>r.country_code===code).sort((a,b)=>a.observation_date.localeCompare(b.observation_date));
     return rows.length?rows[rows.length-1]:null;
   }).filter(Boolean).sort((a,b)=>a.country_name.localeCompare(b.country_name,"tr"));
-  $("globalLatestDate").textContent=latestByCountry.map(r=>r.observation_date.slice(0,4)).sort().at(-1)||"—";
+  $("globalLatestDate").textContent=globalPeriodLabel(dateSet[dateSet.length-1])||"—";
   const tbody=$("globalLatestTable");tbody.replaceChildren();
-  for(const row of latestByCountry){const tr=document.createElement("tr");for(const value of [row.country_name,globalFormat(Number(row.value),series.unit),row.observation_date.slice(0,4)]){const td=document.createElement("td");td.textContent=value;tr.append(td);}tbody.append(tr);}
+  for(const row of latestByCountry){const tr=document.createElement("tr");for(const value of [row.country_name,globalFormat(Number(row.value),series.unit),globalPeriodLabel(row.observation_date)]){const td=document.createElement("td");td.textContent=value;tr.append(td);}tbody.append(tr);}
   globalStatus(all.length.toLocaleString("tr-TR")+" gerçek gözlem yüklendi. Eksik yıllar boş bırakıldı; tahmin üretilmedi.","good");
 }
 async function loadGlobalData(){
@@ -533,12 +549,12 @@ async function loadGlobalData(){
   catch(error){globalStatus("Küresel veri yüklenemedi: "+(error?.message||String(error)),"error");}
 }
 $("globalRefreshButton").addEventListener("click",loadGlobalData);
-$("globalSeriesSelect").addEventListener("change",loadGlobalChart);
+$("globalSeriesSelect").addEventListener("change",async()=>{await loadGlobalCountries($("globalSeriesSelect").value);await loadGlobalChart();});
 $("globalCountrySelect").addEventListener("change",loadGlobalChart);
 $("globalPeriodSelect").addEventListener("change",loadGlobalChart);
 $("globalSyncButton").addEventListener("click",async()=>{
   const button=$("globalSyncButton");button.disabled=true;button.textContent="Güncelleniyor…";
-  globalStatus("World Bank WDI resmî API'sinden 2000 yılından itibaren veriler alınıyor. Bu işlem birkaç dakika sürebilir.");
+  globalStatus("World Bank ve BIS resmî API'lerinden 2000 yılından itibaren veriler alınıyor. Bu işlem birkaç dakika sürebilir.");
   try{
     await ensureSupabase();
     const {data,error}=await supabase.functions.invoke("global-indicators-sync",{body:{startYear:2000}});
