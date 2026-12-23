@@ -82,7 +82,7 @@ async function loadNews(force = false) {
     if (!data?.success) throw new Error(data?.error || 'Haber servisi yanıt vermedi.');
     renderNews(data.articles || []);
     const count = (data.articles || []).length;
-    setStatus(count ? count + ' haber bulundu · Kaynak: GDELT' + (data.cached ? ' · önbellek' : ' · güncel arama') : (data.message || 'Eşleşen haber bulunamadı.'));
+    setStatus(count ? count + ' haber bulundu · Kaynak: GDELT' + (data.stale ? ' · eski önbellek (kaynak sınırlı)' : data.cached ? ' · önbellek' : ' · güncel arama') : (data.message || 'Eşleşen haber bulunamadı.'));
   } catch (error) {
     console.error('Şirket haberleri yüklenemedi:', error);
     setStatus(error?.message || 'Haberler şu anda yüklenemiyor.', true);
