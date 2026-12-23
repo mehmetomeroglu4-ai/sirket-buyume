@@ -16,8 +16,8 @@ const TREASURY_FIELDS: Record<string, string> = {
   "30Y": "BC_30YEAR"
 };
 const REAL_FIELDS: Record<string, string> = {
-  "5Y": "BC_5YEAR", "7Y": "BC_7YEAR", "10Y": "BC_10YEAR",
-  "20Y": "BC_20YEAR", "30Y": "BC_30YEAR"
+  "5Y": "TC_5YEAR", "7Y": "TC_7YEAR", "10Y": "TC_10YEAR",
+  "20Y": "TC_20YEAR", "30Y": "TC_30YEAR"
 };
 
 async function createAdminClient(supabaseUrl: string, secretKey: string) {
@@ -200,8 +200,8 @@ Deno.serve(async (req: Request) => {
         const nominalUrl = `${base}?data=daily_treasury_yield_curve&field_tdr_date_value=${year}`;
         const realUrl = `${base}?data=daily_treasury_real_yield_curve&field_tdr_date_value=${year}`;
         const [nominalResponse, realResponse] = await Promise.all([
-          fetch(nominalUrl, { headers: { "User-Agent": "FinSozluk/1.0 contact: data@finsozluk.com" } }),
-          fetch(realUrl, { headers: { "User-Agent": "FinSozluk/1.0 contact: data@finsozluk.com" } })
+          fetch(nominalUrl, { headers: { "User-Agent": "FinSozluk/1.0 contact: data@finsozluk.com" }, signal: AbortSignal.timeout(20000) }),
+          fetch(realUrl, { headers: { "User-Agent": "FinSozluk/1.0 contact: data@finsozluk.com" }, signal: AbortSignal.timeout(20000) })
         ]);
         if (!nominalResponse.ok) warnings.push(`Treasury nominal ${year}: HTTP ${nominalResponse.status}`);
         else treasuryRowsAll.push(...treasuryRows(await nominalResponse.text(), year, "us_treasury_par", TREASURY_FIELDS));
@@ -216,7 +216,7 @@ Deno.serve(async (req: Request) => {
 
     try {
       const ecbUrl = "https://data-api.ecb.europa.eu/service/data/IRS/M.DE+FR+IT+ES+NL+PT+GR.L.L40.CI.0000.EUR.N.Z?format=csvdata&startPeriod=" + startYear + "-01";
-      const response = await fetch(ecbUrl, { headers: { "Accept": "text/csv" } });
+      const response = await fetch(ecbUrl, { headers: { "Accept": "text/csv" }, signal: AbortSignal.timeout(30000) });
       if (!response.ok) throw new Error("ECB API HTTP " + response.status);
       const ecbData = ecbRows(await response.text());
       if (!ecbData.length) warnings.push("ECB IRS sync: no rows parsed from the official CSV feed.");
