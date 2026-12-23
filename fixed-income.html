@@ -98,14 +98,14 @@ footer{max-width:1320px;margin:auto;padding:0 24px 30px;color:var(--muted);font-
       <div class="global-card"><h3>Fiyat ve getiri politikası</h3><span class="pill">Lisans denetimi</span><p class="source">Canlı fiyat, ikincil piyasa getirisi ve işlem hacmi yalnızca ücretsiz yeniden dağıtım hakkı doğrulanan kaynaklardan gösterilecektir. Eksik veri tahmin edilmeyecektir.</p></div>
     </div>
     <div class="panel" id="esmaSearchPanel">
-      <div class="panel-head"><h2>Avrupa şirket tahvili ara (ESMA)</h2><span class="source">Canlı resmî referans sorgusu</span></div>
+      <div class="panel-head"><h2>Avrupa piyasalarında işlem gören şirket tahvilleri (ESMA)</h2><span class="source">Canlı resmî referans sorgusu</span></div>
       <div class="toolbar" style="padding:0;border:0;box-shadow:none;margin:12px 0">
         <label class="field" style="flex:1;min-width:220px">ISIN veya ihraççı şirket adı
           <input id="esmaQuery" type="search" placeholder="Örn. Siemens veya DE000..." autocomplete="off">
         </label>
         <button class="primary" id="esmaSearchButton">Tahvil ara</button>
       </div>
-      <p class="status" id="esmaSearchStatus" aria-live="polite">ESMA FIRDS kayıtlarında arama yapabilirsiniz. Yalnızca borçlanma aracı (CFI DB ile başlayan) kayıtları listelenir.</p>
+      <p class="status" id="esmaSearchStatus" aria-live="polite">ESMA FIRDS kayıtlarında arama yapabilirsiniz. Avrupa piyasalarında bildirilen Türk ve yabancı ihraççılar dâhil; yalnızca tahvil sınıfındaki (CFI DB) kayıtlar listelenir.</p>
       <div style="overflow-x:auto">
         <table style="width:100%;border-collapse:collapse;font-size:13px">
           <thead><tr><th style="text-align:left;padding:9px">ISIN</th><th style="text-align:left;padding:9px">İhraççı</th><th style="text-align:left;padding:9px">Ülke</th><th style="text-align:left;padding:9px">Enstrüman</th><th style="text-align:left;padding:9px">CFI</th><th style="text-align:left;padding:9px">Döviz</th><th style="text-align:left;padding:9px">Vade</th><th style="text-align:left;padding:9px">Kupon</th><th style="text-align:left;padding:9px">Nominal tutar</th></tr></thead>
@@ -115,7 +115,7 @@ footer{max-width:1320px;margin:auto;padding:0 24px 30px;color:var(--muted);font-
       <p class="source">Kaynak: <a href="https://registers.esma.europa.eu/publication/searchRegister?core=esma_registers_firds" target="_blank" rel="noopener">ESMA FIRDS</a> + <a href="https://www.gleif.org/en/lei-data/gleif-api/" target="_blank" rel="noopener">GLEIF</a> (ihraççı unvanı/ülkesi). Referans verisidir; canlı fiyat, piyasa getirisi veya işlem hacmi sağlamaz.</p>
     </div>
     <div class="panel" id="corporateDataPanel">
-      <div class="panel-head"><h2>Doğrulanmış şirket tahvili kayıtları</h2><span class="source" id="corporateStatus">Kamuya açık referans kayıtları</span></div>
+      <div class="panel-head"><h2>Supabase'e kaydedilmiş şirket tahvili kayıtları</h2><span class="source" id="corporateStatus">Kamuya açık referans kayıtları</span></div>
       <div style="overflow-x:auto">
         <table style="width:100%;border-collapse:collapse;font-size:13px">
           <thead><tr><th style="text-align:left;padding:9px">ISIN</th><th style="text-align:left;padding:9px">İhraççı</th><th style="text-align:left;padding:9px">Ülke</th><th style="text-align:left;padding:9px">Para birimi</th><th style="text-align:left;padding:9px">Kupon</th><th style="text-align:left;padding:9px">Vade</th><th style="text-align:left;padding:9px">Kaynak</th></tr></thead>
