@@ -189,6 +189,7 @@ async function fetchAllObservations(curveId,startDate){
 const fallbackCatalog = {
   us_treasury_par: {curve_id:"us_treasury_par",title:"ABD Hazine nominal getiri eğrisi",source_name:"U.S. Department of the Treasury",source_url:"https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics",license_note:"U.S. Treasury Fiscal Service açık veri koşulları: ücretsiz kopyalama, uyarlama ve ticari/ticari olmayan yeniden dağıtım. Kaynak gösterilir.",frequency:"Günlük",unit:"%",value_labels:{"1M":"1 ay","2M":"2 ay","3M":"3 ay","4M":"4 ay","6M":"6 ay","1Y":"1 yıl","2Y":"2 yıl","3Y":"3 yıl","5Y":"5 yıl","7Y":"7 yıl","10Y":"10 yıl","20Y":"20 yıl","30Y":"30 yıl"}},
   us_treasury_real: {curve_id:"us_treasury_real",title:"ABD Hazine reel getiri eğrisi (TIPS)",source_name:"U.S. Department of the Treasury",source_url:"https://home.treasury.gov/resource-center/data-chart-center/interest-rates",license_note:"U.S. Treasury açık veri koşulları; kaynak gösterilir.",frequency:"Günlük",unit:"%",value_labels:{"5Y":"5 yıl","7Y":"7 yıl","10Y":"10 yıl","20Y":"20 yıl","30Y":"30 yıl"}},
+  tr_govt_yields: {curve_id:"tr_govt_yields",title:"Türkiye 10 yıllık devlet tahvili faizi (aylık)",source_name:"Eurostat / Türkiye Cumhuriyet Merkez Bankası",source_url:"https://ec.europa.eu/eurostat/databrowser/view/irt_lt_gby10_m/default/table",license_note:"Eurostat irt_lt_gby10_m. Türkiye serisi ulusal merkez bankası tarafından Eurostat’a iletilir. 10 yıllık vadeye yakın devlet tahvillerine dayalı aylık referans faizidir; günlük DİBS vade eğrisi değildir.",frequency:"Aylık",unit:"%",value_labels:{Y10:"10 yıllık devlet tahvili faizi"}},
   ecb_ltir_10y: {curve_id:"ecb_ltir_10y",title:"AB 27 ülkeleri – 10 yıllık devlet tahvili faizi (aylık ortalama)",source_name:"Eurostat / European Central Bank",source_url:"https://ec.europa.eu/eurostat/databrowser/view/irt_lt_mcby_m/default/table",license_note:"Eurostat irt_lt_mcby_m; temel kaynak ECB. ECB kamuya açık istatistiklerinin ücretsiz yeniden kullanımına izin verir. Kaynak Eurostat/ECB olarak belirtilmelidir. Aylık 10 yıllık devlet tahvili faizi; günlük tam getiri eğrisi değildir.",frequency:"Aylık",unit:"%",value_labels:{AT:"Avusturya",BE:"Belçika",BG:"Bulgaristan",CY:"Kıbrıs",CZ:"Çekya",DE:"Almanya",DK:"Danimarka",EE:"Estonya",EL:"Yunanistan",ES:"İspanya",FI:"Finlandiya",FR:"Fransa",HR:"Hırvatistan",HU:"Macaristan",IE:"İrlanda",IT:"İtalya",LT:"Litvanya",LU:"Lüksemburg",LV:"Letonya",MT:"Malta",NL:"Hollanda",PL:"Polonya",PT:"Portekiz",RO:"Romanya",SE:"İsveç",SI:"Slovenya",SK:"Slovakya"}}
 };
 function renderFallbackAttribution(){
@@ -347,7 +348,7 @@ async function searchEsmaBonds(){
         body.append(tr);
       }
     }
-    statusEl.textContent=rows.length+" benzersiz tahvil kaydı bulundu. ESMA toplam eşleşme sayısı: "+(data.total_hits??rows.length)+". "+data.disclaimer;
+    statusEl.textContent=rows.length+" benzersiz tahvil kaydı bulundu; "+(data.saved_count||0)+" kayıt Supabase'e kaydedildi. ESMA toplam eşleşme sayısı: "+(data.total_hits??rows.length)+". "+data.disclaimer+(data.persistence_warning?" Kayıt uyarısı: "+data.persistence_warning:"");
     statusEl.className="status good";
   }catch(error){
     statusEl.textContent="ESMA sorgusu başarısız: "+error.message;statusEl.className="status error";
