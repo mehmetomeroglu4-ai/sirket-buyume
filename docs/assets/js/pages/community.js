@@ -37,7 +37,7 @@ function portfolioActivityCard(tx, base, profile) {
     catch { return Number(value).toLocaleString('tr-TR') + ' ' + (tx.currency || ''); }
   };
   const date = tx.trade_date ? new Date(tx.trade_date + 'T12:00:00').toLocaleDateString('tr-TR') : 'Tarih yok';
-  const checks = { matched: 'Piyasa aralığıyla uyumlu', near: 'Piyasa fiyatına yakın', discrepant: 'Piyasa fiyatından belirgin farklı', unavailable: 'Piyasa verisi karşılaştırılamadı' };
+  const checks = { matched: 'Piyasa aralığıyla uyumlu', near: 'Piyasa fiyatına yakın', outlier: 'Piyasa aralığından belirgin farklı', unavailable: 'Piyasa verisi karşılaştırılamadı' };
   return `<article class="post-card portfolio-activity-card">
     <div class="pc-head"><span class="pc-cat">PORTFÖY İŞLEMİ</span><span class="pc-time">${esc(date)}</span></div>
     <div class="portfolio-activity-title"><span class="portfolio-activity-side ${isBuy ? 'buy' : 'sell'}">${isBuy ? 'ALIŞ' : 'SATIŞ'}</span><strong>${esc(tx.symbol)}${tx.asset_name ? ' · ' + esc(tx.asset_name) : ''}</strong></div>
