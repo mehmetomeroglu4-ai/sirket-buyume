@@ -17,7 +17,12 @@ mountToast();
 mountDrawer();
 
 // Public content must not wait for Supabase/CDN authentication to finish.
-if (page === 'companies') mountDailyTerm();
+if (page === 'companies') {
+  mountDailyTerm();
+  import('./components/home-company-news.js?v=20261223-homecarousel1')
+    .then(({ mountHomeCompanyNews }) => mountHomeCompanyNews())
+    .catch(error => console.warn('Ana sayfa haber vitrini başlatılamadı:', error));
+}
 
 const pageLoaders = {
   companies: async () => (await import('./pages/companies.js?v=20261223-companynews1')).initCompaniesPage(),
