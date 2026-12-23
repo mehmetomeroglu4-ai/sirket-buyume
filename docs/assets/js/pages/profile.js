@@ -76,7 +76,11 @@ function openTransactionModal(sb, user, onDone) {
           const quantity = Number(values.quantity), price = Number(values.unit_price);
           const msg = modal.querySelector('#portfolioTradeMsg');
           const button = form.querySelector('[type="submit"]');
-          if (values.trade_date !== localDate()) {\n            msg.textContent = 'İşlem tarihi yalnızca bugünün tarihi olabilir.';\n            return;\n          }\n          if (!Number.isFinite(quantity) || quantity <= 0 || !Number.isFinite(price) || price < 0) {
+          if (values.trade_date !== localDate()) {
+            msg.textContent = 'İşlem tarihi yalnızca bugünün tarihi olabilir.';
+            return;
+          }
+          if (!Number.isFinite(quantity) || quantity <= 0 || !Number.isFinite(price) || price < 0) {
             msg.textContent = 'Adet pozitif, birim fiyat sıfır veya daha büyük olmalıdır.';
             return;
           }
