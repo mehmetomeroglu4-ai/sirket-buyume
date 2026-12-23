@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="FinSözlük şirket profili: şirket haberleri, resmî bildirimler ve finansal göstergeler.">
+<title>Şirket Profili ve Haberleri | FinSözlük</title>
+<link rel="stylesheet" href="assets/css/main.css?v=20261223-companynews1">
+<style>
+.company-page{max-width:1180px;margin:0 auto;padding:26px 22px 56px;color:var(--ink)}
+.company-back{display:inline-flex;margin-bottom:18px;color:var(--brand);text-decoration:none;font-weight:650}
+.company-hero{display:flex;align-items:flex-start;gap:18px;justify-content:space-between;flex-wrap:wrap}
+.company-eyebrow{color:var(--brand);font-size:12px;font-weight:750;letter-spacing:.1em;text-transform:uppercase}
+.company-page h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.04em;margin:5px 0}
+.company-subtitle{color:var(--muted);margin:0}
+.company-actions{display:flex;gap:9px;flex-wrap:wrap}
+.company-actions a,.company-actions button{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-decoration:none;font:inherit;font-weight:700;cursor:pointer;background:var(--surface);color:var(--ink)}
+.company-actions .primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.company-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}
+.company-stat,.company-panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-sm)}
+.company-stat{padding:16px}.company-stat small{display:block;color:var(--muted);font-weight:650}.company-stat strong{display:block;font-size:clamp(18px,2.5vw,26px);margin:6px 0;overflow-wrap:anywhere}.company-stat span{font-size:12px;color:var(--muted)}
+.company-panel{padding:18px;margin:16px 0}.company-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.company-panel h2{font-size:19px;margin:0}.company-note{font-size:13px;color:var(--muted);line-height:1.65}
+.company-news-list{display:grid;gap:10px;margin-top:14px}
+.company-news-item{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);display:grid;gap:7px}
+.company-news-item a{color:var(--ink);font-weight:700;text-decoration:none;line-height:1.45}
+.company-news-item a:hover{color:var(--brand)}
+.company-news-meta{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+.company-source-tag{background:var(--brand-soft);color:var(--brand);padding:3px 8px;border-radius:999px;font-weight:700}
+.company-status{min-height:22px;color:var(--muted);font-size:13px;margin:12px 0 0}
+.company-status.error{color:var(--red)}
+.company-empty{padding:24px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted);margin-top:14px}
+.company-links{display:flex;gap:14px;flex-wrap:wrap}.company-links a{color:var(--brand)}
+@media(max-width:760px){.company-page{padding:20px 14px 38px}.company-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.company-panel{padding:14px}}
+</style>
+</head>
+<body data-page="company" data-base="">
+<div data-site-header></div>
+<main class="company-page">
+<a class="company-back" href="index.html">← FinSözlük şirket terminali</a>
+<div class="company-hero">
+  <div>
+    <div class="company-eyebrow">Şirket araştırma merkezi</div>
+    <h1 id="companyName">Şirket profili yükleniyor…</h1>
+    <p class="company-subtitle" id="companySubtitle">Şirket bilgileri hazırlanıyor.</p>
+  </div>
+  <div class="company-actions">
+    <button id="refreshNewsButton" type="button">Haberleri yenile</button>
+    <a class="primary" id="secCompanyLink" href="https://www.sec.gov/edgar/search/" target="_blank" rel="noopener">Resmî SEC bildirimleri ↗</a>
+  </div>
+</div>
+
+<div class="company-stats">
+  <div class="company-stat"><small>Net kâr · Son 12 ay</small><strong id="companyNetIncome">—</strong><span id="companyNetIncomeDate">SEC EDGAR verisi</span></div>
+  <div class="company-stat"><small>Gelir · Son 12 ay</small><strong id="companyRevenue">—</strong><span>Mevcut finansal veri seti</span></div>
+  <div class="company-stat"><small>Serbest nakit akışı · Son 12 ay</small><strong id="companyFcf">—</strong><span>Mevcut finansal veri seti</span></div>
+  <div class="company-stat"><small>Yıllık net kâr değişimi</small><strong id="companyChange">—</strong><span>Önceki 12 aylık döneme göre</span></div>
+</div>
+
+<section class="company-panel">
+  <div class="company-panel-head">
+    <h2>Şirket haberleri</h2>
+    <span class="company-note" id="newsWindow">Son 30 gün · GDELT haber taraması</span>
+  </div>
+  <p class="company-note">Başlıklar ve bağlantılar haber sağlayıcılarından derlenir. Haberlerin tam metni FinSözlük'te kopyalanmaz; okumak için orijinal yayıncıya gidin. Haber içeriği şirketin resmî açıklaması veya doğrulanmış finansal veri anlamına gelmez.</p>
+  <p class="company-status" id="companyNewsStatus" aria-live="polite">Haberler yükleniyor…</p>
+  <div class="company-news-list" id="companyNewsList"></div>
+</section>
+
+<section class="company-panel">
+  <div class="company-panel-head"><h2>Resmî şirket kaynakları</h2></div>
+  <div class="company-links" style="margin:12px 0">
+    <a id="secFilingsLink" href="https://www.sec.gov/edgar/search/" target="_blank" rel="noopener">SEC EDGAR bildirimleri ↗</a>
+    <a href="https://www.sec.gov/edgar/search/" target="_blank" rel="noopener">SEC şirket arama ↗</a>
+  </div>
+  <p class="company-note">Bu sürümde resmî bildirim bağlantısı SEC EDGAR üzerinden sunulur. KAP ve Avrupa düzenleyici kaynaklarının şirket bazında entegrasyonu sonraki kapsam aşamasıdır. Kaynakta bulunmayan veri gösterilmez.</p>
+</section>
+
+<section class="company-panel">
+  <h2>Veri kaynakları ve kapsam</h2>
+  <p class="company-note">Haber araması: GDELT Project DOC API. Finansal göstergeler: FinSözlük'ün mevcut SEC EDGAR derlemesi. Haber tarihi, yayıncı alan adı ve orijinal bağlantı ayrı ayrı gösterilir. Haber akışı bulunamadığında boş sonuç gösterilir; haber üretilmez veya tahmin edilmez.</p>
+  <p class="company-note">Bilgilendirme ve eğitim amaçlıdır; yatırım tavsiyesi veya alım-satım önerisi değildir.</p>
+</section>
+</main>
+<div data-site-footer></div>
+<script type="module" src="assets/js/app.js?v=20261223-companynews1"></script>
+</body>
+</html>
