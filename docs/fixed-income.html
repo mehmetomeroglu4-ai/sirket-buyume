@@ -34,6 +34,8 @@ footer{max-width:1320px;margin:auto;padding:0 24px 30px;color:var(--muted);font-
   <div class="tabs" role="tablist">
     <button class="tab active" data-region="us">ABD</button>
     <button class="tab" data-region="eu">Avrupa</button>
+    <button class="tab" data-region="tr">Türkiye</button>
+    <button class="tab" data-region="corporate">Şirket tahvilleri</button>
     <button class="tab" data-region="global">Küresel göstergeler</button>
   </div>
 
@@ -79,6 +81,23 @@ footer{max-width:1320px;margin:auto;padding:0 24px 30px;color:var(--muted);font-
     </div>
   </section>
 
+  <section id="trView" class="hidden">
+    <div class="notice" style="margin-bottom:14px"><strong>Türkiye – Devlet tahvilleri ve faiz piyasası</strong><br>Resmî veri kaynağı: TCMB Elektronik Veri Dağıtım Sistemi (EVDS). Kaynak gösterilerek üçüncü taraf ürünlerde ve ticari amaçla yayımlamaya izin verilir. Otomatik veri aktarımı, EVDS API anahtarı ve doğrulanmış seri kodları tanımlandıktan sonra açılacaktır. Henüz alınmamış veriler grafik veya oran olarak gösterilmez.</div>
+    <div class="global-grid">
+      <div class="global-card"><h3>Devlet iç borçlanma senetleri (DİBS)</h3><span class="pill">Veri bağlantısı hazırlanıyor</span><p class="source">Gösterge tahvil faizleri, vade ve ihraç bilgileri. Kaynak: TCMB EVDS ve Hazine ve Maliye Bakanlığı.</p><a href="https://evds3.tcmb.gov.tr/aramaSonuclari/Faiz/" target="_blank" rel="noopener">TCMB EVDS faiz serileri ↗</a></div>
+      <div class="global-card"><h3>Özel sektör borçlanma senetleri</h3><span class="pill">Ücretsiz referans verileri</span><p class="source">Yurt içi/yurt dışı ihraç stokları, nominal ve piyasa değeri, vade dağılımları. Şirket bazında fiyat/getiri verisi ayrı kaynak gerektirir.</p><a href="https://evds3.tcmb.gov.tr/tumSeriler" target="_blank" rel="noopener">EVDS menkul kıymet istatistikleri ↗</a></div>
+    </div>
+    <p class="source">Lisans: TCMB EVDS verileri kaynak gösterilerek kullanılabilir ve yayımlanabilir. Dış kaynaklı seriler kendi sağlayıcılarının koşullarına tabidir.</p>
+  </section>
+  <section id="corporateView" class="hidden">
+    <div class="notice" style="margin-bottom:14px"><strong>Türkiye ve Avrupa şirket tahvilleri</strong><br>Bu bölümde yalnızca resmî kayıtlardan doğrulanabilen ihraççı ve menkul kıymet bilgileri yayımlanacaktır. Ücretsiz erişim, fiyat ve getiri verilerinin yeniden dağıtım hakkı bulunduğu anlamına gelmez.</div>
+    <div class="global-grid">
+      <div class="global-card"><h3>Türkiye – KAP</h3><span class="pill ok">Resmî ihraççı açıklamaları</span><p class="source">İhraççı, ISIN, ihraç/itfa tarihi, kupon, ihraç tutarı ve izahname açıklamaları. Piyasa fiyatı ayrıca doğrulanmalıdır.</p><a href="https://www.kap.org.tr/" target="_blank" rel="noopener">Kamuyu Aydınlatma Platformu ↗</a></div>
+      <div class="global-card"><h3>Avrupa – ESMA FIRDS</h3><span class="pill ok">Ücretsiz kamu kayıtları</span><p class="source">ISIN, finansal araç referans bilgileri ve işlem yeri bildirimleri. Referans kaydı, güncel fiyat veya yatırım yapılabilirlik göstergesi değildir.</p><a href="https://registers.esma.europa.eu/publication/searchRegister?core=esma_registers_firds_files" target="_blank" rel="noopener">ESMA finansal araç kayıtları ↗</a></div>
+      <div class="global-card"><h3>Avrupa – ESMA izahname kayıtları</h3><span class="pill ok">Kamuya açık belgeler</span><p class="source">İhraç ve halka arz belgeleri ile ihraççı açıklamalarının araştırılması.</p><a href="https://www.esma.europa.eu/publications-and-data/databases-and-registers" target="_blank" rel="noopener">ESMA veri ve kayıt portalı ↗</a></div>
+      <div class="global-card"><h3>Fiyat ve getiri politikası</h3><span class="pill">Lisans denetimi</span><p class="source">Canlı fiyat, ikincil piyasa getirisi ve işlem hacmi yalnızca ücretsiz yeniden dağıtım hakkı doğrulanan kaynaklardan gösterilecektir. Eksik veri tahmin edilmeyecektir.</p></div>
+    </div>
+  </section>
   <section id="globalView" class="hidden">
     <div class="notice" style="margin-bottom:14px">Küresel veri alanı hazırlanıyor. Aşağıdaki kaynakların kapsamı, herkese açık yeniden yayınlama koşulları doğrulanmadan veri yayımlanmayacaktır.</div>
     <div class="global-grid">
@@ -258,9 +277,11 @@ $("periodSelect").addEventListener("change",()=>{populateControls();loadData();}
 document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",async()=>{
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===tab));
   activeRegion=tab.dataset.region;
-  $("marketView").classList.toggle("hidden",activeRegion==="global");
+  $("marketView").classList.toggle("hidden",!["us","eu"].includes(activeRegion));
   $("globalView").classList.toggle("hidden",activeRegion!=="global");
-  if(activeRegion!=="global")await loadData();
+  $("trView").classList.toggle("hidden",activeRegion!=="tr");
+  $("corporateView").classList.toggle("hidden",activeRegion!=="corporate");
+  if(["us","eu"].includes(activeRegion))await loadData();
 }));
 // Auth SDK yüklenmesi veri grafiklerini bloke etmez; oturum kontrolü ayrı başlatılır.
 ensureSupabase().then(client=>client.auth.onAuthStateChange(()=>refreshAuth())).catch(error=>console.warn("Auth SDK yüklenemedi:",error));
