@@ -103,7 +103,7 @@ async function fetchGdelt(query) {
     source_country: item.sourcecountry || '',
     image_url: item.socialimage || null,
     source_name: 'GDELT'
-  })).filter(item => item.article_title && /^https?:\\/\\//i.test(item.article_url));
+  })).filter(item => item.article_title && (String(item.article_url).startsWith('https://') || String(item.article_url).startsWith('http://')));
 }
 
 async function loadNews(force = false) {
@@ -122,7 +122,7 @@ async function loadNews(force = false) {
   }
   setStatus(force ? 'Haber akışı yenileniyor…' : 'Şirket haberleri aranıyor…');
   try {
-    const cleanName = companyName.replace(/["\\\\]/g, ' ').replace(/\\s+/g, ' ').trim();
+    const cleanName = companyName.replaceAll('"', ' ').trim();
     let articles = await fetchGdelt('"' + cleanName + '"');
     if (!articles.length && ticker.length >= 3) articles = await fetchGdelt(ticker);
     renderNews(articles);
