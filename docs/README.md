@@ -10,6 +10,5 @@ Eski CompaniesMarketCap uygulamasına ait şablon ve veri üretim betikleri bu a
 - Yayın sayfası: `fixed-income.html`
 - Supabase şeması: `supabase/migrations/202612230001_fixed_income_data.sql`
 - Veri senkronizasyonu: `supabase/functions/fixed-income-sync/index.ts`
-- Günlük yenileme: Supabase Vault + `pg_cron` + `pg_net` (hafta içi 23:45 UTC)
-- Scheduler kurulumu: `supabase/ops/fixed-income-scheduler.sql`.
+- Günlük yenileme: Supabase Vault + `pg_cron` + `pg_net` (hafta içi 23:45 UTC; proje içinde etkin)
 - Kaynaklar: U.S. Treasury ve ECB IRS. FINRA, BIS ve ICE yalnızca lisans/yayın koşulları doğrulandıktan sonra eklenir.
