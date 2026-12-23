@@ -221,7 +221,7 @@ function populateControls(){
   $("valueSelect").setAttribute("aria-label",us||activeRegion==="tr"?"Vade":"Ülke");
   $("valueField").firstChild.textContent=us||activeRegion==="tr"?"Vade":"Ülke";
   $("chartTitle").textContent=$("periodSelect").value+" yıllık getiri geçmişi";
-  $("latestCurveTitle").textContent=us||activeRegion==="tr"?"Son yayımlanan getiri eğrisi":"Son yayımlanan ülke karşılaştırması";
+  $("latestCurveTitle").textContent=activeRegion==="tr"?"Son 10 yıllık devlet tahvili faizi":us?"Son yayımlanan getiri eğrisi":"Son yayımlanan ülke karşılaştırması";
 }
 async function loadData(){
   if(activeRegion==="global")return;
@@ -275,7 +275,7 @@ function drawLatestCurve(meta,rows){
   const labels=Object.keys(meta.value_labels||{}).filter(k=>Number.isFinite(Number(values[k])));
   const names=labels.map(k=>meta.value_labels[k]);
   if(curveChart)curveChart.destroy();
-  curveChart=new Chart($("curveChart"),{type:activeRegion==="eu"?"bar":"line",data:{labels:names,datasets:[{label:"Getiri (%)",data:labels.map(k=>Number(values[k])),borderColor:"#16834a",backgroundColor:activeRegion==="eu"?"rgba(22,131,74,.65)":"rgba(22,131,74,.12)",borderWidth:2,pointRadius:3,tension:.2,fill:activeRegion!=="eu"}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>v+"%"}}}}});
+  curveChart=new Chart($("curveChart"),{type:activeRegion==="eu"||activeRegion==="tr"?"bar":"line",data:{labels:names,datasets:[{label:"Getiri (%)",data:labels.map(k=>Number(values[k])),borderColor:"#16834a",backgroundColor:activeRegion==="eu"||activeRegion==="tr"?"rgba(22,131,74,.65)":"rgba(22,131,74,.12)",borderWidth:2,pointRadius:3,tension:.2,fill:activeRegion!=="eu"}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>v+"%"}}}}});
   $("latestCurveDate").textContent=latest?dateLabel(latest.observation_date):"";
 }
 function exportCsv(){
