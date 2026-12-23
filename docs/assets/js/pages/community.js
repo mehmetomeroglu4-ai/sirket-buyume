@@ -227,7 +227,7 @@ export function initCommunityPage() {
   const memberResults = document.getElementById('memberSearchResults');
   const searchMembers = async () => {
     if (!memberInput || !memberResults) return;
-    const term = memberInput.value.trim().replace(/[,%()]/g, ' ');
+    const term = memberInput.value.trim().replace(/[^A-Za-z0-9ÇĞİÖŞÜçğıöşü_ .-]/g, ' ');
     if (term.length < 2) {
       memberResults.innerHTML = '<p class="member-search-empty">En az 2 karakter yaz.</p>';
       return;
