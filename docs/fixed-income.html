@@ -71,7 +71,12 @@ footer{max-width:1320px;margin:auto;padding:0 24px 30px;color:var(--muted);font-
       <div class="panel-head"><h2 id="latestCurveTitle">Son yayımlanan getiri eğrisi</h2><span class="source" id="latestCurveDate"></span></div>
       <div class="chart-wrap" style="height:270px"><canvas id="curveChart" aria-label="Son getiri eğrisi"></canvas></div>
     </div>
-    <div class="notice" id="attribution"><strong>Kaynak:</strong> U.S. Department of the Treasury · <a href="https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics" target="_blank" rel="noopener">Resmî veri sayfası</a><br><strong>Lisans:</strong> U.S. Treasury Fiscal Service açık veri koşulları: ücretsiz kopyalama, uyarlama ve ticari/ticari olmayan yeniden dağıtım. Kaynak gösterilir.<br><strong>Güncelleme:</strong> İş günlerinde. Veri arşivi bağlantısı kontrol ediliyor…</div>
+    <div class="notice" id="attribution">
+      <strong>Veri kaynağı ve lisans bilgileri</strong><br>
+      <strong>ABD nominal ve reel tahvil getirileri:</strong> U.S. Department of the Treasury. Açık veri koşulları kapsamında ücretsiz kopyalama, uyarlama ve ticari/ticari olmayan yeniden dağıtım; kaynak gösterilmelidir. <a href="https://home.treasury.gov/policy-issues/interest-rates" target="_blank" rel="noopener">Resmî kaynak</a> · <a href="https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics" target="_blank" rel="noopener">Faiz istatistikleri</a>.<br>
+      <strong>Avrupa 10 yıllık uzun vadeli faiz:</strong> European Central Bank (ECB), IRS veri seti. ESCB istatistikleri kaynak belirtilerek yeniden kullanılabilir; üçüncü taraf veriler kapsam dışıdır. <a href="https://data.ecb.europa.eu/data/datasets/IRS" target="_blank" rel="noopener">Resmî ECB veri seti</a>.<br>
+      <strong>Not:</strong> Her serinin özel lisans/kullanım notu seçilen veri serisine göre aşağıda güncellenir. Veri kaynağı ve lisans açıklaması Supabase bağlantısından bağımsız olarak bu sayfada gösterilir.
+    </div>
   </section>
 
   <section id="globalView" class="hidden">
@@ -143,6 +148,7 @@ function renderFallbackAttribution(){
  const el=$("attribution"); if(!el||!meta)return;
  el.innerHTML="<strong>Kaynak:</strong> "+meta.source_name+" · <a href='"+meta.source_url+"' target='_blank' rel='noopener'>Resmî veri sayfası</a><br><strong>Lisans:</strong> "+meta.license_note+"<br><strong>Güncelleme:</strong> "+(meta.frequency==="Günlük"?"İş günlerinde":"Aylık yayın takvimine göre")+" · Veri arşivi bağlantısı kontrol ediliyor…";
 }
+renderFallbackAttribution();
 async function loadCatalog(){
   catalog={...fallbackCatalog};
   const {data,error}=await supabase.from("fixed_income_curves").select("*").eq("is_public",true);
