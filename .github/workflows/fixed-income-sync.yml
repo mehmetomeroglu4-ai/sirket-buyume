@@ -1,5 +1,9 @@
 name: Sync public fixed income data
 on:
+  push:
+    paths:
+      - ".github/workflows/fixed-income-sync.yml"
+      - "supabase/functions/fixed-income-sync/index.ts"
   schedule:
     - cron: "45 23 * * 1-5"
   workflow_dispatch:
@@ -37,7 +41,7 @@ jobs:
             echo "::warning::SUPABASE_SERVICE_ROLE_KEY is not configured. Skipping automatic sync; an administrator can sync from the dashboard."
             exit 0
           fi
-          if [ "$FULL_HISTORY" = "true" ]; then
+          if [ "$FULL_HISTORY" = "true" ] || [ "$GITHUB_EVENT_NAME" = "push" ]; then
             START_YEAR=2006
           else
             START_YEAR="$(date -u +%Y)"
