@@ -277,11 +277,22 @@ document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",asyn
 }));
 supabase.auth.onAuthStateChange(()=>refreshAuth());
 (async()=>{
-  try{await loadCatalog();await refreshAuth();await loadData();}
-  catch(error){
-    status("Başlangıç verisi yüklenemedi: "+error.message,"error");
-    $("attribution").textContent="Kaynak/lisans açıklamaları yerel yedek katalogdan sunuluyor. Veri kataloğu bağlantısı kurulamadı: "+error.message;
-  }
+  // İlk ekranın Supabase katalog/oturum sorgularına takılmasını önle:
+  // Yerel resmî kaynak kataloğuyla veri sorgusunu hemen başlat.
+  catalog={...fallbackCatalog};
+  populateControls();
+  const initialData=loadData().catch(error=>{
+    status("Veri yüklenemedi: "+(error?.message||String(error)),"error");
+  });
+  // Katalog ve oturum kontrolü birbirini beklemesin; arka planda tamamlanabilir.
+  const catalogTask=loadCatalog().then(()=>loadData()).catch(error=>{
+    console.warn("Veri kataloğu alınamadı; yerel katalog kullanılmaya devam ediliyor:",error);
+  });
+  const authTask=refreshAuth().catch(error=>{
+    console.warn("Yönetici oturumu kontrol edilemedi:",error);
+    $("loginButton").textContent="Yönetici girişi";
+  });
+  await Promise.allSettled([initialData,catalogTask,authTask]);
 })();
 </script>
 </body>
