@@ -506,8 +506,7 @@ async function loadGlobalChart(){
   const countries=selectedGlobalCountries();
   if(!countries.length){globalStatus("Karşılaştırmak için en az bir ülke seçin.","error");return;}
   const years=Number($("globalPeriodSelect").value)||20;
-  const start=new Date();start.setFullYear(start.getFullYear()-years);
-  const startDate=start.toISOString().slice(0,10);
+  const startDate=(new Date().getUTCFullYear()-years+1)+"-01-01";
   globalStatus("Gerçek gözlemler Supabase arşivinden getiriliyor…");
   const all=[];
   for(let offset=0;offset<10000;offset+=1000){
