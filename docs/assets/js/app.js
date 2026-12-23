@@ -30,9 +30,9 @@ const pageLoaders = {
   markets: async () => (await import('./pages/markets.js')).initMarketsPage(),
   glossary: async () => (await import('./pages/glossary.js?v=20261214-authunify3')).initGlossaryPage(),
   term: async () => (await import('./pages/term.js')).initTermPage(),
-  community: async () => (await import('./pages/community.js?v=20261223-pubdate1')).initCommunityPage(),
+  community: async () => (await import('./pages/community.js?v=20261223-socialfeed1')).initCommunityPage(),
   post: async () => (await import('./pages/post.js?v=20261223-pubdate1')).initPostPage(),
-  profile: async () => (await import('./pages/profile.js?v=20261223-portfolio2')).initProfilePage(),
+  profile: async () => (await import('./pages/profile.js?v=20261223-portfolio3')).initProfilePage(),
   moderation: async () => (await import('./pages/moderation.js?v=20261214-authunify2')).initModerationPage(),
   admin: async () => (await import('./pages/admin.js?v=20261214-authready2')).initAdminPage()
 };
