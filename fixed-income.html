@@ -129,11 +129,13 @@ function populateControls(){
   $("curveField").classList.toggle("hidden",!us);
   $("valueField").querySelector("span");
   const labels=meta.value_labels||{};
+  const previous=$("valueSelect").value;
   $("valueSelect").innerHTML="";
   for(const [key,label] of Object.entries(labels)){
     const opt=document.createElement("option");opt.value=key;opt.textContent=label;$("valueSelect").append(opt);
   }
-  $("valueSelect").value=us?(labels["10Y"]?"10Y":Object.keys(labels)[0]):"DE";
+  const defaultKey=us?(labels["10Y"]?"10Y":Object.keys(labels)[0]):"DE";
+  $("valueSelect").value=Object.prototype.hasOwnProperty.call(labels,previous)?previous:defaultKey;
   $("valueSelect").setAttribute("aria-label",us?"Vade":"Ülke");
   $("valueField").firstChild.textContent=us?"Vade":"Ülke";
   $("chartTitle").textContent=us?"20 yıllık getiri geçmişi":"Avrupa ülkeleri – 10 yıllık devlet tahvili faizi";
@@ -149,11 +151,11 @@ async function loadData(){
   const {data,error}=await supabase.from("fixed_income_curve_observations").select("observation_date,values").eq("curve_id",curveId).gte("observation_date",start).order("observation_date",{ascending:true}).limit(12000);
   if(error){status("Veri yüklenemedi: "+error.message,"error");return;}
   currentRows=data||[];currentCurve=curveId;currentValueKey=$("valueSelect").value;
+  $("attribution").innerHTML="<strong>Kaynak:</strong> "+meta.source_name+" · <a href='"+meta.source_url+"' target='_blank' rel='noopener'>Resmî veri sayfası</a><br><strong>Lisans:</strong> "+meta.license_note+"<br><strong>Güncelleme:</strong> "+(meta.frequency==="Günlük"?"İş günlerinde":"Aylık yayın takvimine göre")+(currentRows.length?"; son arşiv kaydı "+dateLabel(currentRows[currentRows.length-1].observation_date)+".":".");
   if(!currentRows.length){status("Henüz veri kaydı bulunmuyor. Yönetici hesabıyla giriş yapıp veri güncellemesi başlatılabilir.");updateStats(meta,[]);destroyCharts();return;}
   updateStats(meta,currentRows);
   drawHistory(meta,currentRows);
   drawLatestCurve(meta,currentRows);
-  $("attribution").innerHTML="<strong>Kaynak:</strong> "+meta.source_name+" · <a href='"+meta.source_url+"' target='_blank' rel='noopener'>Resmî veri sayfası</a><br><strong>Lisans:</strong> "+meta.license_note+"<br><strong>Güncelleme:</strong> "+(meta.frequency==="Günlük"?"İş günlerinde":"Aylık yayın takvimine göre")+"; son arşiv kaydı "+dateLabel(currentRows[currentRows.length-1].observation_date)+".";
   status(currentRows.length.toLocaleString("tr-TR")+" gerçek gözlem kaydı yüklendi.","good");
 }
 function updateStats(meta,rows){
@@ -170,9 +172,9 @@ function updateStats(meta,rows){
 function chartOptions(){return {responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>" "+Number(c.parsed.y).toLocaleString("tr-TR",{maximumFractionDigits:3})+"%"}}},scales:{x:{ticks:{maxTicksLimit:9,maxRotation:0},grid:{display:false}},y:{title:{display:true,text:"Getiri (%)"},ticks:{callback:v=>v+"%"}}}};}
 function drawHistory(meta,rows){
   const key=$("valueSelect").value, label=meta.value_labels?.[key]||key;
-  const points=rows.map(r=>({x:r.observation_date,y:Number(r.values?.[key])})).filter(p=>Number.isFinite(p.y));
+  const points=rows.map(r=>({date:r.observation_date,value:Number(r.values?.[key])})).filter(p=>Number.isFinite(p.value));
   if(historyChart)historyChart.destroy();
-  historyChart=new Chart($("historyChart"),{type:"line",data:{datasets:[{label:label,data:points,borderColor:"#3157c8",backgroundColor:"rgba(49,87,200,.12)",borderWidth:2,pointRadius:0,pointHitRadius:8,tension:.15,fill:true}]},options:{...chartOptions(),parsing:false}});
+  historyChart=new Chart($("historyChart"),{type:"line",data:{labels:points.map(p=>dateLabel(p.date)),datasets:[{label:label,data:points.map(p=>p.value),borderColor:"#3157c8",backgroundColor:"rgba(49,87,200,.12)",borderWidth:2,pointRadius:0,pointHitRadius:8,tension:.15,fill:true}]},options:chartOptions()});
   $("chartUnit").textContent=meta.frequency+" · "+label+" · %";
 }
 function drawLatestCurve(meta,rows){
