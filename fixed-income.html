@@ -362,7 +362,7 @@ async function loadCorporateInstruments(){
     const rows=await restGet("corporate_bond_instruments","select=isin,issuer_name,issuer_country,currency,coupon_rate,maturity_date,source_name,source_url&order=maturity_date.asc&limit=200");
     if(!rows.length){
       const tr=document.createElement("tr"), td=document.createElement("td");
-      td.colSpan=7;td.textContent="Henüz doğrulanmış şirket tahvili enstrümanı kaydedilmedi. Bu nedenle burada fiyat, kupon veya ISIN verisi uydurulmaz.";
+      td.colSpan=7;td.textContent="Bu liste yalnızca Supabase'e ayrıca kaydedilmiş doğrulanmış enstrümanları gösterir. Canlı ESMA arama sonuçları yukarıdaki bölümde görüntülenir; henüz bu tabloya aktarılmış kayıt yoktur.";
       td.style.padding="12px";tr.append(td);body.append(tr);
       label.textContent="0 doğrulanmış kayıt";return;
     }
