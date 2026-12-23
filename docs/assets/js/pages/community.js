@@ -26,6 +26,28 @@ export function tickersIn(text) {
   return [...new Set([...String(text || '').matchAll(/\$([A-Z][A-Z.\-]{0,5})/g)].map(m => m[1]))].filter(t => known.has(t));
 }
 
+function portfolioActivityCard(tx, base, profile) {
+  const name = profile?.display_name || profile?.username || 'FinSözlük üyesi';
+  const username = profile?.username || '';
+  const isBuy = tx.side === 'buy';
+  const quantity = Number(tx.quantity).toLocaleString('tr-TR', { maximumFractionDigits: 8 });
+  const money = value => {
+    if (value == null || !Number.isFinite(Number(value))) return '—';
+    try { return new Intl.NumberFormat('tr-TR', { style: 'currency', currency: tx.currency || 'TRY', maximumFractionDigits: 6 }).format(Number(value)); }
+    catch { return Number(value).toLocaleString('tr-TR') + ' ' + (tx.currency || ''); }
+  };
+  const date = tx.trade_date ? new Date(tx.trade_date + 'T12:00:00').toLocaleDateString('tr-TR') : 'Tarih yok';
+  const checks = { matched: 'Piyasa aralığıyla uyumlu', near: 'Piyasa fiyatına yakın', discrepant: 'Piyasa fiyatından belirgin farklı', unavailable: 'Piyasa verisi karşılaştırılamadı' };
+  return `<article class="post-card portfolio-activity-card">
+    <div class="pc-head"><span class="pc-cat">PORTFÖY İŞLEMİ</span><span class="pc-time">${esc(date)}</span></div>
+    <div class="portfolio-activity-title"><span class="portfolio-activity-side ${isBuy ? 'buy' : 'sell'}">${isBuy ? 'ALIŞ' : 'SATIŞ'}</span><strong>${esc(tx.symbol)}${tx.asset_name ? ' · ' + esc(tx.asset_name) : ''}</strong></div>
+    <div class="portfolio-activity-details"><span>${quantity} adet</span><b>${esc(money(tx.unit_price))} / birim</b><strong>${esc(money(Number(tx.quantity) * Number(tx.unit_price)))}</strong></div>
+    ${tx.price_check_status ? `<div class="portfolio-price-check is-${esc(tx.price_check_status)}"><b>${esc(checks[tx.price_check_status] || 'Fiyat kontrolü')}</b>${tx.reference_price != null ? `<span>Referans: ${esc(money(tx.reference_price))}</span>` : ''}${tx.reference_low != null && tx.reference_high != null ? `<span>Günlük aralık: ${esc(money(tx.reference_low))} – ${esc(money(tx.reference_high))}</span>` : ''}</div>` : ''}
+    ${tx.note ? `<p>${esc(tx.note)}</p>` : ''}
+    <div class="pc-foot"><a class="pc-author" href="${base}topluluk/profil.html?id=${encodeURIComponent(tx.user_id)}"><span class="pc-avatar">${esc(initialsOf(name))}</span>${esc(name)}${username ? ' · @' + esc(username) : ''}</a><span class="pc-replies">Kullanıcı beyanı</span></div>
+  </article>`;
+}
+
 function postCard(p, base) {
   const tickers = tickersIn(p.title + ' ' + p.body)
     .map(t => `<button class="mini-ticker" data-ticker="${esc(t)}" aria-label="${esc(t)} detayını aç">${esc(t)}</button>`)
@@ -121,30 +143,30 @@ export function initCommunityPage() {
   const sortSelect = document.getElementById('communitySort');
   const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
 
+  let activityProfiles = new Map();
   const render = () => {
-    let list = cat === 'Tümü' ? [...all] : all.filter(p => p.category === cat);
+    let list = cat === 'Tümü' ? [...all] : all.filter(p => p.feed_type !== 'portfolio' && p.category === cat);
     const q = query.trim().toLocaleLowerCase('tr-TR');
-    if (q) list = list.filter(p => [p.title, p.body, p.username, p.category].some(v => String(v || '').toLocaleLowerCase('tr-TR').includes(q)));
+    if (q) list = list.filter(p => [p.title, p.body, p.username, p.category, p.symbol, p.asset_name].some(v => String(v || '').toLocaleLowerCase('tr-TR').includes(q)));
     if (sort === 'popular') {
       list.sort((a, b) => {
         const score = p => (p.likes?.[0]?.count || 0) + (p.comments?.[0]?.count || 0);
-        return score(b) - score(a) || new Date(b.created_at) - new Date(a.created_at);
+        return score(b) - score(a) || new Date(b.created_at || b.trade_date) - new Date(a.created_at || a.trade_date);
       });
-    } else {
-      list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-    }
-    feed.innerHTML = list.length
-      ? list.map(p => postCard(p, base)).join('')
-      : `<div class="feed-empty">${q ? 'Aramanla eşleşen gönderi bulunamadı.' : 'Henüz gönderi yok. İlk gönderiyi sen yaz.'}</div>`;
-    feed.querySelectorAll('[data-ticker]').forEach(btn =>
-      btn.addEventListener('click', e => {
-        e.preventDefault(); e.stopPropagation();
-        const row = ROWS.find(r => r.ticker === btn.dataset.ticker);
-        if (row) openCompanyDrawer(row);
-      }));
-    setText('statPosts', all.length.toLocaleString('tr-TR'));
-    setText('statAuthors', new Set(all.map(p => p.username)).size.toLocaleString('tr-TR'));
-    setText('statReplies', all.reduce((a, p) => a + (p.comments && p.comments[0] ? p.comments[0].count : 0), 0).toLocaleString('tr-TR'));
+    } else list.sort((a, b) => new Date(b.created_at || b.trade_date) - new Date(a.created_at || a.trade_date));
+    feed.innerHTML = list.length ? list.map(p => p.feed_type === 'portfolio'
+      ? portfolioActivityCard(p, base, activityProfiles.get(p.user_id))
+      : postCard(p, base)).join('')
+      : `<div class="feed-empty">${q ? 'Aramanla eşleşen içerik bulunamadı.' : 'Henüz içerik yok. İlk gönderiyi sen yaz veya takip etmeye başla.'}</div>`;
+    feed.querySelectorAll('[data-ticker]').forEach(btn => btn.addEventListener('click', e => {
+      e.preventDefault(); e.stopPropagation();
+      const row = ROWS.find(r => r.ticker === btn.dataset.ticker);
+      if (row) openCompanyDrawer(row);
+    }));
+    const topics = all.filter(p => p.feed_type !== 'portfolio');
+    setText('statPosts', topics.length.toLocaleString('tr-TR'));
+    setText('statAuthors', new Set(topics.map(p => p.username)).size.toLocaleString('tr-TR'));
+    setText('statReplies', topics.reduce((a, p) => a + (p.comments?.[0]?.count || 0), 0).toLocaleString('tr-TR'));
   };
   const load = async () => {
     const settings = await getSiteSettings();
@@ -159,26 +181,45 @@ export function initCommunityPage() {
     let topicsQuery = sb.from('topics')
       .select('id,user_id,username,category,title,body,created_at,comments(count),likes(count)')
       .order('created_at', { ascending: false });
+    let followedIds = null;
     if (scope === 'following') {
       const currentUser = getUser();
       if (!currentUser) {
-        feed.innerHTML = '<div class="feed-empty"><b>Takip akışı için giriş yap.</b><p>Üye girişi yaptıktan sonra takip ettiğin kişilerin gönderilerini burada görebilirsin.</p><button class="btn primary" id="followingLogin">Giriş yap</button></div>';
+        feed.innerHTML = '<div class="feed-empty"><b>Takip akışı için giriş yap.</b><p>Giriş yaptıktan sonra takip ettiğin kişilerin gönderilerini ve paylaşıma açtıkları işlemleri burada görebilirsin.</p><button class="btn primary" id="followingLogin">Giriş yap</button></div>';
         feed.querySelector('#followingLogin')?.addEventListener('click', () => openAuthModal('login'));
         return;
       }
       const { data: relations, error: followError } = await sb.from('community_follows').select('following_id').eq('follower_id', currentUser.id).limit(300);
       if (followError) { feed.innerHTML = '<div class="feed-empty">Takip listesi yüklenemedi. Lütfen tekrar deneyin.</div>'; console.warn(followError); return; }
-      const ids = (relations || []).map(row => row.following_id).filter(Boolean);
-      if (!ids.length) {
+      followedIds = (relations || []).map(row => row.following_id).filter(Boolean);
+      if (!followedIds.length) {
         all = []; render();
         feed.innerHTML = '<div class="feed-empty"><b>Henüz kimseyi takip etmiyorsun.</b><p>Sağdaki Üye bul alanından üyeleri arayıp takip etmeye başlayabilirsin.</p></div>';
         return;
       }
-      topicsQuery = topicsQuery.in('user_id', ids);
+      topicsQuery = topicsQuery.in('user_id', followedIds);
     }
-    const { data, error } = await topicsQuery.limit(60);
-    if (error) { feed.innerHTML = '<div class="feed-empty">Gönderiler yüklenemedi. Sayfayı yenileyin.</div>'; console.warn(error); return; }
-    all = data || [];
+    const [topicsResult, transactionsResult] = await Promise.all([
+      topicsQuery.limit(60),
+      (() => {
+        let txQuery = sb.from('community_portfolio_transactions')
+          .select('id,user_id,asset_type,symbol,asset_name,side,quantity,unit_price,currency,trade_date,visibility,note,price_check_status,reference_price,reference_low,reference_high,reference_currency,reference_source,reference_at,created_at')
+          .order('trade_date', { ascending: false }).order('created_at', { ascending: false });
+        if (followedIds) txQuery = txQuery.in('user_id', followedIds);
+        return txQuery.limit(60);
+      })()
+    ]);
+    if (topicsResult.error) { feed.innerHTML = '<div class="feed-empty">Gönderiler yüklenemedi. Sayfayı yenileyin.</div>'; console.warn(topicsResult.error); return; }
+    const topics = (topicsResult.data || []).map(row => ({ ...row, feed_type: 'topic' }));
+    const transactions = transactionsResult.error ? [] : (transactionsResult.data || []).map(row => ({ ...row, feed_type: 'portfolio' }));
+    if (transactionsResult.error) console.warn('Topluluk portföy hareketleri yüklenemedi:', transactionsResult.error);
+    const authorIds = [...new Set(transactions.map(row => row.user_id).filter(Boolean))];
+    activityProfiles = new Map();
+    if (authorIds.length) {
+      const { data: profiles, error: profilesError } = await sb.from('community_profiles').select('user_id,username,display_name').in('user_id', authorIds);
+      if (!profilesError) (profiles || []).forEach(profile => activityProfiles.set(profile.user_id, profile));
+    }
+    all = [...topics, ...transactions];
     render();
   };
 
