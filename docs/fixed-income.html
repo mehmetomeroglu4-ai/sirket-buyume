@@ -102,12 +102,13 @@ footer{max-width:1320px;margin:auto;padding:0 24px 30px;color:var(--muted);font-
 </div>
 
 <script type="module">
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { mountChrome } from "./assets/js/components/chrome.js?v=20261223-fixedincome2";
 mountChrome();
 const SUPABASE_URL = "https://hqiiirazqmqvromdahre.supabase.co";
 const SUPABASE_KEY = "sb_publishable_XqaKBaUFDSk3kxHG3pT6Yw_QzXu6_4M";
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+let supabase = null;
+async function ensureSupabase(){ if(supabase)return supabase; const mod=await import("https://esm.sh/@supabase/supabase-js@2.49.1"); supabase=mod.createClient(SUPABASE_URL,SUPABASE_KEY); return supabase; }
+async function restGet(table,query){ const url=SUPABASE_URL+"/rest/v1/"+table+"?"+query; const response=await fetch(url,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,Accept:"application/json"}}); if(!response.ok){const detail=await response.text();throw new Error("Supabase "+response.status+": "+detail.slice(0,250));} return response.json(); }
 const $ = (id) => document.getElementById(id);
 let catalog = {}, activeRegion = "us", historyChart = null, curveChart = null, currentRows = [], currentCurve = null, currentValueKey = null;
 
@@ -122,19 +123,11 @@ function dateLabel(date) { return new Date(date+"T00:00:00").toLocaleDateString(
 function yearStart(years) { const d=new Date(); d.setFullYear(d.getFullYear()-years); return d.toISOString().slice(0,10); }
 function destroyCharts(){if(historyChart){historyChart.destroy();historyChart=null;}if(curveChart){curveChart.destroy();curveChart=null;}}
 async function fetchAllObservations(curveId,startDate){
-  const all=[];
-  const pageSize=1000;
+  const all=[],pageSize=1000;
   for(let from=0;from<15000;from+=pageSize){
-    const {data,error}=await supabase.from("fixed_income_curve_observations")
-      .select("observation_date,values")
-      .eq("curve_id",curveId)
-      .gte("observation_date",startDate)
-      .order("observation_date",{ascending:true})
-      .range(from,from+pageSize-1);
-    if(error)throw error;
-    const page=data||[];
-    all.push(...page);
-    if(page.length<pageSize)break;
+    const q=new URLSearchParams({select:"observation_date,values",curve_id:"eq."+curveId,observation_date:"gte."+startDate,order:"observation_date.asc",limit:String(pageSize),offset:String(from)});
+    const page=await restGet("fixed_income_curve_observations",q.toString());
+    all.push(...(page||[])); if(page.length<pageSize)break;
   }
   return all;
 }
@@ -151,12 +144,10 @@ function renderFallbackAttribution(){
 renderFallbackAttribution();
 async function loadCatalog(){
   catalog={...fallbackCatalog};
-  const {data,error}=await supabase.from("fixed_income_curves").select("*").eq("is_public",true);
-  if(error) {
-    console.warn("FinSözlük katalog sorgusu başarısız; yerel kaynak açıklamaları kullanılacak:",error);
-    return;
-  }
-  for(const row of (data||[])) catalog[row.curve_id]={...catalog[row.curve_id],...row};
+  try{
+    const rows=await restGet("fixed_income_curves","select=*&is_public=eq.true");
+    for(const row of (rows||[])) catalog[row.curve_id]={...catalog[row.curve_id],...row};
+  }catch(error){console.warn("FinSözlük katalog sorgusu başarısız; yerel kaynak açıklamaları kullanılacak:",error);}
 }
 function curveForRegion(){return activeRegion==="eu"?"ecb_ltir_10y":$("curveSelect").value;}
 function populateControls(){
@@ -229,6 +220,7 @@ function exportCsv(){
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));a.download="finsozluk-"+currentCurve+"-"+key+".csv";a.click();URL.revokeObjectURL(a.href);
 }
 async function refreshAuth(){
+  await ensureSupabase();
   const {data}=await supabase.auth.getSession(),user=data.session?.user;
   $("syncButton").classList.toggle("hidden",!isAdmin(user));
   $("loginButton").textContent=user?(isAdmin(user)?"Yönetici hesabı açık":"Oturum açık"):"Yönetici girişi";
@@ -239,17 +231,20 @@ $("loginButton").addEventListener("click",openModal);
 $("closeModal").addEventListener("click",closeModal);
 $("emailLogin").addEventListener("click",async()=>{
   $("loginStatus").textContent="Giriş yapılıyor…";
+  await ensureSupabase();
   const {error}=await supabase.auth.signInWithPassword({email:$("emailInput").value.trim(),password:$("passwordInput").value});
   if(error){$("loginStatus").textContent=error.message;return;}
   await refreshAuth();closeModal();$("loginStatus").textContent="";status("Oturum açıldı. Yönetici yetkisi varsa veri güncelleme açılır.","good");
 });
 $("googleLogin").addEventListener("click",async()=>{
+  await ensureSupabase();
   const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});
   if(error)$("loginStatus").textContent=error.message;
 });
 $("syncButton").addEventListener("click",async()=>{
   $("syncButton").disabled=true;$("syncButton").textContent="Veriler güncelleniyor…";
   status("Treasury ve ECB kaynakları sorgulanıyor. İlk tarihsel aktarım biraz sürebilir.");
+  await ensureSupabase();
   const {data,error}=await supabase.functions.invoke("fixed-income-sync",{body:{action:"sync",startYear:2006}});
   if(error){status("Güncelleme başarısız: "+error.message,"error");}
   else if(data?.success){status("Güncelleme tamamlandı: "+data.total_records+" kayıt. Treasury: "+data.treasury_records+", ECB: "+data.ecb_records+(data.warnings?.length?" · Uyarı: "+data.warnings.join(" | "):""),"good");await loadData();}
@@ -267,7 +262,8 @@ document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",asyn
   $("globalView").classList.toggle("hidden",activeRegion!=="global");
   if(activeRegion!=="global")await loadData();
 }));
-supabase.auth.onAuthStateChange(()=>refreshAuth());
+// Auth SDK yüklenmesi veri grafiklerini bloke etmez; oturum kontrolü ayrı başlatılır.
+ensureSupabase().then(client=>client.auth.onAuthStateChange(()=>refreshAuth())).catch(error=>console.warn("Auth SDK yüklenemedi:",error));
 (async()=>{
   // İlk ekranın Supabase katalog/oturum sorgularına takılmasını önle:
   // Yerel resmî kaynak kataloğuyla veri sorgusunu hemen başlat.
