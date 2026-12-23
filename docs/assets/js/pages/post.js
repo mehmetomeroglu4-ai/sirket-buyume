@@ -5,7 +5,7 @@ import { openCompanyDrawer } from '../components/drawer.js';
 import { getClient, getUser, onUser, ready, openAuthModal } from '../core/auth.js?v=20261214-authready2';
 import { showToast } from '../components/toast.js';
 import { getSiteSettings } from '../core/site-settings.js?v=20261212-6';
-import { ago, initialsOf, tickersIn, openCommunityReport } from './community.js';
+import { ago, publishedAt, initialsOf, tickersIn, openCommunityReport } from './community.js';
 
 function bindTickers(scope) {
   scope.querySelectorAll('[data-ticker]').forEach(btn =>
@@ -66,7 +66,7 @@ export function initPostPage() {
           <div class="post-meta">
             <span class="pc-avatar lg">${esc(initialsOf(topic.username))}</span>
             <span><a class="profile-inline-link" href="${base}topluluk/profil.html?id=${encodeURIComponent(topic.user_id)}"><b>${esc(topic.username)}</b></a></span><span class="dot"></span>
-            <span>${esc(ago(topic.created_at))}</span><span class="dot"></span>
+            <span>${esc(publishedAt(topic.created_at))}</span><span class="dot"></span>
             <span>${comments.length} yanıt</span>
           </div>
           <div class="post-tags">${tickers}</div>

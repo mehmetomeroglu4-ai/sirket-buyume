@@ -9,7 +9,7 @@ export const CATS = ['Şirket analizleri', 'Çeyreklik sonuçlar', 'Yatırım fi
 
 export const initialsOf = n => (String(n || '?').replace(/[^A-Za-zÇĞİÖŞÜçğıöşü0-9]/g, '').slice(0, 2) || '?').toLocaleUpperCase('tr-TR');
 
-export function ago(d) {
+export function publishedAt(d) {\n  const date = new Date(d);\n  if (Number.isNaN(date.getTime())) return 'Tarih bilgisi yok';\n  return new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long', timeStyle: 'short' }).format(date);\n}\n\nexport function ago(d) {
   const m = Math.max(0, Math.round((Date.now() - new Date(d)) / 6e4));
   return m < 1 ? 'şimdi' : m < 60 ? m + ' dk önce' : m < 1440 ? Math.round(m / 60) + ' sa önce' : Math.round(m / 1440) + ' gün önce';
 }
@@ -28,7 +28,7 @@ function postCard(p, base) {
   const replies = p.comments && p.comments[0] ? p.comments[0].count : 0;
   const likes = p.likes && p.likes[0] ? p.likes[0].count : 0;
   return `<article class="post-card">
-    <div class="pc-head"><span class="pc-cat">${esc(p.category)}</span><span class="pc-time">${esc(ago(p.created_at))}</span></div>
+    <div class="pc-head"><span class="pc-cat">${esc(p.category)}</span><span class="pc-time" title="${esc(publishedAt(p.created_at))}">${esc(publishedAt(p.created_at))}</span></div>
     <h3><a href="${base}topluluk/konu.html?id=${encodeURIComponent(p.id)}">${esc(p.title)}</a></h3>
     <p>${esc(excerpt)}</p>
     <div class="pc-foot">
@@ -212,7 +212,7 @@ export function initCommunityPreview() {
       return `<a class="post" href="${base}topluluk/konu.html?id=${encodeURIComponent(p.id)}">
         <span class="cat">${category}</span>
         <span class="ttl">${title}</span>
-        <span class="meta">@${author} · ${esc(ago(p.created_at))} · ${replies} yanıt</span>
+        <span class="meta">@${author} · ${esc(publishedAt(p.created_at))} · ${replies} yanıt</span>
       </a>`;
     }).join('');
   };

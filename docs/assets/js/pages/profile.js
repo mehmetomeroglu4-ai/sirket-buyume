@@ -61,7 +61,7 @@ function openTransactionModal(sb, user, onDone) {
       </div>
       <div class="portfolio-form-grid">
         <label>Para birimi<select name="currency"><option>TRY</option><option>USD</option><option>EUR</option><option>GBP</option><option>JPY</option></select></label>
-        <label>İşlem tarihi<input name="trade_date" type="date" required value="${localDate()}"></label>
+        <label>İşlem tarihi<input name="trade_date" type="date" required min="${localDate()}" max="${localDate()}" value="${localDate()}"></label>
       </div>
       <label>Kimler görebilir?<select name="visibility"><option value="followers" selected>Yalnızca takipçilerim</option><option value="public">Giriş yapan herkes</option><option value="private">Yalnızca ben</option></select></label>
       <label>Not (isteğe bağlı)<textarea name="note" rows="2" maxlength="500" placeholder="İşlemle ilgili kısa not…"></textarea></label>
@@ -76,7 +76,7 @@ function openTransactionModal(sb, user, onDone) {
           const quantity = Number(values.quantity), price = Number(values.unit_price);
           const msg = modal.querySelector('#portfolioTradeMsg');
           const button = form.querySelector('[type="submit"]');
-          if (!Number.isFinite(quantity) || quantity <= 0 || !Number.isFinite(price) || price < 0) {
+          if (values.trade_date !== localDate()) {\n            msg.textContent = 'İşlem tarihi yalnızca bugünün tarihi olabilir.';\n            return;\n          }\n          if (!Number.isFinite(quantity) || quantity <= 0 || !Number.isFinite(price) || price < 0) {
             msg.textContent = 'Adet pozitif, birim fiyat sıfır veya daha büyük olmalıdır.';
             return;
           }
