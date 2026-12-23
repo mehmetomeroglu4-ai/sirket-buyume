@@ -1,9 +1,115 @@
-import { getClient, getUser, ready, onUser, openAuthModal } from '../core/auth.js?v=20261214-authready2';
+import { getClient, getUser, ready, onUser, openAuthModal, openModal, closeModal } from '../core/auth.js?v=20261214-authready2';
 import { esc } from '../core/format.js';
 import { showToast } from '../components/toast.js';
 import { initialsOf } from './community.js';
 
 const profileUrl = (base, id) => `${base}topluluk/profil.html?id=${encodeURIComponent(id)}`;
+const ASSET_TYPES = {
+  stock: 'Hisse senedi', etf: 'ETF', fund: 'Yatırım fonu', gold: 'Altın',
+  fx: 'Döviz', crypto: 'Kripto varlık', bond: 'Tahvil / bono', other: 'Diğer'
+};
+const VISIBILITY = { public: 'Herkese açık', followers: 'Yalnızca takipçiler', private: 'Yalnızca ben' };
+const SIDE = { buy: 'Alış', sell: 'Satış' };
+const escAttr = value => esc(String(value ?? ''));
+
+function money(value, currency) {
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return '—';
+  try { return new Intl.NumberFormat('tr-TR', { style: 'currency', currency: currency || 'TRY', maximumFractionDigits: 2 }).format(amount); }
+  catch { return amount.toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' ' + (currency || ''); }
+}
+function localDate() {
+  const d = new Date();
+  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+}
+function tradeDate(value) {
+  if (!value) return '—';
+  const d = new Date(value + 'T12:00:00');
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('tr-TR');
+}
+function transactionCard(tx, own) {
+  const total = Number(tx.quantity) * Number(tx.unit_price);
+  const signed = tx.side === 'buy' ? '+' : '−';
+  return `<article class="portfolio-trade">
+    <div class="portfolio-trade-main">
+      <span class="portfolio-side ${tx.side === 'buy' ? 'is-buy' : 'is-sell'}">${SIDE[tx.side] || 'İşlem'}</span>
+      <div class="portfolio-asset"><b>${esc(tx.symbol)}</b><span>${esc(ASSET_TYPES[tx.asset_type] || tx.asset_type)}${tx.asset_name ? ' · ' + esc(tx.asset_name) : ''}</span></div>
+    </div>
+    <div class="portfolio-trade-numbers">
+      <b>${signed}${Number(tx.quantity).toLocaleString('tr-TR', { maximumFractionDigits: 8 })}</b>
+      <span>${money(tx.unit_price, tx.currency)} / birim</span>
+      <strong>${money(total, tx.currency)}</strong>
+    </div>
+    <div class="portfolio-trade-meta"><span>${tradeDate(tx.trade_date)}</span><span>${esc(VISIBILITY[tx.visibility] || 'Takipçi görünümü')}</span></div>
+    ${tx.note ? `<p class="portfolio-trade-note">${esc(tx.note)}</p>` : ''}
+    ${own ? `<button class="btn ghost portfolio-delete" type="button" data-delete-trade="${tx.id}">Kaydı sil</button>` : ''}
+  </article>`;
+}
+
+function openTransactionModal(sb, user, onDone) {
+  openModal(`
+    <h3>Portföye işlem ekle</h3>
+    <p class="fsz-muted">Gerçekleşen alış veya satış işlemini kaydet. Bu kayıt aracı kurumdan doğrulanmaz; senin paylaştığın bilgidir.</p>
+    <form id="portfolioTradeForm" class="fsz-form">
+      <label>İşlem türü<select name="side"><option value="buy">Alış</option><option value="sell">Satış</option></select></label>
+      <label>Varlık türü<select name="asset_type">${Object.entries(ASSET_TYPES).map(([v,l]) => `<option value="${v}">${l}</option>`).join('')}</select></label>
+      <label>Varlık kodu / sembol<input name="symbol" required maxlength="24" placeholder="Örn. THYAO, AAPL, XAU"></label>
+      <label>Varlık adı (isteğe bağlı)<input name="asset_name" maxlength="100" placeholder="Örn. Türk Hava Yolları"></label>
+      <div class="portfolio-form-grid">
+        <label>Adet / miktar<input name="quantity" type="number" min="0.00000001" step="any" required placeholder="10"></label>
+        <label>Birim fiyat<input name="unit_price" type="number" min="0" step="any" required placeholder="250"></label>
+      </div>
+      <div class="portfolio-form-grid">
+        <label>Para birimi<select name="currency"><option>TRY</option><option>USD</option><option>EUR</option><option>GBP</option><option>JPY</option></select></label>
+        <label>İşlem tarihi<input name="trade_date" type="date" required value="${localDate()}"></label>
+      </div>
+      <label>Kimler görebilir?<select name="visibility"><option value="followers" selected>Yalnızca takipçilerim</option><option value="public">Giriş yapan herkes</option><option value="private">Yalnızca ben</option></select></label>
+      <label>Not (isteğe bağlı)<textarea name="note" rows="2" maxlength="500" placeholder="İşlemle ilgili kısa not…"></textarea></label>
+      <button class="btn primary" type="submit" style="width:100%">İşlemi kaydet</button>
+      <p class="fsz-muted" id="portfolioTradeMsg" aria-live="polite"></p>
+    </form>`, {
+      onMount(modal) {
+        modal.querySelector('#portfolioTradeForm').onsubmit = async event => {
+          event.preventDefault();
+          const form = event.currentTarget;
+          const values = Object.fromEntries(new FormData(form));
+          const quantity = Number(values.quantity), price = Number(values.unit_price);
+          const msg = modal.querySelector('#portfolioTradeMsg');
+          const button = form.querySelector('[type="submit"]');
+          if (!Number.isFinite(quantity) || quantity <= 0 || !Number.isFinite(price) || price < 0) {
+            msg.textContent = 'Adet pozitif, birim fiyat sıfır veya daha büyük olmalıdır.';
+            return;
+          }
+          const symbol = String(values.symbol || '').trim().toLocaleUpperCase('tr-TR');
+          if (!symbol || symbol.length > 24) { msg.textContent = 'Geçerli bir varlık kodu gir.'; return; }
+          button.disabled = true; msg.textContent = 'Kaydediliyor…';
+          const { error } = await sb.from('community_portfolio_transactions').insert({
+            user_id: user.id, asset_type: values.asset_type, symbol,
+            asset_name: String(values.asset_name || '').trim(),
+            side: values.side, quantity, unit_price: price, currency: values.currency,
+            trade_date: values.trade_date, visibility: values.visibility,
+            note: String(values.note || '').trim()
+          });
+          button.disabled = false;
+          if (error) { msg.textContent = 'İşlem kaydedilemedi. Lütfen tekrar dene.'; console.warn('Portföy kaydı:', error); return; }
+          closeModal(); showToast('Portföy işlemi kaydedildi.'); onDone();
+        };
+      }
+    }
+  );
+}
+
+function openPositions(transactions) {
+  const positions = new Map();
+  for (const tx of transactions) {
+    const key = [tx.asset_type, tx.symbol, tx.currency].join('|');
+    const item = positions.get(key) || { asset_type: tx.asset_type, symbol: tx.symbol, currency: tx.currency, quantity: 0 };
+    item.quantity += (tx.side === 'buy' ? 1 : -1) * Number(tx.quantity);
+    positions.set(key, item);
+  }
+  return [...positions.values()].filter(x => Math.abs(x.quantity) > 0.00000001)
+    .sort((a, b) => Math.abs(b.quantity) - Math.abs(a.quantity));
+}
 
 export function initProfilePage() {
   const root = document.getElementById('profileRoot');
@@ -30,20 +136,19 @@ export function initProfilePage() {
     if (own) {
       const metaName = String(user.user_metadata?.username || user.email?.split('@')[0] || 'uye');
       const { error } = await sb.from('community_profiles').upsert({
-        user_id: user.id,
-        username: metaName,
-        display_name: metaName
+        user_id: user.id, username: metaName, display_name: metaName
       }, { onConflict: 'user_id', ignoreDuplicates: true });
       if (error) console.warn('Profil başlangıç kaydı yapılamadı', error);
     }
 
-    const [p, topics, comments, followers, following, relation] = await Promise.all([
+    const [p, topics, comments, followers, following, relation, txResult] = await Promise.all([
       sb.from('community_profiles').select('user_id,username,display_name,bio,created_at').eq('user_id', targetId).maybeSingle(),
       sb.from('topics').select('id,title,category,created_at', { count: 'exact' }).eq('user_id', targetId).order('created_at', { ascending: false }).limit(8),
       sb.from('comments').select('id', { count: 'exact', head: true }).eq('user_id', targetId),
       sb.from('community_follows').select('follower_id', { count: 'exact', head: true }).eq('following_id', targetId),
       sb.from('community_follows').select('following_id', { count: 'exact', head: true }).eq('follower_id', targetId),
-      own ? Promise.resolve({ data: null }) : sb.from('community_follows').select('follower_id').eq('follower_id', user.id).eq('following_id', targetId).maybeSingle()
+      own ? Promise.resolve({ data: null }) : sb.from('community_follows').select('follower_id').eq('follower_id', user.id).eq('following_id', targetId).maybeSingle(),
+      sb.from('community_portfolio_transactions').select('id,user_id,asset_type,symbol,asset_name,side,quantity,unit_price,currency,trade_date,visibility,note,created_at').eq('user_id', targetId).order('trade_date', { ascending: false }).order('created_at', { ascending: false }).limit(100)
     ]);
 
     const profile = p.data;
@@ -57,6 +162,9 @@ export function initProfilePage() {
     const display = profile?.display_name || username;
     const bio = profile?.bio || '';
     const posts = topics.data || [];
+    const transactions = txResult.data || [];
+    if (txResult.error) console.warn('Portföy işlemleri yüklenemedi:', txResult.error);
+    const positions = openPositions(transactions);
     const isFollowing = !!relation.data;
     const joined = profile?.created_at ? new Date(profile.created_at).toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }) : '—';
 
@@ -72,6 +180,19 @@ export function initProfilePage() {
         <div class="panel"><b>${followers.count ?? 0}</b><span>Takipçi</span></div>
         <div class="panel"><b>${following.count ?? 0}</b><span>Takip</span></div>
       </section>
+      <section class="panel portfolio-panel">
+        <div class="portfolio-heading"><div><span class="pc-cat">YATIRIM GEÇMİŞİ</span><h2>Portföy ve işlemler</h2><p class="side-note">${own ? 'Alış ve satışlarını kaydet; görünürlüğü her işlem için sen belirle.' : 'Bu üyenin seninle paylaştığı yatırım işlemleri.'}</p></div>
+          ${own ? '<button class="btn primary" id="addPortfolioTrade">+ İşlem ekle</button>' : ''}
+        </div>
+        <div class="portfolio-summary">
+          <div><b>${transactions.length}</b><span>Görülebilen işlem</span></div>
+          <div><b>${positions.length}</b><span>Açık pozisyon</span></div>
+        </div>
+        ${positions.length ? `<div class="portfolio-positions"><h3>Açık pozisyonlar</h3><div class="portfolio-position-grid">${positions.map(x => `<div class="portfolio-position"><b>${esc(x.symbol)}</b><span>${esc(ASSET_TYPES[x.asset_type] || x.asset_type)}</span><strong>${x.quantity.toLocaleString('tr-TR', { maximumFractionDigits: 8 })} birim</strong></div>`).join('')}</div></div>` : '<p class="side-note portfolio-empty">Henüz paylaşılmış açık pozisyon yok.</p>'}
+        <div class="portfolio-history-head"><h3>İşlem geçmişi</h3><span>En son 100 kayıt</span></div>
+        <div class="portfolio-trade-list">${transactions.length ? transactions.map(tx => transactionCard(tx, own)).join('') : '<div class="feed-empty">Henüz görünür bir portföy işlemi yok.</div>'}</div>
+        <p class="portfolio-disclaimer">Portföy bilgileri kullanıcı tarafından manuel girilir; aracı kurum kayıtlarıyla doğrulanmaz. Gösterilen adetler paylaşılan işlemlerden hesaplanır, canlı piyasa değeri veya getiri iddiası içermez.</p>
+      </section>
       <section class="panel profile-posts"><div class="side-head"><h2>Son gönderiler</h2></div>
         ${posts.length ? posts.map(x => `<a class="side-post" href="${base}topluluk/konu.html?id=${x.id}"><span>${esc(x.category)}</span><b>${esc(x.title)}</b></a>`).join('') : '<p class="side-note">Henüz gönderi yok.</p>'}
       </section>`;
@@ -81,10 +202,20 @@ export function initProfilePage() {
       const result = isFollowing
         ? await sb.from('community_follows').delete().eq('follower_id', user.id).eq('following_id', targetId)
         : await sb.from('community_follows').insert({ follower_id: user.id, following_id: targetId });
-      if (result.error) { btn.disabled = false; showToast('Takip işlemi yapılamadı. Veritabanı kurulumu tamamlanmış mı kontrol edin.'); return; }
+      if (result.error) { btn.disabled = false; showToast('Takip işlemi yapılamadı.'); return; }
       showToast(isFollowing ? 'Takipten çıkarıldın.' : 'Üye takip ediliyor.');
       started = false; start();
     });
+
+    root.querySelector('#addPortfolioTrade')?.addEventListener('click', () => openTransactionModal(sb, user, () => { started = false; start(); }));
+    root.querySelectorAll('[data-delete-trade]').forEach(button => button.addEventListener('click', async () => {
+      const id = button.dataset.deleteTrade;
+      if (!window.confirm('Bu portföy işlemini silmek istiyor musun?')) return;
+      button.disabled = true;
+      const { error } = await sb.from('community_portfolio_transactions').delete().eq('id', id).eq('user_id', user.id);
+      if (error) { button.disabled = false; showToast('İşlem silinemedi.'); return; }
+      showToast('Portföy işlemi silindi.'); started = false; start();
+    }));
 
     root.querySelector('#editProfile')?.addEventListener('click', () => {
       root.innerHTML = `
@@ -116,11 +247,8 @@ export function initProfilePage() {
               : 'Kullanıcı adı güncellenemedi. Lütfen tekrar deneyin.';
             return;
           }
-          // Veritabanı adı güncellendi; üst menü bu alanı Supabase oturum metadata'sından okur.
           const metadataResult = await sb.auth.updateUser({ data: { username: nextUsername } });
-          if (metadataResult.error) {
-            console.warn('Kullanıcı adı oturum bilgisine aktarılamadı:', metadataResult.error);
-          }
+          if (metadataResult.error) console.warn('Kullanıcı adı oturum bilgisine aktarılamadı:', metadataResult.error);
         }
         const result = await sb.from('community_profiles')
           .update({ display_name: v.display_name.trim(), bio: v.bio.trim() })
