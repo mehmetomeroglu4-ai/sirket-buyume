@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="FinSözlük tahvil ve faiz piyasaları: ABD Hazine getirileri ve Avrupa uzun vadeli faiz istatistikleri.">
+<title>Tahvil ve Faiz Piyasaları | FinSözlük</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:#f4f6fa;--panel:#fff;--ink:#172033;--muted:#687386;--line:#e1e6ef;--accent:#3157c8;--soft:#edf2ff;--green:#16834a;--red:#c43d3d;--shadow:0 8px 28px rgba(25,40,70,.07)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d121b;--panel:#151d2a;--ink:#edf2fb;--muted:#a5b0c2;--line:#2a3546;--accent:#91aaff;--soft:#1d2a45;--green:#64d99a;--red:#ff8888;--shadow:0 8px 28px rgba(0,0,0,.22)}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{max-width:1320px;margin:auto;padding:24px 24px 12px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{font-weight:800;letter-spacing:-.03em;font-size:22px}.brand span{color:var(--accent)}.back{color:var(--accent);text-decoration:none;font-weight:650}
+h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.04em;margin:18px 0 5px}.subtitle{color:var(--muted);margin:0}
+main{max-width:1320px;margin:auto;padding:12px 24px 50px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}.tab{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 16px;border-radius:999px;font:inherit;font-weight:650;cursor:pointer}.tab.active{background:var(--accent);border-color:var(--accent);color:white}
+.toolbar,.panel,.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:12px;padding:14px;margin-bottom:14px}.field{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:12px;font-weight:650}.field select,.field input{min-width:150px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 10px;font:inherit}
+button{font:inherit}.primary{background:var(--accent);color:#fff;border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}.secondary{background:var(--soft);color:var(--accent);border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-weight:650;cursor:pointer}.spacer{flex:1}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}.stat{padding:15px}.stat small{display:block;color:var(--muted);font-weight:650}.stat strong{display:block;font-size:25px;letter-spacing:-.03em;margin:4px 0}.stat span{color:var(--muted);font-size:12px}
+.panel{padding:16px;margin:14px 0}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.panel h2{font-size:17px;margin:0}.chart-wrap{height:390px;margin-top:12px;position:relative}
+.status{color:var(--muted);font-size:13px;margin:8px 2px;min-height:22px}.status.error{color:var(--red)}.status.good{color:var(--green)}
+.source{font-size:12px;color:var(--muted);line-height:1.65}.source a{color:var(--accent)}.notice{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--muted);font-size:13px}
+.global-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.global-card{border:1px solid var(--line);border-radius:12px;padding:14px}.global-card h3{margin:0 0 5px;font-size:15px}.pill{display:inline-block;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:750;background:#fff2d5;color:#805700}.pill.ok{background:#e1f5e9;color:#12683a}
+.modal{position:fixed;inset:0;background:#07101dcc;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}.modal.open{display:flex}.dialog{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(420px,100%);box-shadow:var(--shadow)}.dialog h2{margin:0 0 12px}.dialog input{width:100%;padding:11px;margin:5px 0 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}.dialog-actions{display:flex;gap:8px;flex-wrap:wrap}.hidden{display:none!important}
+footer{max-width:1320px;margin:auto;padding:0 24px 30px;color:var(--muted);font-size:12px}
+@media(max-width:760px){header{padding:18px 14px 8px}main{padding:10px 14px 36px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.chart-wrap{height:310px}.global-grid{grid-template-columns:1fr}.toolbar .field{flex:1 1 135px}.top{align-items:flex-start}.brand{font-size:19px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><div class="brand">Fin<span>Sözlük</span></div><a class="back" href="index.html">← Ana sayfa</a></div>
+  <h1>Tahvil ve Faiz Piyasaları</h1>
+  <p class="subtitle">Resmî kaynaklardan nominal ve reel tahvil getirileri, Avrupa uzun vadeli faizleri ve 20 yıllık tarihsel karşılaştırmalar.</p>
+</header>
+<main>
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-region="us">ABD</button>
+    <button class="tab" data-region="eu">Avrupa</button>
+    <button class="tab" data-region="global">Küresel göstergeler</button>
+  </div>
+
+  <section id="marketView">
+    <div class="toolbar">
+      <label class="field" id="curveField">Veri serisi
+        <select id="curveSelect">
+          <option value="us_treasury_par">ABD nominal getiri eğrisi</option>
+          <option value="us_treasury_real">ABD reel getiri eğrisi (TIPS)</option>
+        </select>
+      </label>
+      <label class="field" id="valueField">Vade
+        <select id="valueSelect"></select>
+      </label>
+      <label class="field">Tarihsel dönem
+        <select id="periodSelect"><option value="5">5 yıl</option><option value="10">10 yıl</option><option value="15">15 yıl</option><option value="20" selected>20 yıl</option></select>
+      </label>
+      <span class="spacer"></span>
+      <button class="secondary" id="csvButton">CSV indir</button>
+      <button class="secondary" id="loginButton">Yönetici girişi</button>
+      <button class="primary hidden" id="syncButton">Verileri güncelle</button>
+    </div>
+    <div class="cards">
+      <div class="stat"><small>Son gözlem</small><strong id="latestValue">—</strong><span id="latestDate">Veri bekleniyor</span></div>
+      <div class="stat"><small>Önceki gözleme göre</small><strong id="changeValue">—</strong><span id="changeLabel">Değişim</span></div>
+      <div class="stat"><small>Veri sıklığı</small><strong id="frequency">—</strong><span>Kaynak yayın takvimine bağlı</span></div>
+      <div class="stat"><small>Veri kapsamı</small><strong id="coverage">—</strong><span>Arşivlenen gerçek gözlemler</span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2 id="chartTitle">20 yıllık getiri geçmişi</h2><span class="source" id="chartUnit">Yıllık getiri (%)</span></div>
+      <div class="chart-wrap"><canvas id="historyChart" aria-label="Tahvil getirisi tarihsel grafiği"></canvas></div>
+      <p class="status" id="dataStatus" aria-live="polite">Veriler yükleniyor…</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2 id="latestCurveTitle">Son yayımlanan getiri eğrisi</h2><span class="source" id="latestCurveDate"></span></div>
+      <div class="chart-wrap" style="height:270px"><canvas id="curveChart" aria-label="Son getiri eğrisi"></canvas></div>
+    </div>
+    <div class="notice" id="attribution">Veri kaynakları ve lisans bilgileri yükleniyor…</div>
+  </section>
+
+  <section id="globalView" class="hidden">
+    <div class="notice" style="margin-bottom:14px">Küresel veri alanı hazırlanıyor. Aşağıdaki kaynakların kapsamı, herkese açık yeniden yayınlama koşulları doğrulanmadan veri yayımlanmayacaktır.</div>
+    <div class="global-grid">
+      <div class="global-card"><h3>BIS – Küresel borç ve kredi istatistikleri</h3><span class="pill ok">Resmî istatistikler</span><p class="source">Ülkeler arası kredi, borç ve finansal sistem göstergeleri. Kaynak: Bank for International Settlements.</p><a href="https://data.bis.org/" target="_blank" rel="noopener">BIS veri portalı ↗</a></div>
+      <div class="global-card"><h3>FINRA TRACE – Tahvil işlem verileri</h3><span class="pill">Yayınlama izni inceleniyor</span><p class="source">ABD şirket tahvili ve Hazine tahvili işlem aktivitesi. Bireysel public credential ticari kullanım için tasarlanmamıştır; halka açık dağıtım hakkı netleşmeden aktarılmayacaktır.</p><a href="https://developer.finra.org/" target="_blank" rel="noopener">FINRA Developer Center ↗</a></div>
+      <div class="global-card"><h3>ICE Fixed Income</h3><span class="pill">Ticari lisans gerekli</span><p class="source">Geniş kapsamlı tahvil fiyatlama, değerlendirme ve referans verileri. Lisans alınmadığı sürece kullanılmaz.</p><a href="https://www.ice.com/fixed-income-data-services" target="_blank" rel="noopener">ICE Fixed Income ↗</a></div>
+      <div class="global-card"><h3>FRED</h3><span class="pill">Yeniden yayınlama izni gerekli</span><p class="source">Makroekonomik ve faiz serileri. API erişimi, veriyi arşivleme ve halka açık yeniden dağıtma hakkı anlamına gelmez. Bu nedenle izin alınana kadar veri deposuna kopyalanmaz.</p><a href="https://fred.stlouisfed.org/docs/api/terms_of_use.html" target="_blank" rel="noopener">FRED API kullanım koşulları ↗</a></div>
+    </div>
+  </section>
+</main>
+<footer>FinSözlük finansal bilgi ve eğitim amaçlıdır; yatırım tavsiyesi değildir. Veriler kaynak kuruluşların yayın takvimine ve revizyonlarına tabidir. Eksik değerler tahmin edilmez. Piyasa verileri gecikmeli olabilir.</footer>
+
+<div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <div class="dialog">
+    <h2 id="loginTitle">Yönetici girişi</h2>
+    <label class="field">E-posta<input id="emailInput" type="email" autocomplete="username" placeholder="E-posta adresi"></label>
+    <label class="field">Şifre<input id="passwordInput" type="password" autocomplete="current-password" placeholder="Şifre"></label>
+    <div class="dialog-actions"><button class="primary" id="emailLogin">Giriş yap</button><button class="secondary" id="googleLogin">Google ile giriş</button><button class="secondary" id="closeModal">Kapat</button></div>
+    <p class="status" id="loginStatus"></p>
+  </div>
+</div>
+
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+const SUPABASE_URL = "https://hqiiirazqmqvromdahre.supabase.co";
+const SUPABASE_KEY = "sb_publishable_XqaKBaUFDSk3kxHG3pT6Yw_QzXu6_4M";
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = (id) => document.getElementById(id);
+let catalog = {}, activeRegion = "us", historyChart = null, curveChart = null, currentRows = [], currentCurve = null, currentValueKey = null;
+
+const countryLabels = {DE:"Almanya",FR:"Fransa",IT:"İtalya",ES:"İspanya",NL:"Hollanda",PT:"Portekiz",GR:"Yunanistan"};
+const isAdmin = (user) => {
+  const m = user?.app_metadata || {}, roles = Array.isArray(m.roles) ? m.roles : [];
+  return ["admin","super_admin"].includes(m.role) || roles.some(r => ["admin","super_admin"].includes(r)) || m.is_admin === true || m.is_super_admin === true;
+};
+function status(message, kind="") { $("dataStatus").textContent=message; $("dataStatus").className="status "+kind; }
+function fmt(value) { return value == null ? "—" : Number(value).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:3})+"%"; }
+function dateLabel(date) { return new Date(date+"T00:00:00").toLocaleDateString("tr-TR",{year:"numeric",month:"short",day:"2-digit"}); }
+function yearStart(years) { const d=new Date(); d.setFullYear(d.getFullYear()-years); return d.toISOString().slice(0,10); }
+function destroyCharts(){if(historyChart){historyChart.destroy();historyChart=null;}if(curveChart){curveChart.destroy();curveChart=null;}}
+async function loadCatalog(){
+  const {data,error}=await supabase.from("fixed_income_curves").select("*").eq("is_public",true);
+  if(error) throw error;
+  catalog=Object.fromEntries((data||[]).map(x=>[x.curve_id,x]));
+}
+function curveForRegion(){return activeRegion==="eu"?"ecb_ltir_10y":$("curveSelect").value;}
+function populateControls(){
+  const us=activeRegion==="us", curveId=us?$("curveSelect").value:"ecb_ltir_10y";
+  const meta=catalog[curveId]; if(!meta)return;
+  $("curveField").classList.toggle("hidden",!us);
+  $("valueField").querySelector("span");
+  const labels=meta.value_labels||{};
+  const previous=$("valueSelect").value;
+  $("valueSelect").innerHTML="";
+  for(const [key,label] of Object.entries(labels)){
+    const opt=document.createElement("option");opt.value=key;opt.textContent=label;$("valueSelect").append(opt);
+  }
+  const defaultKey=us?(labels["10Y"]?"10Y":Object.keys(labels)[0]):"DE";
+  $("valueSelect").value=Object.prototype.hasOwnProperty.call(labels,previous)?previous:defaultKey;
+  $("valueSelect").setAttribute("aria-label",us?"Vade":"Ülke");
+  $("valueField").firstChild.textContent=us?"Vade":"Ülke";
+  $("chartTitle").textContent=us?"20 yıllık getiri geçmişi":"Avrupa ülkeleri – 10 yıllık devlet tahvili faizi";
+  $("latestCurveTitle").textContent=us?"Son yayımlanan getiri eğrisi":"Son yayımlanan ülke karşılaştırması";
+}
+async function loadData(){
+  if(activeRegion==="global")return;
+  const curveId=curveForRegion(), meta=catalog[curveId];
+  if(!meta){status("Bu veri serisi henüz tanımlı değil.","error");return;}
+  populateControls();
+  status("Gerçek piyasa verileri Supabase arşivinden yükleniyor…");
+  const start=yearStart(Number($("periodSelect").value)||20);
+  const {data,error}=await supabase.from("fixed_income_curve_observations").select("observation_date,values").eq("curve_id",curveId).gte("observation_date",start).order("observation_date",{ascending:true}).limit(12000);
+  if(error){status("Veri yüklenemedi: "+error.message,"error");return;}
+  currentRows=data||[];currentCurve=curveId;currentValueKey=$("valueSelect").value;
+  $("attribution").innerHTML="<strong>Kaynak:</strong> "+meta.source_name+" · <a href='"+meta.source_url+"' target='_blank' rel='noopener'>Resmî veri sayfası</a><br><strong>Lisans:</strong> "+meta.license_note+"<br><strong>Güncelleme:</strong> "+(meta.frequency==="Günlük"?"İş günlerinde":"Aylık yayın takvimine göre")+(currentRows.length?"; son arşiv kaydı "+dateLabel(currentRows[currentRows.length-1].observation_date)+".":".");
+  if(!currentRows.length){status("Henüz veri kaydı bulunmuyor. Yönetici hesabıyla giriş yapıp veri güncellemesi başlatılabilir.");updateStats(meta,[]);destroyCharts();return;}
+  updateStats(meta,currentRows);
+  drawHistory(meta,currentRows);
+  drawLatestCurve(meta,currentRows);
+  status(currentRows.length.toLocaleString("tr-TR")+" gerçek gözlem kaydı yüklendi.","good");
+}
+function updateStats(meta,rows){
+  const key=$("valueSelect").value;
+  const values=rows.map(r=>({date:r.observation_date,value:Number(r.values?.[key])})).filter(x=>Number.isFinite(x.value));
+  const last=values.at(-1),prev=values.at(-2);
+  $("latestValue").textContent=fmt(last?.value);
+  $("latestDate").textContent=last?dateLabel(last.date):"Veri bulunamadı";
+  $("changeValue").textContent=last&&prev?((last.value-prev.value)>=0?"+":"")+((last.value-prev.value)*100).toFixed(1)+" bp":"—";
+  $("changeLabel").textContent=last&&prev?"Önceki gözleme göre baz puan":"Yeterli veri yok";
+  $("frequency").textContent=meta.frequency;
+  $("coverage").textContent=rows.length.toLocaleString("tr-TR")+" kayıt";
+}
+function chartOptions(){return {responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>" "+Number(c.parsed.y).toLocaleString("tr-TR",{maximumFractionDigits:3})+"%"}}},scales:{x:{ticks:{maxTicksLimit:9,maxRotation:0},grid:{display:false}},y:{title:{display:true,text:"Getiri (%)"},ticks:{callback:v=>v+"%"}}}};}
+function drawHistory(meta,rows){
+  const key=$("valueSelect").value, label=meta.value_labels?.[key]||key;
+  const points=rows.map(r=>({date:r.observation_date,value:Number(r.values?.[key])})).filter(p=>Number.isFinite(p.value));
+  if(historyChart)historyChart.destroy();
+  historyChart=new Chart($("historyChart"),{type:"line",data:{labels:points.map(p=>dateLabel(p.date)),datasets:[{label:label,data:points.map(p=>p.value),borderColor:"#3157c8",backgroundColor:"rgba(49,87,200,.12)",borderWidth:2,pointRadius:0,pointHitRadius:8,tension:.15,fill:true}]},options:chartOptions()});
+  $("chartUnit").textContent=meta.frequency+" · "+label+" · %";
+}
+function drawLatestCurve(meta,rows){
+  const latest=rows.at(-1), values=latest?.values||{};
+  const labels=Object.keys(meta.value_labels||{}).filter(k=>Number.isFinite(Number(values[k])));
+  const names=labels.map(k=>meta.value_labels[k]);
+  if(curveChart)curveChart.destroy();
+  curveChart=new Chart($("curveChart"),{type:activeRegion==="eu"?"bar":"line",data:{labels:names,datasets:[{label:"Getiri (%)",data:labels.map(k=>Number(values[k])),borderColor:"#16834a",backgroundColor:activeRegion==="eu"?"rgba(22,131,74,.65)":"rgba(22,131,74,.12)",borderWidth:2,pointRadius:3,tension:.2,fill:activeRegion!=="eu"}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>v+"%"}}}}});
+  $("latestCurveDate").textContent=latest?dateLabel(latest.observation_date):"";
+}
+function exportCsv(){
+  const key=$("valueSelect").value,meta=catalog[currentCurve];
+  if(!currentRows.length||!meta)return;
+  const lines=[["date",key,"unit","source"],...currentRows.map(r=>[r.observation_date,r.values?.[key]??"",meta.unit,meta.source_name])];
+  const csv=lines.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));a.download="finsozluk-"+currentCurve+"-"+key+".csv";a.click();URL.revokeObjectURL(a.href);
+}
+async function refreshAuth(){
+  const {data}=await supabase.auth.getSession(),user=data.session?.user;
+  $("syncButton").classList.toggle("hidden",!isAdmin(user));
+  $("loginButton").textContent=user?(isAdmin(user)?"Yönetici hesabı açık":"Oturum açık"):"Yönetici girişi";
+}
+function openModal(){$("loginModal").classList.add("open");$("loginStatus").textContent="";}
+function closeModal(){$("loginModal").classList.remove("open");}
+$("loginButton").addEventListener("click",openModal);
+$("closeModal").addEventListener("click",closeModal);
+$("emailLogin").addEventListener("click",async()=>{
+  $("loginStatus").textContent="Giriş yapılıyor…";
+  const {error}=await supabase.auth.signInWithPassword({email:$("emailInput").value.trim(),password:$("passwordInput").value});
+  if(error){$("loginStatus").textContent=error.message;return;}
+  await refreshAuth();closeModal();$("loginStatus").textContent="";status("Oturum açıldı. Yönetici yetkisi varsa veri güncelleme açılır.","good");
+});
+$("googleLogin").addEventListener("click",async()=>{
+  const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});
+  if(error)$("loginStatus").textContent=error.message;
+});
+$("syncButton").addEventListener("click",async()=>{
+  $("syncButton").disabled=true;$("syncButton").textContent="Veriler güncelleniyor…";
+  status("Treasury ve ECB kaynakları sorgulanıyor. İlk tarihsel aktarım biraz sürebilir.");
+  const {data,error}=await supabase.functions.invoke("fixed-income-sync",{body:{action:"sync",startYear:2006}});
+  if(error){status("Güncelleme başarısız: "+error.message,"error");}
+  else if(data?.success){status("Güncelleme tamamlandı: "+data.total_records+" kayıt. Treasury: "+data.treasury_records+", ECB: "+data.ecb_records+(data.warnings?.length?" · Uyarı: "+data.warnings.join(" | "):""),"good");await loadData();}
+  else status("Güncelleme tamamlanamadı: "+(data?.warnings||[]).join(" | "),"error");
+  $("syncButton").disabled=false;$("syncButton").textContent="Verileri güncelle";
+});
+$("csvButton").addEventListener("click",exportCsv);
+$("curveSelect").addEventListener("change",loadData);
+$("valueSelect").addEventListener("change",()=>{if(currentCurve)loadData();});
+$("periodSelect").addEventListener("change",loadData);
+document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",async()=>{
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===tab));
+  activeRegion=tab.dataset.region;
+  $("marketView").classList.toggle("hidden",activeRegion==="global");
+  $("globalView").classList.toggle("hidden",activeRegion!=="global");
+  if(activeRegion!=="global")await loadData();
+}));
+supabase.auth.onAuthStateChange(()=>refreshAuth());
+(async()=>{
+  try{await loadCatalog();await refreshAuth();await loadData();}
+  catch(error){status("Başlangıç verisi yüklenemedi: "+error.message,"error");}
+})();
+</script>
+</body>
+</html>
