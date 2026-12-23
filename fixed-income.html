@@ -340,7 +340,7 @@ async function searchEsmaBonds(){
     }else{
       for(const item of rows){
         const tr=document.createElement("tr");
-        const values=[item.isin,item.gnr_full_name||item.gnr_short_name||"—",item.gnr_cfi_code||"—",item.gnr_notional_curr_code||"—",item.gnr_maturity_date||"—",item.gnr_fixed_rate==null?"—":String(item.gnr_fixed_rate)];
+        const values=[item.isin,item.gnr_full_name||item.gnr_short_name||"—",item.gnr_cfi_code||"—",item.gnr_notional_curr_code||"—",(item.bnd_maturity_date?String(item.bnd_maturity_date).slice(0,10):"—"),item.bnd_fixed_rate==null?"—":String(item.bnd_fixed_rate)+"%"];
         values.forEach(value=>{const td=document.createElement("td");td.textContent=value??"—";td.style.padding="9px";td.style.borderTop="1px solid var(--line)";tr.append(td);});
         body.append(tr);
       }
