@@ -82,7 +82,7 @@ footer{max-width:1320px;margin:auto;padding:0 24px 30px;color:var(--muted);font-
   </section>
 
   <section id="trView" class="hidden">
-    <div class="notice" style="margin-bottom:14px"><strong>Türkiye – Devlet tahvilleri ve faiz piyasası</strong><br>Resmî veri kaynağı: TCMB Elektronik Veri Dağıtım Sistemi (EVDS). Kaynak gösterilerek üçüncü taraf ürünlerde ve ticari amaçla yayımlamaya izin verilir. Otomatik veri aktarımı, EVDS API anahtarı ve doğrulanmış seri kodları tanımlandıktan sonra açılacaktır. Henüz alınmamış veriler grafik veya oran olarak gösterilmez.</div>
+    <div class="notice" style="margin-bottom:14px"><strong>Türkiye – Devlet tahvilleri ve faiz piyasası</strong><br>Resmî veri kaynağı: TCMB Elektronik Veri Dağıtım Sistemi (EVDS). Kaynak gösterilerek üçüncü taraf ürünlerde ve ticari amaçla yayımlamaya izin verilir. Türkiye verisini otomatik aktarmak için EVDS profilinden API anahtarı alınmalı ve Supabase Edge Function Secrets bölümüne EVDS_API_KEY adıyla eklenmelidir. Anahtar tarayıcıya veya GitHub'a yazılmaz; seri kodları doğrulandıktan sonra 20 yıllık veri senkronizasyonu açılacaktır. Henüz alınmamış veriler grafik veya oran olarak gösterilmez.</div>
     <div class="global-grid">
       <div class="global-card"><h3>Devlet iç borçlanma senetleri (DİBS)</h3><span class="pill">Veri bağlantısı hazırlanıyor</span><p class="source">Gösterge tahvil faizleri, vade ve ihraç bilgileri. Kaynak: TCMB EVDS ve Hazine ve Maliye Bakanlığı.</p><a href="https://evds3.tcmb.gov.tr/aramaSonuclari/Faiz/" target="_blank" rel="noopener">TCMB EVDS faiz serileri ↗</a></div>
       <div class="global-card"><h3>Özel sektör borçlanma senetleri</h3><span class="pill">Ücretsiz referans verileri</span><p class="source">Yurt içi/yurt dışı ihraç stokları, nominal ve piyasa değeri, vade dağılımları. Şirket bazında fiyat/getiri verisi ayrı kaynak gerektirir.</p><a href="https://evds3.tcmb.gov.tr/tumSeriler" target="_blank" rel="noopener">EVDS menkul kıymet istatistikleri ↗</a></div>
@@ -112,7 +112,7 @@ footer{max-width:1320px;margin:auto;padding:0 24px 30px;color:var(--muted);font-
           <tbody id="esmaResultsBody"><tr><td colspan="9" style="padding:12px">Arama bekleniyor.</td></tr></tbody>
         </table>
       </div>
-      <p class="source">Kaynak: <a href="https://registers.esma.europa.eu/publication/searchRegister?core=esma_registers_firds" target="_blank" rel="noopener">ESMA FIRDS</a>. Referans verisidir; canlı fiyat, piyasa getirisi veya işlem hacmi sağlamaz.</p>
+      <p class="source">Kaynak: <a href="https://registers.esma.europa.eu/publication/searchRegister?core=esma_registers_firds" target="_blank" rel="noopener">ESMA FIRDS</a> + <a href="https://www.gleif.org/en/lei-data/gleif-api/" target="_blank" rel="noopener">GLEIF</a> (ihraççı unvanı/ülkesi). Referans verisidir; canlı fiyat, piyasa getirisi veya işlem hacmi sağlamaz.</p>
     </div>
     <div class="panel" id="corporateDataPanel">
       <div class="panel-head"><h2>Doğrulanmış şirket tahvili kayıtları</h2><span class="source" id="corporateStatus">Kamuya açık referans kayıtları</span></div>
