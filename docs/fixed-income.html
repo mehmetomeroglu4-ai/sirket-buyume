@@ -351,7 +351,7 @@ async function loadCorporateInstruments(){
   body.replaceChildren();
   label.textContent="Supabase kayıtları kontrol ediliyor…";
   try{
-    const rows=await restGet("corporate_bond_instruments","select=isin,issuer,issuer_country,currency,coupon_rate,maturity_date,source_name,source_url&order=maturity_date.asc&limit=200");
+    const rows=await restGet("corporate_bond_instruments","select=isin,issuer_name,issuer_country,currency,coupon_rate,maturity_date,source_name,source_url&order=maturity_date.asc&limit=200");
     if(!rows.length){
       const tr=document.createElement("tr"), td=document.createElement("td");
       td.colSpan=7;td.textContent="Henüz doğrulanmış şirket tahvili enstrümanı kaydedilmedi. Bu nedenle burada fiyat, kupon veya ISIN verisi uydurulmaz.";
@@ -360,7 +360,7 @@ async function loadCorporateInstruments(){
     }
     for(const item of rows){
       const tr=document.createElement("tr");
-      const values=[item.isin,item.issuer,item.issuer_country,item.currency||"—",item.coupon_rate==null?"—":String(item.coupon_rate)+"%",item.maturity_date||"—"];
+      const values=[item.isin,item.issuer_name,item.issuer_country,item.currency||"—",item.coupon_rate==null?"—":String(item.coupon_rate)+"%",item.maturity_date||"—"];
       values.forEach(value=>{const td=document.createElement("td");td.textContent=value??"—";td.style.padding="9px";td.style.borderTop="1px solid var(--line)";tr.append(td);});
       const td=document.createElement("td"),a=document.createElement("a");
       a.textContent=item.source_name||"Kaynak";a.href=item.source_url;a.target="_blank";a.rel="noopener noreferrer";
