@@ -264,6 +264,12 @@ export function initProfilePage() {
         showToast('Profil güncellendi.'); started = false; start();
       };
     });
+    } catch (error) {
+      console.error('Profil yüklenirken hata oluştu:', error);
+      started = false;
+      root.innerHTML = '<div class="feed-empty"><b>Profil şu anda yüklenemedi.</b><p>Bağlantı veya üyelik servisi yanıt vermemiş olabilir. Yeniden deneyebilirsin.</p><button class="btn primary" id="profileRetry" type="button">Yeniden dene</button></div>';
+      root.querySelector('#profileRetry')?.addEventListener('click', () => start());
+    }
   };
 
   ready.then(() => { onUser(() => { started = false; start(); }); });
