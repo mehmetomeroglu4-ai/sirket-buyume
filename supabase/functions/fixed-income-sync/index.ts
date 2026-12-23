@@ -132,22 +132,27 @@ Deno.serve(async (req: Request) => {
     }
 
     const authHeader = req.headers.get("Authorization") ?? "";
-    const token = authHeader.replace(/^Bearer\s+/i, "");
+    const token = authHeader.replace(/^Bearer\\s+/i, "");
     if (!token || token === authHeader) return json({ error: "Authentication required" }, 401);
 
-    const userClient = createClient(supabaseUrl, publishableKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-      global: { headers: { Authorization: `Bearer ${token}` } }
-    });
-    const { data: authData, error: authError } = await userClient.auth.getUser(token);
-    if (authError || !authData.user) return json({ error: "Invalid session" }, 401);
+    // Scheduled GitHub Actions may authenticate with the exact server-only
+    // Supabase secret/service-role key. Never accept a publishable key here.
+    const internalJob = token === secretKey || token === Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!internalJob) {
+      const userClient = createClient(supabaseUrl, publishableKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+        global: { headers: { Authorization: `Bearer ${token}` } }
+      });
+      const { data: authData, error: authError } = await userClient.auth.getUser(token);
+      if (authError || !authData.user) return json({ error: "Invalid session" }, 401);
 
-    const meta = authData.user.app_metadata ?? {};
-    const roles = Array.isArray(meta.roles) ? meta.roles : [];
-    const allowed = meta.role === "admin" || meta.role === "super_admin" ||
-      roles.includes("admin") || roles.includes("super_admin") ||
-      meta.is_admin === true || meta.is_super_admin === true;
-    if (!allowed) return json({ error: "Administrator permission required" }, 403);
+      const meta = authData.user.app_metadata ?? {};
+      const roles = Array.isArray(meta.roles) ? meta.roles : [];
+      const allowed = meta.role === "admin" || meta.role === "super_admin" ||
+        roles.includes("admin") || roles.includes("super_admin") ||
+        meta.is_admin === true || meta.is_super_admin === true;
+      if (!allowed) return json({ error: "Administrator permission required" }, 403);
+    }
 
     const admin = createClient(supabaseUrl, secretKey, {
       auth: { persistSession: false, autoRefreshToken: false }
