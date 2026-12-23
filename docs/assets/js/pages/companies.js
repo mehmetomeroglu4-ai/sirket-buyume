@@ -230,9 +230,9 @@ function renderTable() {
         </button></td>
         <td class="company"><div class="company-cell">${tile(
           r.ticker
-        )}<div class="company-meta"><div class="nm">${esc(r.name)}</div><div class="sub">${esc(
+        )}<div class="company-meta"><a class="nm" data-company-page href="${document.body.dataset.base || ''}company.html?ticker=${encodeURIComponent(r.ticker)}&name=${encodeURIComponent(r.name)}&country=${encodeURIComponent(r.country)}&cik=${encodeURIComponent(r.cik || '')}" style="color:inherit;text-decoration:none">${esc(r.name)}</a><div class="sub">${esc(
         r.ticker
-      )} · ${esc(r.country)}</div></div></div></td>
+      )} · ${esc(r.country)} · <span style="color:var(--brand)">Haberler ↗</span></div></div></div></td>
         ${cells}
       </tr>`;
     })
@@ -503,6 +503,7 @@ export function initCompaniesPage() {
 
   /* satır ve favori */
   tbody.addEventListener('click', e => {
+    if (e.target.closest('[data-company-page]')) return;
     const star = e.target.closest('[data-star]');
     if (star) {
       e.stopPropagation();
@@ -517,7 +518,7 @@ export function initCompaniesPage() {
 
   tbody.addEventListener('keydown', e => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
-    if (e.target.closest('[data-star]')) return;
+    if (e.target.closest('[data-star], [data-company-page]')) return;
     const tr = e.target.closest('tr[data-ticker]');
     if (!tr) return;
     e.preventDefault();
