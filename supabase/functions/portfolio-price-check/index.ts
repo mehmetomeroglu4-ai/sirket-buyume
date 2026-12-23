@@ -80,11 +80,15 @@ Deno.serve(async (req: Request) => {
     let candle: { timestamp: number; low: number; high: number; close: number | null } | null = null;
     for (let i = timestamps.length - 1; i >= 0; i--) {
       if (istanbulDate(timestamps[i]) !== today) continue;
-      const low = Number(quote.low?.[i]);
-      const high = Number(quote.high?.[i]);
-      const close = Number(quote.close?.[i]);
+      const rawLow = quote.low?.[i];
+      const rawHigh = quote.high?.[i];
+      const rawClose = quote.close?.[i];
+      if (rawLow == null || rawHigh == null) continue;
+      const low = Number(rawLow);
+      const high = Number(rawHigh);
+      const close = rawClose == null ? null : Number(rawClose);
       if (Number.isFinite(low) && Number.isFinite(high) && high >= low) {
-        candle = { timestamp: timestamps[i], low, high, close: Number.isFinite(close) ? close : null };
+        candle = { timestamp: timestamps[i], low, high, close: close != null && Number.isFinite(close) ? close : null };
         break;
       }
     }
