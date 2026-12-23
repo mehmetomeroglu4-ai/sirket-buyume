@@ -355,3 +355,16 @@
   .portfolio-trade-numbers strong{width:100%;margin-left:0}
   .portfolio-form-grid{grid-template-columns:1fr}
 }
+
+
+/* Portfolio same-day market reference check */
+.portfolio-price-check{display:grid;gap:3px;margin-top:9px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font-size:11px;background:var(--surface-2,var(--panel-2,#f7f8fa))}
+.portfolio-price-check b{font-size:11px}
+.portfolio-price-check small{font-size:10px;color:var(--muted)}
+.portfolio-price-check.is-matched{border-color:var(--good,#16834a);background:var(--good-bg,#e6f5eb)}
+.portfolio-price-check.is-near{border-color:#c58a24;background:rgba(197,138,36,.08)}
+.portfolio-price-check.is-outlier{border-color:var(--bad,#b42318);background:var(--bad-bg,#fde8e6)}
+.portfolio-price-check-result{font-size:11px;line-height:1.55;color:var(--muted);padding:8px 10px;border-radius:8px;background:var(--surface-2,var(--panel-2,#f7f8fa));min-height:18px}
+.portfolio-price-check-result[data-status="matched"]{color:var(--good,#16834a)}
+.portfolio-price-check-result[data-status="near"]{color:#9a6700}
+.portfolio-price-check-result[data-status="outlier"]{color:var(--bad,#b42318)}
