@@ -41,6 +41,10 @@
 
   <div class="community-layout">
     <section aria-label="Gönderiler">
+      <nav class="community-feed-tabs" id="feedScope" aria-label="Gönderi akışı">
+        <button type="button" class="active" data-scope="all">Keşfet</button>
+        <button type="button" data-scope="following">Takip ettiklerim</button>
+      </nav>
       <div class="feed-tools community-tools">
         <div class="chips" id="postCats" role="group" aria-label="Kategoriler"></div>
         <div class="community-controls">
@@ -52,6 +56,15 @@
     </section>
 
     <aside class="community-side" aria-label="Topluluk yan paneli">
+      <section class="panel member-discovery">
+        <div class="side-head"><h4>Üye bul</h4><span>Topluluk</span></div>
+        <label class="member-search" for="memberSearch"><span aria-hidden="true">⌕</span><input id="memberSearch" type="search" placeholder="Kullanıcı adı veya isim ara…" autocomplete="off"></label>
+        <div id="memberSearchResults" class="member-search-results"><p class="side-note">Üyeleri bulmak için arama yap.</p></div>
+      </section>
+      <section class="panel following-people-panel">
+        <div class="side-head"><h4>Takip ettiklerim</h4><span id="followingPeopleCount">0 kişi</span></div>
+        <div id="followingPeopleList" class="following-people-list"><p class="side-note">Yükleniyor…</p></div>
+      </section>
       <section class="panel">
         <div class="side-head">
           <h4>Bu hafta</h4>
