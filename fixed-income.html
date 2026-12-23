@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="FinSözlük tahvil ve faiz piyasaları: ABD Hazine getirileri ve Avrupa uzun vadeli faiz istatistikleri.">
 <title>Tahvil ve Faiz Piyasaları | FinSözlük</title>
+<link rel="stylesheet" href="assets/css/main.css?v=20261223-fixedincome2">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <style>
-:root{color-scheme:light dark;--bg:#f4f6fa;--panel:#fff;--ink:#172033;--muted:#687386;--line:#e1e6ef;--accent:#3157c8;--soft:#edf2ff;--green:#16834a;--red:#c43d3d;--shadow:0 8px 28px rgba(25,40,70,.07)}
-@media(prefers-color-scheme:dark){:root{--bg:#0d121b;--panel:#151d2a;--ink:#edf2fb;--muted:#a5b0c2;--line:#2a3546;--accent:#91aaff;--soft:#1d2a45;--green:#64d99a;--red:#ff8888;--shadow:0 8px 28px rgba(0,0,0,.22)}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-header{max-width:1320px;margin:auto;padding:24px 24px 12px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{font-weight:800;letter-spacing:-.03em;font-size:22px}.brand span{color:var(--accent)}.back{color:var(--accent);text-decoration:none;font-weight:650}
+:root{--panel:var(--surface);--accent:var(--brand);--soft:var(--brand-soft);--shadow:var(--shadow-sm)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#fixedIncomeHeader{position:relative;z-index:2}.page-shell{max-width:1320px;margin:auto;padding:24px 28px 12px;position:relative;z-index:1}
 h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.04em;margin:18px 0 5px}.subtitle{color:var(--muted);margin:0}
-main{max-width:1320px;margin:auto;padding:12px 24px 50px}
+main{max-width:1320px;margin:auto;padding:12px 28px 50px;position:relative;z-index:1}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}.tab{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 16px;border-radius:999px;font:inherit;font-weight:650;cursor:pointer}.tab.active{background:var(--accent);border-color:var(--accent);color:white}
 .toolbar,.panel,.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
 .toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:12px;padding:14px;margin-bottom:14px}.field{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:12px;font-weight:650}.field select,.field input{min-width:150px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 10px;font:inherit}
@@ -24,15 +24,12 @@ button{font:inherit}.primary{background:var(--accent);color:#fff;border:0;border
 .global-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.global-card{border:1px solid var(--line);border-radius:12px;padding:14px}.global-card h3{margin:0 0 5px;font-size:15px}.pill{display:inline-block;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:750;background:#fff2d5;color:#805700}.pill.ok{background:#e1f5e9;color:#12683a}
 .modal{position:fixed;inset:0;background:#07101dcc;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}.modal.open{display:flex}.dialog{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(420px,100%);box-shadow:var(--shadow)}.dialog h2{margin:0 0 12px}.dialog input{width:100%;padding:11px;margin:5px 0 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}.dialog-actions{display:flex;gap:8px;flex-wrap:wrap}.hidden{display:none!important}
 footer{max-width:1320px;margin:auto;padding:0 24px 30px;color:var(--muted);font-size:12px}
-@media(max-width:760px){header{padding:18px 14px 8px}main{padding:10px 14px 36px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.chart-wrap{height:310px}.global-grid{grid-template-columns:1fr}.toolbar .field{flex:1 1 135px}.top{align-items:flex-start}.brand{font-size:19px}}
+@media(max-width:760px){.page-shell{padding:18px 14px 8px}main{padding:10px 14px 36px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.chart-wrap{height:310px}.global-grid{grid-template-columns:1fr}.toolbar .field{flex:1 1 135px}.top{align-items:flex-start}.brand{font-size:19px}}
 </style>
 </head>
-<body>
-<header>
-  <div class="top"><div class="brand">Fin<span>Sözlük</span></div><a class="back" href="index.html">← Ana sayfa</a></div>
-  <h1>Tahvil ve Faiz Piyasaları</h1>
-  <p class="subtitle">Resmî kaynaklardan nominal ve reel tahvil getirileri, Avrupa uzun vadeli faizleri ve 20 yıllık tarihsel karşılaştırmalar.</p>
-</header>
+<body data-page="fixed-income" data-base="">
+<div data-site-header id="fixedIncomeHeader"></div>
+<div class="page-shell"><h1>Tahvil ve Faiz Piyasaları</h1><p class="subtitle">Resmî kaynaklardan nominal ve reel tahvil getirileri, Avrupa uzun vadeli faizleri ve 20 yıllık tarihsel karşılaştırmalar.</p></div>
 <main>
   <div class="tabs" role="tablist">
     <button class="tab active" data-region="us">ABD</button>
@@ -87,7 +84,7 @@ footer{max-width:1320px;margin:auto;padding:0 24px 30px;color:var(--muted);font-
     </div>
   </section>
 </main>
-<footer>FinSözlük finansal bilgi ve eğitim amaçlıdır; yatırım tavsiyesi değildir. Veriler kaynak kuruluşların yayın takvimine ve revizyonlarına tabidir. Eksik değerler tahmin edilmez. Piyasa verileri gecikmeli olabilir.</footer>
+<div data-site-footer></div>
 
 <div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
   <div class="dialog">
@@ -101,6 +98,8 @@ footer{max-width:1320px;margin:auto;padding:0 24px 30px;color:var(--muted);font-
 
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { mountChrome } from "./assets/js/components/chrome.js?v=20261223-fixedincome2";
+mountChrome();
 const SUPABASE_URL = "https://hqiiirazqmqvromdahre.supabase.co";
 const SUPABASE_KEY = "sb_publishable_XqaKBaUFDSk3kxHG3pT6Yw_QzXu6_4M";
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -144,7 +143,6 @@ function populateControls(){
   const us=activeRegion==="us", curveId=us?$("curveSelect").value:"ecb_ltir_10y";
   const meta=catalog[curveId]; if(!meta)return;
   $("curveField").classList.toggle("hidden",!us);
-  $("valueField").querySelector("span");
   const labels=meta.value_labels||{};
   const previous=$("valueSelect").value;
   $("valueSelect").innerHTML="";
@@ -155,7 +153,7 @@ function populateControls(){
   $("valueSelect").value=Object.prototype.hasOwnProperty.call(labels,previous)?previous:defaultKey;
   $("valueSelect").setAttribute("aria-label",us?"Vade":"Ülke");
   $("valueField").firstChild.textContent=us?"Vade":"Ülke";
-  $("chartTitle").textContent=us?"20 yıllık getiri geçmişi":"Avrupa ülkeleri – 10 yıllık devlet tahvili faizi";
+  $("chartTitle").textContent=$("periodSelect").value+" yıllık getiri geçmişi";
   $("latestCurveTitle").textContent=us?"Son yayımlanan getiri eğrisi":"Son yayımlanan ülke karşılaştırması";
 }
 async function loadData(){
@@ -239,9 +237,9 @@ $("syncButton").addEventListener("click",async()=>{
   $("syncButton").disabled=false;$("syncButton").textContent="Verileri güncelle";
 });
 $("csvButton").addEventListener("click",exportCsv);
-$("curveSelect").addEventListener("change",loadData);
+$("curveSelect").addEventListener("change",()=>{populateControls();loadData();});
 $("valueSelect").addEventListener("change",()=>{if(currentCurve)loadData();});
-$("periodSelect").addEventListener("change",loadData);
+$("periodSelect").addEventListener("change",()=>{populateControls();loadData();});
 document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",async()=>{
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===tab));
   activeRegion=tab.dataset.region;
