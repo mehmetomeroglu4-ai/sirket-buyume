@@ -25,6 +25,13 @@ button{font:inherit}.primary{background:var(--accent);color:#fff;border:0;border
 .modal{position:fixed;inset:0;background:#07101dcc;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}.modal.open{display:flex}.dialog{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(420px,100%);box-shadow:var(--shadow)}.dialog h2{margin:0 0 12px}.dialog input{width:100%;padding:11px;margin:5px 0 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}.dialog-actions{display:flex;gap:8px;flex-wrap:wrap}.hidden{display:none!important}
 footer{max-width:1320px;margin:auto;padding:0 24px 30px;color:var(--muted);font-size:12px}
 @media(max-width:760px){.page-shell{padding:18px 14px 8px}main{padding:10px 14px 36px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.chart-wrap{height:310px}.global-grid{grid-template-columns:1fr}.toolbar .field{flex:1 1 135px}.top{align-items:flex-start}.brand{font-size:19px}}
+
+.global-toolbar{align-items:flex-end;flex-wrap:wrap}
+.global-toolbar .field{min-width:190px}
+#globalCountrySelect{min-width:220px;min-height:92px}
+#globalLatestTable td,#globalLatestTable th{border-bottom:1px solid var(--line);padding:9px}
+#globalLatestTable td:nth-child(2),#globalLatestTable td:nth-child(3){text-align:right;font-variant-numeric:tabular-nums}
+
 </style>
 </head>
 <body data-page="fixed-income" data-base="">
@@ -142,13 +149,31 @@ footer{max-width:1320px;margin:auto;padding:0 24px 30px;color:var(--muted);font-
     </div>
   </section>
   <section id="globalView" class="hidden">
-    <div class="notice" style="margin-bottom:14px">Küresel veri alanı hazırlanıyor. Aşağıdaki kaynakların kapsamı, herkese açık yeniden yayınlama koşulları doğrulanmadan veri yayımlanmayacaktır.</div>
-    <div class="global-grid">
-      <div class="global-card"><h3>BIS – Küresel borç ve kredi istatistikleri</h3><span class="pill ok">Resmî istatistikler</span><p class="source">Ülkeler arası kredi, borç ve finansal sistem göstergeleri. Kaynak: Bank for International Settlements.</p><a href="https://data.bis.org/" target="_blank" rel="noopener">BIS veri portalı ↗</a></div>
-      <div class="global-card"><h3>FINRA TRACE – Tahvil işlem verileri</h3><span class="pill">Yayınlama izni inceleniyor</span><p class="source">ABD şirket tahvili ve Hazine tahvili işlem aktivitesi. Bireysel public credential ticari kullanım için tasarlanmamıştır; halka açık dağıtım hakkı netleşmeden aktarılmayacaktır.</p><a href="https://developer.finra.org/" target="_blank" rel="noopener">FINRA Developer Center ↗</a></div>
-      <div class="global-card"><h3>ICE Fixed Income</h3><span class="pill">Ticari lisans gerekli</span><p class="source">Geniş kapsamlı tahvil fiyatlama, değerlendirme ve referans verileri. Lisans alınmadığı sürece kullanılmaz.</p><a href="https://www.ice.com/fixed-income-data-services" target="_blank" rel="noopener">ICE Fixed Income ↗</a></div>
-      <div class="global-card"><h3>FRED</h3><span class="pill">Yeniden yayınlama izni gerekli</span><p class="source">Makroekonomik ve faiz serileri. API erişimi, veriyi arşivleme ve halka açık yeniden dağıtma hakkı anlamına gelmez. Bu nedenle izin alınana kadar veri deposuna kopyalanmaz.</p><a href="https://fred.stlouisfed.org/docs/api/terms_of_use.html" target="_blank" rel="noopener">FRED API kullanım koşulları ↗</a></div>
+    <div class="notice" style="margin-bottom:14px"><strong>Küresel makroekonomik göstergeler</strong><br>Aktif veri kaynağı: World Bank – World Development Indicators (WDI). Veriler ülke ve yıl bazında gerçek gözlemlerdir; eksik yıllar tahminle doldurulmaz. 2000'den itibaren tarihsel karşılaştırma yapılabilir.</div>
+    <div class="toolbar global-toolbar">
+      <label class="field">Gösterge<select id="globalSeriesSelect"><option value="">Göstergeler yükleniyor…</option></select></label>
+      <label class="field">Ülkeler <select id="globalCountrySelect" multiple size="4" aria-label="Karşılaştırılacak ülkeler"></select></label>
+      <label class="field">Tarihsel dönem<select id="globalPeriodSelect"><option value="5">5 yıl</option><option value="10">10 yıl</option><option value="15">15 yıl</option><option value="20" selected>20 yıl</option></select></label>
+      <span class="spacer"></span>
+      <button class="secondary" id="globalRefreshButton">Yenile</button>
+      <button class="primary hidden" id="globalSyncButton">Küresel verileri güncelle</button>
     </div>
+    <div class="cards">
+      <div class="stat"><small>Son gözlem</small><strong id="globalLatestDate">—</strong><span>Kaynağın son yayımladığı dönem</span></div>
+      <div class="stat"><small>Gözlem sayısı</small><strong id="globalObservationCount">—</strong><span>Seçili ülke ve dönem</span></div>
+      <div class="stat"><small>Ülke karşılaştırması</small><strong id="globalCountryCount">—</strong><span>Seçili ülkeler</span></div>
+      <div class="stat"><small>Veri kaynağı</small><strong>World Bank</strong><span>WDI · Yıllık</span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2 id="globalChartTitle">Küresel gösterge geçmişi</h2><span class="source" id="globalChartUnit">Gerçek yıllık gözlemler</span></div>
+      <div class="chart-wrap"><canvas id="globalHistoryChart" aria-label="Ülkeler arası küresel gösterge karşılaştırması"></canvas></div>
+      <p class="status" id="globalDataStatus" aria-live="polite">Küresel gösterge kataloğu yükleniyor…</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Ülkelere göre son yayımlanan değerler</h2><span class="source" id="globalTableSource"></span></div>
+      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:9px">Ülke</th><th style="text-align:right;padding:9px">Son değer</th><th style="text-align:right;padding:9px">Dönem</th></tr></thead><tbody id="globalLatestTable"><tr><td colspan="3" style="padding:12px">Veriler yükleniyor…</td></tr></tbody></table></div>
+    </div>
+    <div class="notice" id="globalAttribution"><strong>Veri lisansı:</strong> World Bank WDI verileri, gösterge metadatasında farklı bir kısıtlama belirtilmediği sürece CC BY 4.0 kapsamında kaynak gösterilerek ticari ve ticari olmayan amaçlarla kullanılabilir. Kaynak: The World Bank. <a href="https://data.worldbank.org/summary-terms-of-use" target="_blank" rel="noopener">Kullanım koşulları</a> · <a href="https://datahelpdesk.worldbank.org/knowledgebase/articles/898599-indicator-api-queries" target="_blank" rel="noopener">API dokümantasyonu</a>.<br>BIS ve OECD entegrasyonları sonraki aşamada; lisans ve seri bazlı kaynak kontrolleri tamamlanmadan aktif gösterilmeyecektir. IMF verileri için ilgili istatistiksel veri koşulları ayrıca uygulanır.</div>
   </section>
 </main>
 <div data-site-footer></div>
@@ -299,6 +324,7 @@ async function refreshAuth(){
   await ensureSupabase();
   const {data}=await supabase.auth.getSession(),user=data.session?.user;
   $("syncButton").classList.toggle("hidden",!isAdmin(user));
+  $("globalSyncButton").classList.toggle("hidden",!isAdmin(user));
   $("loginButton").textContent=user?(isAdmin(user)?"Yönetici hesabı açık":"Oturum açık"):"Yönetici girişi";
 }
 function openModal(){$("loginModal").classList.add("open");$("loginStatus").textContent="";}
@@ -425,6 +451,105 @@ async function loadCorporateInstruments(){
   }
 }
 $("trCurveSelect")?.addEventListener("change",()=>loadData());
+
+let globalHistoryChart = null;
+let globalSeriesCatalog = [];
+let globalCountries = [];
+let globalCatalogLoaded = false;
+function globalStatus(message,kind=""){const el=$("globalDataStatus");if(el){el.textContent=message;el.className="status "+kind;}}
+function globalFormat(value,unit){
+  if(value==null||!Number.isFinite(Number(value)))return "—";
+  const n=Number(value);
+  const digits=Math.abs(n)>=1000?0:Math.abs(n)>=100?1:2;
+  return n.toLocaleString("tr-TR",{maximumFractionDigits:digits})+(unit==="%"||unit==="% GSYH"||unit==="% işgücü"?"%":unit==="ABD doları"?" $":unit==="Kişi"?" kişi":unit==="% GSYH"?"% GSYH":"");
+}
+async function loadGlobalCatalog(){
+  const q=new URLSearchParams({select:"series_code,indicator_code,indicator_name,category,unit,frequency,source_name,source_url,license_note,last_synced_at",enabled:"eq.true",order:"category.asc,indicator_name.asc",limit:"200"});
+  globalSeriesCatalog=await restGet("global_indicator_series",q.toString());
+  const seriesSelect=$("globalSeriesSelect"), previous=seriesSelect.value;
+  seriesSelect.replaceChildren();
+  for(const item of globalSeriesCatalog){const option=document.createElement("option");option.value=item.series_code;option.textContent=item.category+" · "+item.indicator_name;seriesSelect.append(option);}
+  seriesSelect.value=globalSeriesCatalog.some(x=>x.series_code===previous)?previous:(globalSeriesCatalog.some(x=>x.series_code==="gdp_growth")?"gdp_growth":globalSeriesCatalog[0]?.series_code||"");
+  const countryMap=new Map();
+  for(let offset=0;offset<10000;offset+=1000){
+    const q2=new URLSearchParams({select:"country_code,country_name",series_code:"eq.gdp_growth",order:"country_name.asc",limit:"1000",offset:String(offset)});
+    const page=await restGet("global_indicator_observations",q2.toString());
+    for(const row of page||[])if(row.country_code)countryMap.set(row.country_code,row.country_name);
+    if(!page||page.length<1000)break;
+  }
+  globalCountries=Array.from(countryMap,([code,name])=>({code,name})).sort((a,b)=>a.name.localeCompare(b.name,"tr"));
+  const countrySelect=$("globalCountrySelect"), selected=Array.from(countrySelect.selectedOptions).map(o=>o.value);
+  countrySelect.replaceChildren();
+  for(const country of globalCountries){const option=document.createElement("option");option.value=country.code;option.textContent=country.name;option.selected=selected.includes(country.code)||(!selected.length&&["TUR","USA","DEU","CHN"].includes(country.code));countrySelect.append(option);}
+  globalCatalogLoaded=true;
+}
+function selectedGlobalCountries(){return Array.from($("globalCountrySelect").selectedOptions).map(o=>o.value);}
+async function loadGlobalChart(){
+  if(!globalCatalogLoaded)await loadGlobalCatalog();
+  const series=globalSeriesCatalog.find(x=>x.series_code===$("globalSeriesSelect").value);
+  if(!series){globalStatus("Kullanılabilir küresel gösterge serisi bulunamadı.","error");return;}
+  const countries=selectedGlobalCountries();
+  if(!countries.length){globalStatus("Karşılaştırmak için en az bir ülke seçin.","error");return;}
+  const years=Number($("globalPeriodSelect").value)||20;
+  const start=new Date();start.setFullYear(start.getFullYear()-years);
+  const startDate=start.toISOString().slice(0,10);
+  globalStatus("Gerçek gözlemler Supabase arşivinden getiriliyor…");
+  const all=[];
+  for(let offset=0;offset<10000;offset+=1000){
+    const q=new URLSearchParams({select:"country_code,country_name,observation_date,value",series_code:"eq."+series.series_code,country_code:"in.("+countries.join(",")+")",observation_date:"gte."+startDate,order:"observation_date.asc",limit:"1000",offset:String(offset)});
+    const page=await restGet("global_indicator_observations",q.toString());
+    all.push(...(page||[]));if(!page||page.length<1000)break;
+  }
+  if(globalHistoryChart){globalHistoryChart.destroy();globalHistoryChart=null;}
+  $("globalChartTitle").textContent=series.indicator_name+" · ülke karşılaştırması";
+  $("globalChartUnit").textContent=series.unit+" · "+series.frequency;
+  $("globalTableSource").textContent=series.source_name;
+  $("globalAttribution").innerHTML="<strong>Kaynak:</strong> "+series.source_name+" · <a href='"+series.source_url+"' target='_blank' rel='noopener'>Gösterge sayfası</a><br><strong>Lisans:</strong> "+series.license_note+"<br><a href='https://data.worldbank.org/summary-terms-of-use' target='_blank' rel='noopener'>World Bank veri kullanım koşulları</a>.";
+  $("globalCountryCount").textContent=String(countries.length);
+  $("globalObservationCount").textContent=all.length.toLocaleString("tr-TR");
+  if(!all.length){
+    $("globalLatestDate").textContent="—";
+    $("globalLatestTable").innerHTML='<tr><td colspan="3" style="padding:12px">Seçilen ülkeler ve dönem için yayımlanmış gözlem bulunamadı.</td></tr>';
+    globalStatus("Bu seçim için arşivde gerçek veri bulunamadı. Başka ülke veya gösterge seçin.","error");return;
+  }
+  const dateSet=Array.from(new Set(all.map(r=>r.observation_date))).sort();
+  const datasets=countries.map(code=>{
+    const rows=all.filter(r=>r.country_code===code), map=new Map(rows.map(r=>[r.observation_date,Number(r.value)]));
+    const countryName=rows[0]?.country_name||globalCountries.find(c=>c.code===code)?.name||code;
+    return {label:countryName,data:dateSet.map(d=>map.has(d)?map.get(d):null),borderWidth:2,pointRadius:2,spanGaps:false,tension:.15};
+  });
+  globalHistoryChart=new Chart($("globalHistoryChart"),{type:"line",data:{labels:dateSet.map(d=>d.slice(0,4)),datasets},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{display:true,position:"bottom"},tooltip:{callbacks:{label:c=>" "+c.dataset.label+": "+globalFormat(c.parsed.y,series.unit)}}},scales:{x:{ticks:{maxTicksLimit:12,maxRotation:0},grid:{display:false}},y:{ticks:{callback:v=>Number(v).toLocaleString("tr-TR",{notation:Math.abs(v)>=1000000?"compact":"standard",maximumFractionDigits:1})}}}}});
+  const latestByCountry=countries.map(code=>{
+    const rows=all.filter(r=>r.country_code===code).sort((a,b)=>a.observation_date.localeCompare(b.observation_date));
+    return rows.length?rows[rows.length-1]:null;
+  }).filter(Boolean).sort((a,b)=>a.country_name.localeCompare(b.country_name,"tr"));
+  $("globalLatestDate").textContent=latestByCountry.map(r=>r.observation_date.slice(0,4)).sort().at(-1)||"—";
+  const tbody=$("globalLatestTable");tbody.replaceChildren();
+  for(const row of latestByCountry){const tr=document.createElement("tr");for(const value of [row.country_name,globalFormat(Number(row.value),series.unit),row.observation_date.slice(0,4)]){const td=document.createElement("td");td.textContent=value;tr.append(td);}tbody.append(tr);}
+  globalStatus(all.length.toLocaleString("tr-TR")+" gerçek gözlem yüklendi. Eksik yıllar boş bırakıldı; tahmin üretilmedi.","good");
+}
+async function loadGlobalData(){
+  try{await loadGlobalChart();}
+  catch(error){globalStatus("Küresel veri yüklenemedi: "+(error?.message||String(error)),"error");}
+}
+$("globalRefreshButton").addEventListener("click",loadGlobalData);
+$("globalSeriesSelect").addEventListener("change",loadGlobalChart);
+$("globalCountrySelect").addEventListener("change",loadGlobalChart);
+$("globalPeriodSelect").addEventListener("change",loadGlobalChart);
+$("globalSyncButton").addEventListener("click",async()=>{
+  const button=$("globalSyncButton");button.disabled=true;button.textContent="Güncelleniyor…";
+  globalStatus("World Bank WDI resmî API'sinden 2000 yılından itibaren veriler alınıyor. Bu işlem birkaç dakika sürebilir.");
+  try{
+    await ensureSupabase();
+    const {data,error}=await supabase.functions.invoke("global-indicators-sync",{body:{startYear:2000}});
+    if(error)throw error;
+    if(!data?.success)throw new Error((data?.warnings||[]).join(" | ")||"Senkronizasyon tamamlanamadı");
+    globalStatus("Senkronizasyon "+data.status+": "+Number(data.records_upserted||0).toLocaleString("tr-TR")+" kayıt işlendi. "+(data.warnings?.length?"Uyarılar: "+data.warnings.join(" | "):"Uyarı yok."),"good");
+    globalCatalogLoaded=false;await loadGlobalData();
+  }catch(error){globalStatus("Güncelleme başarısız: "+(error?.message||String(error)),"error");}
+  finally{button.disabled=false;button.textContent="Küresel verileri güncelle";}
+});
+
 document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",async()=>{
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===tab));
   activeRegion=tab.dataset.region;
@@ -433,6 +558,7 @@ document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",asyn
   $("trView").classList.toggle("hidden",activeRegion!=="tr");
   $("corporateView").classList.toggle("hidden",activeRegion!=="corporate");
   if(["us","eu","tr"].includes(activeRegion))await loadData();
+  if(activeRegion==="global")await loadGlobalData();
   if(activeRegion==="corporate")await loadCorporateInstruments();
   if(activeRegion==="tr")await loadTurkishCompanies();
 }));
