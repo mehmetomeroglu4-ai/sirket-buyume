@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { withSupabase } from "npm:@supabase/server@1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -18,6 +19,20 @@ const REAL_FIELDS: Record<string, string> = {
   "5Y": "BC_5YEAR", "7Y": "BC_7YEAR", "10Y": "BC_10YEAR",
   "20Y": "BC_20YEAR", "30Y": "BC_30YEAR"
 };
+
+async function createAdminClient(supabaseUrl: string, secretKey: string) {
+  let adminClient: unknown = null;
+  const internalHandler = withSupabase({ auth: "secret" }, async (_req, ctx) => {
+    adminClient = ctx.supabaseAdmin;
+    return new Response(null, { status: 204 });
+  });
+  await internalHandler(new Request(supabaseUrl + "/functions/v1/internal-admin-client", {
+    method: "POST",
+    headers: { apikey: secretKey }
+  }));
+  if (!adminClient) throw new Error("Supabase secret-key authorization failed");
+  return adminClient as ReturnType<typeof createClient>;
+}
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: corsHeaders });
@@ -131,17 +146,15 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Supabase server keys are not configured" }, 500);
     }
 
-    const admin = createClient(supabaseUrl, secretKey, {
-      auth: { persistSession: false, autoRefreshToken: false }
-    });
+    const admin = await createAdminClient(supabaseUrl, secretKey);
 
     const authHeader = req.headers.get("Authorization") ?? "";
     const token = authHeader.replace(/^Bearer\\s+/i, "");
     const syncToken = req.headers.get("x-sync-token") ?? "";
     let internalJob = token === secretKey || token === Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
-    // A private, per-project Vault token authorizes pg_cron jobs without
-    // exposing the Supabase service-role key in GitHub or browser code.
+    // Vault-backed token is used by pg_cron. Its raw value is never stored
+    // in GitHub or in a public table; only a SHA-256 hash is stored in Postgres.
     if (!internalJob && syncToken) {
       const { data: control } = await admin.from("fixed_income_sync_control")
         .select("token_hash,enabled").eq("id", true).maybeSingle();
