@@ -46,6 +46,10 @@ async function mountPage() {
     }
   } catch (error) {
     console.error('Sayfa modülü başlatılamadı:', error);
+    const profileRoot = document.getElementById('profileRoot');
+    if (profileRoot) {
+      profileRoot.innerHTML = '<div class="feed-empty"><b>Profil sayfası başlatılamadı.</b><p>Sayfa dosyası veya bağlantı yüklenirken hata oluştu. Lütfen yeniden deneyin.</p><button class="btn primary" type="button" onclick="location.reload()">Sayfayı yenile</button></div>';
+    }
     const status = document.getElementById('status');
     if (status) status.textContent = 'Sayfa verileri yüklenemedi. Lütfen sayfayı yenileyin.';
   }
