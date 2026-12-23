@@ -131,6 +131,7 @@ export function initProfilePage() {
     }
     if (started) return;
     started = true;
+    try {
     const sb = getClient();
     const requestedId = new URLSearchParams(location.search).get('id');
     const targetId = requestedId || user.id;
