@@ -82,9 +82,9 @@ footer{max-width:1320px;margin:auto;padding:0 24px 30px;color:var(--muted);font-
   </section>
 
   <section id="trView" class="hidden">
-    <div class="notice" style="margin-bottom:14px"><strong>Türkiye – Devlet tahvilleri ve faiz piyasası</strong><br>Resmî veri kaynağı: TCMB Elektronik Veri Dağıtım Sistemi (EVDS). Kaynak gösterilerek üçüncü taraf ürünlerde ve ticari amaçla yayımlamaya izin verilir. Türkiye verisini otomatik aktarmak için EVDS profilinden API anahtarı alınmalı ve Supabase Edge Function Secrets bölümüne EVDS_API_KEY adıyla eklenmelidir. Anahtar tarayıcıya veya GitHub'a yazılmaz; seri kodları doğrulandıktan sonra 20 yıllık veri senkronizasyonu açılacaktır. Henüz alınmamış veriler grafik veya oran olarak gösterilmez.</div>
+    <div class="notice" style="margin-bottom:14px"><strong>Türkiye – Devlet tahvilleri ve faiz piyasası</strong><br>Resmî veri kaynağı: TCMB Elektronik Veri Dağıtım Sistemi (EVDS). Kaynak gösterilerek üçüncü taraf ürünlerde ve ticari amaçla yayımlamaya izin verilir. Türkiye grafiği Eurostat'ın Türkiye için yayımladığı aylık 10 yıllık devlet tahvili faiz serisini gösterir. Seri, ulusal merkez bankası tarafından Eurostat'a iletilen resmî veriye dayanır. Günlük gösterge tahvil/DİBS vade eğrisi için ayrıca TCMB EVDS entegrasyonu gerekir.</div>
     <div class="global-grid">
-      <div class="global-card"><h3>Devlet iç borçlanma senetleri (DİBS)</h3><span class="pill">Veri bağlantısı hazırlanıyor</span><p class="source">Gösterge tahvil faizleri, vade ve ihraç bilgileri. Kaynak: TCMB EVDS ve Hazine ve Maliye Bakanlığı.</p><a href="https://evds3.tcmb.gov.tr/aramaSonuclari/Faiz/" target="_blank" rel="noopener">TCMB EVDS faiz serileri ↗</a></div>
+      <div class="global-card"><h3>Devlet iç borçlanma senetleri (DİBS)</h3><span class="pill ok">Aylık tarihsel seri aktif</span><p class="source">10 yıllık devlet tahvili faizi; 2005 sonundan itibaren aylık veri. Günlük gösterge tahvil vade eğrisi ayrıca EVDS entegrasyonu gerektirir. Kaynak: TCMB EVDS ve Hazine ve Maliye Bakanlığı.</p><a href="https://evds3.tcmb.gov.tr/aramaSonuclari/Faiz/" target="_blank" rel="noopener">TCMB EVDS faiz serileri ↗</a></div>
       <div class="global-card"><h3>Özel sektör borçlanma senetleri</h3><span class="pill">Ücretsiz referans verileri</span><p class="source">Yurt içi/yurt dışı ihraç stokları, nominal ve piyasa değeri, vade dağılımları. Şirket bazında fiyat/getiri verisi ayrı kaynak gerektirir.</p><a href="https://evds3.tcmb.gov.tr/tumSeriler" target="_blank" rel="noopener">EVDS menkul kıymet istatistikleri ↗</a></div>
     </div>
     <p class="source">Lisans: TCMB EVDS verileri kaynak gösterilerek kullanılabilir ve yayımlanabilir. Dış kaynaklı seriler kendi sağlayıcılarının koşullarına tabidir.</p>
@@ -194,9 +194,9 @@ async function loadCatalog(){
     for(const row of (rows||[])) catalog[row.curve_id]={...catalog[row.curve_id],...row};
   }catch(error){console.warn("FinSözlük katalog sorgusu başarısız; yerel kaynak açıklamaları kullanılacak:",error);}
 }
-function curveForRegion(){return activeRegion==="eu"?"ecb_ltir_10y":$("curveSelect").value;}
+function curveForRegion(){return activeRegion==="eu"?"ecb_ltir_10y":activeRegion==="tr"?"tr_govt_yields":$("curveSelect").value;}
 function populateControls(){
-  const us=activeRegion==="us", curveId=us?$("curveSelect").value:"ecb_ltir_10y";
+  const us=activeRegion==="us", curveId=us?$("curveSelect").value:activeRegion==="tr"?"tr_govt_yields":"ecb_ltir_10y";
   const meta=catalog[curveId]; if(!meta)return;
   $("curveField").classList.toggle("hidden",!us);
   const labels=meta.value_labels||{};
@@ -205,12 +205,12 @@ function populateControls(){
   for(const [key,label] of Object.entries(labels)){
     const opt=document.createElement("option");opt.value=key;opt.textContent=label;$("valueSelect").append(opt);
   }
-  const defaultKey=us?(labels["10Y"]?"10Y":Object.keys(labels)[0]):"DE";
+  const defaultKey=us?(labels["10Y"]?"10Y":Object.keys(labels)[0]):activeRegion==="tr"?(labels["Y10"]?"Y10":Object.keys(labels)[0]):"DE";
   $("valueSelect").value=Object.prototype.hasOwnProperty.call(labels,previous)?previous:defaultKey;
-  $("valueSelect").setAttribute("aria-label",us?"Vade":"Ülke");
-  $("valueField").firstChild.textContent=us?"Vade":"Ülke";
+  $("valueSelect").setAttribute("aria-label",us||activeRegion==="tr"?"Vade":"Ülke");
+  $("valueField").firstChild.textContent=us||activeRegion==="tr"?"Vade":"Ülke";
   $("chartTitle").textContent=$("periodSelect").value+" yıllık getiri geçmişi";
-  $("latestCurveTitle").textContent=us?"Son yayımlanan getiri eğrisi":"Son yayımlanan ülke karşılaştırması";
+  $("latestCurveTitle").textContent=us||activeRegion==="tr"?"Son yayımlanan getiri eğrisi":"Son yayımlanan ülke karşılaştırması";
 }
 async function loadData(){
   if(activeRegion==="global")return;
@@ -230,7 +230,7 @@ async function loadData(){
     $("attribution").innerHTML="<strong>Kaynak:</strong> "+meta.source_name+" · <a href='"+meta.source_url+"' target='_blank' rel='noopener'>Resmî veri sayfası</a><br><strong>Lisans:</strong> "+meta.license_note+"<br><strong>Durum:</strong> Veri arşivine bağlantı kurulamadı.";
     return;
   }
-  if(activeRegion==="eu" && currentRows.length){
+  if((activeRegion==="eu" || activeRegion==="tr") && currentRows.length){
     const available=new Set();
     currentRows.forEach(row=>Object.keys(row.values||{}).forEach(key=>available.add(key)));
     const labels=meta.value_labels||{}, select=$("valueSelect"), previous=select.value;
@@ -238,7 +238,7 @@ async function loadData(){
     select.innerHTML="";
     keys.forEach(key=>{const option=document.createElement("option");option.value=key;option.textContent=labels[key];select.append(option);});
     select.value=keys.includes(previous)?previous:(keys.includes("DE")?"DE":(keys[0]||""));
-    $("valueField").firstChild.textContent="Ülke (veri bulunan)";
+    $("valueField").firstChild.textContent=activeRegion==="tr"?"Vade":"Ülke (veri bulunan)";
   }
   currentCurve=curveId;currentValueKey=$("valueSelect").value;
   $("attribution").innerHTML="<strong>Kaynak:</strong> "+meta.source_name+" · <a href='"+meta.source_url+"' target='_blank' rel='noopener'>Resmî veri sayfası</a><br><strong>Lisans:</strong> "+meta.license_note+"<br><strong>Güncelleme:</strong> "+(meta.frequency==="Günlük"?"İş günlerinde":"Aylık yayın takvimine göre")+(currentRows.length?"; son arşiv kaydı "+dateLabel(currentRows[currentRows.length-1].observation_date)+".":".");
@@ -383,11 +383,11 @@ async function loadCorporateInstruments(){
 document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",async()=>{
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===tab));
   activeRegion=tab.dataset.region;
-  $("marketView").classList.toggle("hidden",!["us","eu"].includes(activeRegion));
+  $("marketView").classList.toggle("hidden",!["us","eu","tr"].includes(activeRegion));
   $("globalView").classList.toggle("hidden",activeRegion!=="global");
   $("trView").classList.toggle("hidden",activeRegion!=="tr");
   $("corporateView").classList.toggle("hidden",activeRegion!=="corporate");
-  if(["us","eu"].includes(activeRegion))await loadData();
+  if(["us","eu","tr"].includes(activeRegion))await loadData();
   if(activeRegion==="corporate")await loadCorporateInstruments();
 }));
 // Auth SDK yüklenmesi veri grafiklerini bloke etmez; oturum kontrolü ayrı başlatılır.
