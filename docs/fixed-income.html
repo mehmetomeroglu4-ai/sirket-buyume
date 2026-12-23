@@ -97,6 +97,23 @@ footer{max-width:1320px;margin:auto;padding:0 24px 30px;color:var(--muted);font-
       <div class="global-card"><h3>Avrupa – ESMA izahname kayıtları</h3><span class="pill ok">Kamuya açık belgeler</span><p class="source">İhraç ve halka arz belgeleri ile ihraççı açıklamalarının araştırılması.</p><a href="https://www.esma.europa.eu/publications-and-data/databases-and-registers" target="_blank" rel="noopener">ESMA veri ve kayıt portalı ↗</a></div>
       <div class="global-card"><h3>Fiyat ve getiri politikası</h3><span class="pill">Lisans denetimi</span><p class="source">Canlı fiyat, ikincil piyasa getirisi ve işlem hacmi yalnızca ücretsiz yeniden dağıtım hakkı doğrulanan kaynaklardan gösterilecektir. Eksik veri tahmin edilmeyecektir.</p></div>
     </div>
+    <div class="panel" id="esmaSearchPanel">
+      <div class="panel-head"><h2>Avrupa şirket tahvili ara (ESMA)</h2><span class="source">Canlı resmî referans sorgusu</span></div>
+      <div class="toolbar" style="padding:0;border:0;box-shadow:none;margin:12px 0">
+        <label class="field" style="flex:1;min-width:220px">ISIN veya ihraççı şirket adı
+          <input id="esmaQuery" type="search" placeholder="Örn. Siemens veya DE000..." autocomplete="off">
+        </label>
+        <button class="primary" id="esmaSearchButton">Tahvil ara</button>
+      </div>
+      <p class="status" id="esmaSearchStatus" aria-live="polite">ESMA FIRDS kayıtlarında arama yapabilirsiniz. Yalnızca borçlanma aracı (CFI D ile başlayan) kayıtları listelenir.</p>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:13px">
+          <thead><tr><th style="text-align:left;padding:9px">ISIN</th><th style="text-align:left;padding:9px">Enstrüman / İhraççı</th><th style="text-align:left;padding:9px">CFI</th><th style="text-align:left;padding:9px">Para birimi</th><th style="text-align:left;padding:9px">Vade</th><th style="text-align:left;padding:9px">Sabit kupon</th></tr></thead>
+          <tbody id="esmaResultsBody"><tr><td colspan="6" style="padding:12px">Arama bekleniyor.</td></tr></tbody>
+        </table>
+      </div>
+      <p class="source">Kaynak: <a href="https://registers.esma.europa.eu/publication/searchRegister?core=esma_registers_firds" target="_blank" rel="noopener">ESMA FIRDS</a>. Referans verisidir; canlı fiyat, piyasa getirisi veya işlem hacmi sağlamaz.</p>
+    </div>
     <div class="panel" id="corporateDataPanel">
       <div class="panel-head"><h2>Doğrulanmış şirket tahvili kayıtları</h2><span class="source" id="corporateStatus">Kamuya açık referans kayıtları</span></div>
       <div style="overflow-x:auto">
@@ -290,9 +307,44 @@ $("syncButton").addEventListener("click",async()=>{
   $("syncButton").disabled=false;$("syncButton").textContent="Verileri güncelle";
 });
 $("csvButton").addEventListener("click",exportCsv);
+$("esmaSearchButton").addEventListener("click",searchEsmaBonds);
+$("esmaQuery").addEventListener("keydown",event=>{if(event.key==="Enter")searchEsmaBonds();});
 $("curveSelect").addEventListener("change",()=>{populateControls();loadData();});
 $("valueSelect").addEventListener("change",()=>{if(currentCurve)loadData();});
 $("periodSelect").addEventListener("change",()=>{populateControls();loadData();});
+async function searchEsmaBonds(){
+  const query=$("esmaQuery").value.trim(), statusEl=$("esmaSearchStatus"), body=$("esmaResultsBody");
+  if(query.length<2){statusEl.textContent="En az iki karakterli şirket adı veya geçerli ISIN girin.";statusEl.className="status error";return;}
+  const button=$("esmaSearchButton");button.disabled=true;button.textContent="Aranıyor…";
+  statusEl.textContent="ESMA FIRDS resmî kayıtları sorgulanıyor…";statusEl.className="status";
+  body.replaceChildren();
+  try{
+    const response=await fetch(SUPABASE_URL+"/functions/v1/esma-firds-search",{
+      method:"POST",
+      headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({query})
+    });
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
+    const rows=data.results||[];
+    if(!rows.length){
+      const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="Bu aramada ESMA FIRDS içinde doğrulanmış borçlanma aracı bulunamadı.";td.style.padding="12px";tr.append(td);body.append(tr);
+    }else{
+      for(const item of rows){
+        const tr=document.createElement("tr");
+        const values=[item.isin,item.gnr_full_name||item.gnr_short_name||"—",item.gnr_cfi_code||"—",item.gnr_notional_curr_code||"—",item.gnr_maturity_date||"—",item.gnr_fixed_rate==null?"—":String(item.gnr_fixed_rate)];
+        values.forEach(value=>{const td=document.createElement("td");td.textContent=value??"—";td.style.padding="9px";td.style.borderTop="1px solid var(--line)";tr.append(td);});
+        body.append(tr);
+      }
+    }
+    statusEl.textContent=rows.length+" benzersiz tahvil kaydı bulundu. ESMA toplam eşleşme sayısı: "+(data.total_hits??rows.length)+". "+data.disclaimer;
+    statusEl.className="status good";
+  }catch(error){
+    statusEl.textContent="ESMA sorgusu başarısız: "+error.message;statusEl.className="status error";
+  }finally{
+    button.disabled=false;button.textContent="Tahvil ara";
+  }
+}
 async function loadCorporateInstruments(){
   const body=$("corporateTableBody"), label=$("corporateStatus");
   if(!body)return;
