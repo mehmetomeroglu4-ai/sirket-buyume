@@ -1488,3 +1488,22 @@
   .portfolio-trade-numbers strong{width:100%;margin-left:0}
   .portfolio-form-grid{grid-template-columns:1fr}
 }
+
+
+/* Social feed navigation and member discovery */
+.community-feed-tabs{display:flex;gap:6px;padding:5px;margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.community-feed-tabs button{flex:1;min-height:40px;padding:9px 12px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:700 12px Inter,sans-serif;cursor:pointer}
+.community-feed-tabs button.active{background:var(--brand-soft,var(--surface-2));color:var(--brand,var(--accent))}
+.member-search{display:flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2,var(--surface));color:var(--muted)}
+.member-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:12px Inter,sans-serif}
+.member-search-results,.following-people-list{display:grid;gap:8px;margin-top:10px}
+.member-result,.following-person{display:flex;align-items:center;gap:9px;min-width:0;padding:8px 0;border-top:1px solid var(--line-2)}
+.member-result:first-child,.following-person:first-child{border-top:0}
+.member-result-avatar,.following-person-avatar{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:50%;background:var(--brand-soft,var(--surface-2));color:var(--brand);font-size:11px;font-weight:800}
+.member-result-info,.following-person-info{display:grid;gap:2px;min-width:0;flex:1}
+.member-result-info a,.following-person-info a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-size:11px;font-weight:750;text-decoration:none}
+.member-result-info small,.following-person-info small{color:var(--muted);font-size:10px}
+.member-follow-btn{flex:0 0 auto;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--brand);font:700 10px Inter,sans-serif;cursor:pointer}
+.member-follow-btn.following{color:var(--muted)}
+.member-search-empty{padding:8px 0;color:var(--muted);font-size:11px;line-height:1.5}
+@media(max-width:760px){.community-feed-tabs button{min-height:44px}.member-follow-btn{padding:7px 9px}}

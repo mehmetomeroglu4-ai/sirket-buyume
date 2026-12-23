@@ -9,7 +9,13 @@ export const CATS = ['Şirket analizleri', 'Çeyreklik sonuçlar', 'Yatırım fi
 
 export const initialsOf = n => (String(n || '?').replace(/[^A-Za-zÇĞİÖŞÜçğıöşü0-9]/g, '').slice(0, 2) || '?').toLocaleUpperCase('tr-TR');
 
-export function publishedAt(d) {\n  const date = new Date(d);\n  if (Number.isNaN(date.getTime())) return 'Tarih bilgisi yok';\n  return new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long', timeStyle: 'short' }).format(date);\n}\n\nexport function ago(d) {
+export function publishedAt(d) {
+  const date = new Date(d);
+  if (Number.isNaN(date.getTime())) return 'Tarih bilgisi yok';
+  return new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long', timeStyle: 'short' }).format(date);
+}
+
+export function ago(d) {
   const m = Math.max(0, Math.round((Date.now() - new Date(d)) / 6e4));
   return m < 1 ? 'şimdi' : m < 60 ? m + ' dk önce' : m < 1440 ? Math.round(m / 60) + ' sa önce' : Math.round(m / 1440) + ' gün önce';
 }
@@ -107,6 +113,7 @@ export function initCommunityPage() {
   if (!feed || !cats) return;
   const base = document.body.dataset.base || '';
   let cat = 'Tümü', all = [], query = '', sort = 'new';
+  let scope = 'all', memberSearchTimer = null;
 
   cats.innerHTML = ['Tümü', ...CATS].map((c, i) => `<button class="chip ${i === 0 ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
 
@@ -149,9 +156,27 @@ export function initCommunityPage() {
     const sb = getClient();
     if (!sb) { feed.innerHTML = '<div class="feed-empty">Topluluk servisine ulaşılamadı. Sayfayı yenileyin.</div>'; return; }
     feed.innerHTML = '<div class="feed-empty">Yükleniyor…</div>';
-    const { data, error } = await sb.from('topics')
+    let topicsQuery = sb.from('topics')
       .select('id,user_id,username,category,title,body,created_at,comments(count),likes(count)')
-      .order('created_at', { ascending: false }).limit(60);
+      .order('created_at', { ascending: false });
+    if (scope === 'following') {
+      const currentUser = getUser();
+      if (!currentUser) {
+        feed.innerHTML = '<div class="feed-empty"><b>Takip akışı için giriş yap.</b><p>Üye girişi yaptıktan sonra takip ettiğin kişilerin gönderilerini burada görebilirsin.</p><button class="btn primary" id="followingLogin">Giriş yap</button></div>';
+        feed.querySelector('#followingLogin')?.addEventListener('click', () => openAuthModal('login'));
+        return;
+      }
+      const { data: relations, error: followError } = await sb.from('community_follows').select('following_id').eq('follower_id', currentUser.id).limit(300);
+      if (followError) { feed.innerHTML = '<div class="feed-empty">Takip listesi yüklenemedi. Lütfen tekrar deneyin.</div>'; console.warn(followError); return; }
+      const ids = (relations || []).map(row => row.following_id).filter(Boolean);
+      if (!ids.length) {
+        all = []; render();
+        feed.innerHTML = '<div class="feed-empty"><b>Henüz kimseyi takip etmiyorsun.</b><p>Sağdaki Üye bul alanından üyeleri arayıp takip etmeye başlayabilirsin.</p></div>';
+        return;
+      }
+      topicsQuery = topicsQuery.in('user_id', ids);
+    }
+    const { data, error } = await topicsQuery.limit(60);
     if (error) { feed.innerHTML = '<div class="feed-empty">Gönderiler yüklenemedi. Sayfayı yenileyin.</div>'; console.warn(error); return; }
     all = data || [];
     render();
@@ -162,6 +187,94 @@ export function initCommunityPage() {
     cat = btn.dataset.cat;
     cats.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === btn));
     render();
+  });
+
+  document.getElementById('feedScope')?.addEventListener('click', event => {
+    const button = event.target.closest('[data-scope]');
+    if (!button) return;
+    scope = button.dataset.scope;
+    document.querySelectorAll('#feedScope [data-scope]').forEach(item => item.classList.toggle('active', item === button));
+    load();
+  });
+
+  const followingList = document.getElementById('followingPeopleList');
+  const followingCount = document.getElementById('followingPeopleCount');
+  const loadFollowingPeople = async () => {
+    if (!followingList) return;
+    const currentUser = getUser();
+    if (!currentUser) {
+      followingList.innerHTML = '<p class="member-search-empty">Takip listesini görmek için giriş yap.</p>';
+      return;
+    }
+    const sb = getClient();
+    const { data: links, error } = await sb.from('community_follows').select('following_id').eq('follower_id', currentUser.id).order('created_at', { ascending: false }).limit(40);
+    if (error) { followingList.innerHTML = '<p class="member-search-empty">Takip listesi yüklenemedi.</p>'; return; }
+    const ids = (links || []).map(x => x.following_id);
+    if (followingCount) followingCount.textContent = ids.length + ' kişi';
+    if (!ids.length) { followingList.innerHTML = '<p class="member-search-empty">Henüz takip ettiğin üye yok. Üye bul alanını kullan.</p>'; return; }
+    const { data: people, error: peopleError } = await sb.from('community_profiles').select('user_id,username,display_name').in('user_id', ids).limit(40);
+    if (peopleError) { followingList.innerHTML = '<p class="member-search-empty">Üye bilgileri yüklenemedi.</p>'; return; }
+    const byId = new Map((people || []).map(person => [person.user_id, person]));
+    followingList.innerHTML = ids.map(id => {
+      const person = byId.get(id);
+      if (!person) return '';
+      const name = person.display_name || person.username || 'FinSözlük üyesi';
+      return `<div class="following-person"><span class="following-person-avatar">${esc(initialsOf(name))}</span><div class="following-person-info"><a href="${base}topluluk/profil.html?id=${encodeURIComponent(id)}">${esc(name)}</a><small>@${esc(person.username)}</small></div></div>`;
+    }).join('') || '<p class="member-search-empty">Takip ettiğin üyeler henüz profil bilgilerini tamamlamamış.</p>';
+  };
+
+  const memberInput = document.getElementById('memberSearch');
+  const memberResults = document.getElementById('memberSearchResults');
+  const searchMembers = async () => {
+    if (!memberInput || !memberResults) return;
+    const term = memberInput.value.trim().replace(/[^A-Za-z0-9ÇĞİÖŞÜçğıöşü_ .-]/g, ' ');
+    if (term.length < 2) {
+      memberResults.innerHTML = '<p class="member-search-empty">En az 2 karakter yaz.</p>';
+      return;
+    }
+    const currentUser = getUser();
+    if (!currentUser) {
+      memberResults.innerHTML = '<p class="member-search-empty">Üye araması için giriş yapmalısın. <button class="btn ghost" id="memberSearchLogin">Giriş yap</button></p>';
+      memberResults.querySelector('#memberSearchLogin')?.addEventListener('click', () => openAuthModal('login'));
+      return;
+    }
+    const sb = getClient();
+    memberResults.innerHTML = '<p class="member-search-empty">Üyeler aranıyor…</p>';
+    const { data: people, error } = await sb.from('community_profiles')
+      .select('user_id,username,display_name,bio')
+      .or(`username.ilike.%${term}%,display_name.ilike.%${term}%`)
+      .limit(12);
+    if (error) { memberResults.innerHTML = '<p class="member-search-empty">Üye araması şu anda yapılamıyor.</p>'; console.warn(error); return; }
+    const { data: links } = await sb.from('community_follows').select('following_id').eq('follower_id', currentUser.id);
+    const followed = new Set((links || []).map(row => row.following_id));
+    const matches = (people || []).filter(person => person.user_id !== currentUser.id);
+    if (!matches.length) { memberResults.innerHTML = '<p class="member-search-empty">Eşleşen üye bulunamadı.</p>'; return; }
+    memberResults.innerHTML = matches.map(person => {
+      const name = person.display_name || person.username || 'FinSözlük üyesi';
+      const isFollowing = followed.has(person.user_id);
+      return `<div class="member-result" data-member-id="${esc(person.user_id)}">
+        <span class="member-result-avatar">${esc(initialsOf(name))}</span>
+        <div class="member-result-info"><a href="${base}topluluk/profil.html?id=${encodeURIComponent(person.user_id)}">${esc(name)}</a><small>@${esc(person.username)}</small></div>
+        <button class="member-follow-btn ${isFollowing ? 'following' : ''}" type="button" data-follow-user="${esc(person.user_id)}">${isFollowing ? 'Takipte' : 'Takip et'}</button>
+      </div>`;
+    }).join('');
+    memberResults.querySelectorAll('[data-follow-user]').forEach(button => button.addEventListener('click', async () => {
+      const targetId = button.dataset.followUser;
+      const wasFollowing = followed.has(targetId);
+      button.disabled = true;
+      const result = wasFollowing
+        ? await sb.from('community_follows').delete().eq('follower_id', currentUser.id).eq('following_id', targetId)
+        : await sb.from('community_follows').insert({ follower_id: currentUser.id, following_id: targetId });
+      if (result.error) { button.disabled = false; showToast('Takip işlemi yapılamadı.'); return; }
+      showToast(wasFollowing ? 'Takipten çıkarıldın.' : 'Üye takip ediliyor.');
+      searchMembers(); loadFollowingPeople();
+      if (scope === 'following') load();
+    }));
+  };
+
+  memberInput?.addEventListener('input', () => {
+    clearTimeout(memberSearchTimer);
+    memberSearchTimer = setTimeout(searchMembers, 280);
   });
 
   searchInput?.addEventListener('input', () => { query = searchInput.value; render(); });
@@ -183,7 +296,8 @@ export function initCommunityPage() {
   feed.innerHTML = '<div class="feed-empty">Yükleniyor…</div>';
   ready.then(() => {
     load();
-    onUser(() => load());
+    loadFollowingPeople();
+    onUser(() => { load(); loadFollowingPeople(); if (memberInput?.value.trim().length >= 2) searchMembers(); });
   });
 }
 
