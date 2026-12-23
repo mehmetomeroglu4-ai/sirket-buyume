@@ -21,6 +21,15 @@ const dateLabel = (value) => {
   return Number.isNaN(date.getTime()) ? 'Tarih belirtilmemiş' : new Intl.DateTimeFormat('tr-TR',{dateStyle:'medium',timeStyle:'short'}).format(date);
 };
 
+function normalizeGdeltDate(value) {
+  const raw = String(value || '');
+  if (raw.length >= 15 && raw[8] === 'T') {
+    return raw.slice(0,4) + '-' + raw.slice(4,6) + '-' + raw.slice(6,8) +
+      'T' + raw.slice(9,11) + ':' + raw.slice(11,13) + ':' + raw.slice(13,15) + 'Z';
+  }
+  return raw;
+}
+
 function setStatus(message, error = false) {
   const node = $('companyNewsStatus');
   node.textContent = message;
@@ -98,7 +107,7 @@ async function fetchGdelt(query) {
     article_title: item.title || '',
     article_url: item.url || '',
     source_domain: item.domain || '',
-    published_at: item.seendate || null,
+    published_at: normalizeGdeltDate(item.seendate),
     language: item.language || '',
     source_country: item.sourcecountry || '',
     image_url: item.socialimage || null,
