@@ -131,14 +131,29 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Supabase server keys are not configured" }, 500);
     }
 
+    const admin = createClient(supabaseUrl, secretKey, {
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
+
     const authHeader = req.headers.get("Authorization") ?? "";
     const token = authHeader.replace(/^Bearer\\s+/i, "");
-    if (!token || token === authHeader) return json({ error: "Authentication required" }, 401);
+    const syncToken = req.headers.get("x-sync-token") ?? "";
+    let internalJob = token === secretKey || token === Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
-    // Scheduled GitHub Actions may authenticate with the exact server-only
-    // Supabase secret/service-role key. Never accept a publishable key here.
-    const internalJob = token === secretKey || token === Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    // A private, per-project Vault token authorizes pg_cron jobs without
+    // exposing the Supabase service-role key in GitHub or browser code.
+    if (!internalJob && syncToken) {
+      const { data: control } = await admin.from("fixed_income_sync_control")
+        .select("token_hash,enabled").eq("id", true).maybeSingle();
+      if (control?.enabled && control.token_hash) {
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(syncToken));
+        const hash = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+        internalJob = hash === control.token_hash;
+      }
+    }
+
     if (!internalJob) {
+      if (!token || token === authHeader) return json({ error: "Authentication required" }, 401);
       const userClient = createClient(supabaseUrl, publishableKey, {
         auth: { persistSession: false, autoRefreshToken: false },
         global: { headers: { Authorization: `Bearer ${token}` } }
@@ -154,9 +169,6 @@ Deno.serve(async (req: Request) => {
       if (!allowed) return json({ error: "Administrator permission required" }, 403);
     }
 
-    const admin = createClient(supabaseUrl, secretKey, {
-      auth: { persistSession: false, autoRefreshToken: false }
-    });
     const body = await req.json().catch(() => ({}));
     const startYear = Math.max(2006, Math.min(Number(body.startYear) || 2006, new Date().getUTCFullYear()));
     const endYear = new Date().getUTCFullYear();
@@ -183,6 +195,7 @@ Deno.serve(async (req: Request) => {
         if (!realResponse.ok) warnings.push(`Treasury real ${year}: HTTP ${realResponse.status}`);
         else treasuryRowsAll.push(...treasuryRows(await realResponse.text(), year, "us_treasury_real", REAL_FIELDS));
       }
+      if (!treasuryRowsAll.length) warnings.push("Treasury sync: no rows parsed from the official XML feeds.");
       treasuryCount = await upsertBatches(admin, treasuryRowsAll);
     } catch (error) {
       warnings.push("Treasury sync: " + (error instanceof Error ? error.message : String(error)));
@@ -193,6 +206,7 @@ Deno.serve(async (req: Request) => {
       const response = await fetch(ecbUrl, { headers: { "Accept": "text/csv" } });
       if (!response.ok) throw new Error("ECB API HTTP " + response.status);
       const ecbData = ecbRows(await response.text());
+      if (!ecbData.length) warnings.push("ECB IRS sync: no rows parsed from the official CSV feed.");
       ecbCount = await upsertBatches(admin, ecbData);
     } catch (error) {
       warnings.push("ECB IRS sync: " + (error instanceof Error ? error.message : String(error)));
