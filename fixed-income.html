@@ -87,6 +87,16 @@ footer{max-width:1320px;margin:auto;padding:0 24px 30px;color:var(--muted);font-
       <div class="global-card"><h3>Devlet iç borçlanma senetleri (DİBS)</h3><span class="pill ok">Aylık tarihsel seri aktif</span><p class="source">10 yıllık devlet tahvili faizi; 2005 sonundan itibaren aylık veri. Günlük gösterge tahvil vade eğrisi ayrıca EVDS entegrasyonu gerektirir. Kaynak: TCMB EVDS ve Hazine ve Maliye Bakanlığı.</p><a href="https://evds3.tcmb.gov.tr/aramaSonuclari/Faiz/" target="_blank" rel="noopener">TCMB EVDS faiz serileri ↗</a></div>
       <div class="global-card"><h3>Özel sektör borçlanma senetleri</h3><span class="pill">Ücretsiz referans verileri</span><p class="source">Yurt içi/yurt dışı ihraç stokları, nominal ve piyasa değeri, vade dağılımları. Şirket bazında fiyat/getiri verisi ayrı kaynak gerektirir.</p><a href="https://evds3.tcmb.gov.tr/tumSeriler" target="_blank" rel="noopener">EVDS menkul kıymet istatistikleri ↗</a></div>
     </div>
+    <div class="panel" style="margin-top:16px">
+      <div class="panel-head"><h2>Türkiye şirket tahvili ihraççıları</h2><span class="source" id="trCompanyStatus">Doğrulanmış ESMA kayıtları</span></div>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:13px">
+          <thead><tr><th style="text-align:left;padding:9px">Şirket / ihraççı</th><th style="text-align:left;padding:9px">Tahvil sayısı</th><th style="text-align:left;padding:9px">Para birimleri</th><th style="text-align:left;padding:9px">En ileri vade</th></tr></thead>
+          <tbody id="trCompanyTableBody"><tr><td colspan="4" style="padding:12px">Şirket kayıtları yükleniyor…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="source">Kaynak: ESMA FIRDS + GLEIF. Bu liste ihraççı ve tahvil referans kayıtlarını gösterir; şirket hissesi veya tahvilin canlı fiyatı değildir.</p>
+    </div>
     <p class="source">Lisans: TCMB EVDS verileri kaynak gösterilerek kullanılabilir ve yayımlanabilir. Dış kaynaklı seriler kendi sağlayıcılarının koşullarına tabidir.</p>
   </section>
   <section id="corporateView" class="hidden">
@@ -353,6 +363,37 @@ async function searchEsmaBonds(){
     button.disabled=false;button.textContent="Tahvil ara";
   }
 }
+async function loadTurkishCompanies(){
+  const body=$("trCompanyTableBody"), label=$("trCompanyStatus");
+  if(!body)return;
+  body.replaceChildren();
+  label.textContent="Türkiye ihraççıları yükleniyor…";
+  try{
+    const rows=await restGet("corporate_bond_instruments","select=isin,issuer_name,issuer_country,currency,maturity_date&issuer_country=eq.TR&order=issuer_name.asc&limit=1000");
+    const groups=new Map();
+    for(const item of rows){
+      const key=item.issuer_name||"İsmi doğrulanmamış ihraççı";
+      if(!groups.has(key))groups.set(key,{name:key,count:0,currencies:new Set(),maturities:[]});
+      const group=groups.get(key);group.count++;
+      if(item.currency)group.currencies.add(item.currency);
+      if(item.maturity_date&&item.maturity_date!=="9999-12-31")group.maturities.push(item.maturity_date);
+    }
+    const list=Array.from(groups.values()).sort((a,b)=>a.name.localeCompare(b.name,"tr"));
+    if(!list.length){
+      const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=4;td.textContent="Henüz doğrulanmış Türkiye şirket tahvili kaydı bulunmuyor.";td.style.padding="12px";tr.append(td);body.append(tr);
+    }else{
+      for(const item of list){
+        const tr=document.createElement("tr");
+        const values=[item.name,String(item.count),Array.from(item.currencies).sort().join(", ")||"—",item.maturities.sort().at(-1)||"—"];
+        values.forEach(value=>{const td=document.createElement("td");td.textContent=value;td.style.padding="9px";td.style.borderTop="1px solid var(--line)";tr.append(td);});
+        body.append(tr);
+      }
+    }
+    label.textContent=list.length+" şirket · "+rows.length+" tahvil kaydı";
+  }catch(error){
+    label.textContent="Şirket listesi alınamadı: "+error.message;
+  }
+}
 async function loadCorporateInstruments(){
   const body=$("corporateTableBody"), label=$("corporateStatus");
   if(!body)return;
@@ -389,6 +430,7 @@ document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",asyn
   $("corporateView").classList.toggle("hidden",activeRegion!=="corporate");
   if(["us","eu","tr"].includes(activeRegion))await loadData();
   if(activeRegion==="corporate")await loadCorporateInstruments();
+  if(activeRegion==="tr")await loadTurkishCompanies();
 }));
 // Auth SDK yüklenmesi veri grafiklerini bloke etmez; oturum kontrolü ayrı başlatılır.
 ensureSupabase().then(client=>client.auth.onAuthStateChange(()=>refreshAuth())).catch(error=>console.warn("Auth SDK yüklenemedi:",error));
