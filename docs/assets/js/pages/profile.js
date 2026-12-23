@@ -188,7 +188,7 @@ export function initProfilePage() {
           <div><b>${transactions.length}</b><span>Görülebilen işlem</span></div>
           <div><b>${positions.length}</b><span>Açık pozisyon</span></div>
         </div>
-        ${positions.length ? `<div class="portfolio-positions"><h3>Açık pozisyonlar</h3><div class="portfolio-position-grid">${positions.map(x => `<div class="portfolio-position"><b>${esc(x.symbol)}</b><span>${esc(ASSET_TYPES[x.asset_type] || x.asset_type)}</span><strong>${x.quantity.toLocaleString('tr-TR', { maximumFractionDigits: 8 })} ${esc(x.currency)}</strong></div>`).join('')}</div></div>` : '<p class="side-note portfolio-empty">Henüz paylaşılmış açık pozisyon yok.</p>'}
+        ${positions.length ? `<div class="portfolio-positions"><h3>Açık pozisyonlar</h3><div class="portfolio-position-grid">${positions.map(x => `<div class="portfolio-position"><b>${esc(x.symbol)}</b><span>${esc(ASSET_TYPES[x.asset_type] || x.asset_type)}</span><strong>${x.quantity.toLocaleString('tr-TR', { maximumFractionDigits: 8 })} birim</strong></div>`).join('')}</div></div>` : '<p class="side-note portfolio-empty">Henüz paylaşılmış açık pozisyon yok.</p>'}
         <div class="portfolio-history-head"><h3>İşlem geçmişi</h3><span>En son 100 kayıt</span></div>
         <div class="portfolio-trade-list">${transactions.length ? transactions.map(tx => transactionCard(tx, own)).join('') : '<div class="feed-empty">Henüz görünür bir portföy işlemi yok.</div>'}</div>
         <p class="portfolio-disclaimer">Portföy bilgileri kullanıcı tarafından manuel girilir; aracı kurum kayıtlarıyla doğrulanmaz. Gösterilen adetler paylaşılan işlemlerden hesaplanır, canlı piyasa değeri veya getiri iddiası içermez.</p>
