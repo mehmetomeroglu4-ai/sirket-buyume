@@ -21,7 +21,7 @@ if (page === 'companies') mountDailyTerm();
 
 const pageLoaders = {
   companies: async () => (await import('./pages/companies.js?v=20261223-companynews1')).initCompaniesPage(),
-  company: async () => (await import('./pages/company-detail.js?v=20261223-companynews2')).initCompanyDetailPage(),
+  company: async () => (await import('./pages/company-detail.js?v=20261223-companynews3')).initCompanyDetailPage(),
   markets: async () => (await import('./pages/markets.js')).initMarketsPage(),
   glossary: async () => (await import('./pages/glossary.js?v=20261214-authunify3')).initGlossaryPage(),
   term: async () => (await import('./pages/term.js')).initTermPage(),
