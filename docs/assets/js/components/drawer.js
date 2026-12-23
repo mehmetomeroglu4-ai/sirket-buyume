@@ -170,7 +170,8 @@ export function openCompanyDrawer(row) {
     </div>
 
     <div class="d-actions">
-      <a class="btn primary" href="${sec}" target="_blank" rel="noopener">SEC bildirimini aç
+      <a class="btn primary" href="${base}company.html?ticker=${encodeURIComponent(row.ticker)}&name=${encodeURIComponent(row.name)}&country=${encodeURIComponent(row.country)}&cik=${encodeURIComponent(row.cik || '')}">Haberler ve şirket profili</a>
+      <a class="btn ghost" href="${sec}" target="_blank" rel="noopener">SEC bildirimini aç
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
       </a>
       <button class="btn ghost ${fav ? 'on' : ''}" data-star="${esc(row.ticker)}">${starIcon} ${fav ? 'Favorilerde' : 'Favorilere ekle'}</button>
