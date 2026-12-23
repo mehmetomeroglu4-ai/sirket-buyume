@@ -159,13 +159,21 @@ function populateControls(){
 async function loadData(){
   if(activeRegion==="global")return;
   const curveId=curveForRegion(), meta=catalog[curveId];
-  if(!meta){status("Bu veri serisi henüz tanımlı değil.","error");return;}
+  if(!meta){status("Bu veri serisi henüz tanımlı değil.","error");$("attribution").textContent="Seçilen veri serisinin kaynak ve lisans bilgisi bulunamadı.";return;}
   populateControls();
+  $("attribution").innerHTML="<strong>Kaynak:</strong> "+meta.source_name+" · <a href='"+meta.source_url+"' target='_blank' rel='noopener'>Resmî veri sayfası</a><br><strong>Lisans:</strong> "+meta.license_note+"<br><strong>Güncelleme:</strong> "+(meta.frequency==="Günlük"?"İş günlerinde":"Aylık yayın takvimine göre")+" · Arşiv bilgisi sorgulanıyor…";
   status("Gerçek piyasa verileri Supabase arşivinden yükleniyor…");
   const start=yearStart(Number($("periodSelect").value)||20);
   try{
-    currentRows=await fetchAllObservations(curveId,start);
-  }catch(error){status("Veri yüklenemedi: "+error.message,"error");return;}
+    currentRows=await Promise.race([
+      fetchAllObservations(curveId,start),
+      new Promise((_,reject)=>setTimeout(()=>reject(new Error("Veri sunucusu 20 saniye içinde yanıt vermedi. Lütfen sayfayı yenileyip tekrar deneyin.")),20000))
+    ]);
+  }catch(error){
+    status("Veri yüklenemedi: "+error.message,"error");
+    $("attribution").innerHTML="<strong>Kaynak:</strong> "+meta.source_name+" · <a href='"+meta.source_url+"' target='_blank' rel='noopener'>Resmî veri sayfası</a><br><strong>Lisans:</strong> "+meta.license_note+"<br><strong>Durum:</strong> Veri arşivine bağlantı kurulamadı.";
+    return;
+  }
   currentCurve=curveId;currentValueKey=$("valueSelect").value;
   $("attribution").innerHTML="<strong>Kaynak:</strong> "+meta.source_name+" · <a href='"+meta.source_url+"' target='_blank' rel='noopener'>Resmî veri sayfası</a><br><strong>Lisans:</strong> "+meta.license_note+"<br><strong>Güncelleme:</strong> "+(meta.frequency==="Günlük"?"İş günlerinde":"Aylık yayın takvimine göre")+(currentRows.length?"; son arşiv kaydı "+dateLabel(currentRows[currentRows.length-1].observation_date)+".":".");
   if(!currentRows.length){status("Henüz veri kaydı bulunmuyor. Yönetici hesabıyla giriş yapıp veri güncellemesi başlatılabilir.");updateStats(meta,[]);destroyCharts();return;}
