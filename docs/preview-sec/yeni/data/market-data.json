@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T13:43:56.206108+00:00",
+  "updated_at": "2026-12-24T22:48:10.236729+00:00",
   "items": {
     "USD": {
       "label": "USD/TRY",
@@ -9,7 +9,7 @@
       "source": "TCMB",
       "url": "https://www.tcmb.gov.tr/kurlar/today.xml",
       "digits": 4,
-      "fetched_at": "2026-12-24T13:43:56.206108+00:00",
+      "fetched_at": "2026-12-24T22:48:10.236729+00:00",
       "stale": false,
       "change": 0.0154,
       "comparison_date": "23.12.2026"
@@ -22,7 +22,7 @@
       "source": "TCMB",
       "url": "https://www.tcmb.gov.tr/kurlar/today.xml",
       "digits": 4,
-      "fetched_at": "2026-12-24T13:43:56.206108+00:00",
+      "fetched_at": "2026-12-24T22:48:10.236729+00:00",
       "stale": false,
       "change": 0.0229,
       "comparison_date": "23.12.2026"
@@ -35,10 +35,58 @@
       "source": "TCMB",
       "url": "https://www.tcmb.gov.tr/kurlar/today.xml",
       "digits": 4,
-      "fetched_at": "2026-12-24T13:43:56.206108+00:00",
+      "fetched_at": "2026-12-24T22:48:10.236729+00:00",
       "stale": false,
       "change": 0.0468,
       "comparison_date": "23.12.2026"
+    },
+    "XAU": {
+      "label": "GRAM ALTIN",
+      "value": 6071.87196,
+      "unit": "TRY/gr",
+      "date": "24.12.2026",
+      "source": "Borsa İstanbul",
+      "url": "https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",
+      "digits": 2,
+      "fetched_at": "2026-12-24T22:48:10.236729+00:00",
+      "stale": false,
+      "change": null
+    },
+    "XAG": {
+      "label": "GRAM GÜMÜŞ",
+      "value": 70.00419000000001,
+      "unit": "TRY/gr",
+      "date": "24.12.2026",
+      "source": "Borsa İstanbul",
+      "url": "https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",
+      "digits": 2,
+      "fetched_at": "2026-12-24T22:48:10.236729+00:00",
+      "stale": false,
+      "change": null
+    },
+    "XPT": {
+      "label": "GRAM PLATİN",
+      "value": 2800.0,
+      "unit": "TRY/gr",
+      "date": "24.12.2026",
+      "source": "Borsa İstanbul",
+      "url": "https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",
+      "digits": 2,
+      "fetched_at": "2026-12-24T22:48:10.236729+00:00",
+      "stale": false,
+      "change": null
+    },
+    "XPD": {
+      "label": "GRAM PALADYUM",
+      "value": 2413.52101,
+      "unit": "TRY/gr",
+      "date": "24.12.2026",
+      "source": "Borsa İstanbul",
+      "url": "https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",
+      "digits": 2,
+      "fetched_at": "2026-12-24T22:48:10.236729+00:00",
+      "stale": false,
+      "change": null
     },
     "BRENT": {
       "label": "BRENT PETROL",
@@ -48,7 +96,7 @@
       "source": "EIA · FRED",
       "url": "https://fred.stlouisfed.org/series/DCOILBRENTEU",
       "digits": 2,
-      "fetched_at": "2026-12-24T13:43:56.206108+00:00",
+      "fetched_at": "2026-12-24T22:48:10.236729+00:00",
       "stale": false,
       "change": 1.04,
       "comparison_date": "2026-12-21"
@@ -61,58 +109,10 @@
       "source": "EIA · FRED",
       "url": "https://fred.stlouisfed.org/series/DCOILWTICO",
       "digits": 2,
-      "fetched_at": "2026-12-24T13:43:56.206108+00:00",
+      "fetched_at": "2026-12-24T22:48:10.236729+00:00",
       "stale": false,
       "change": 2.17,
       "comparison_date": "2026-12-21"
-    },
-    "XAU": {
-      "label": "GRAM ALTIN",
-      "value": 6006.06312,
-      "unit": "TRY/gr",
-      "date": "23.12.2026",
-      "source": "Borsa İstanbul",
-      "url": "https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",
-      "digits": 2,
-      "fetched_at": "2026-12-23T13:38:39.723136+00:00",
-      "stale": true,
-      "change": null
-    },
-    "XAG": {
-      "label": "GRAM GÜMÜŞ",
-      "value": 67.905,
-      "unit": "TRY/gr",
-      "date": "23.12.2026",
-      "source": "Borsa İstanbul",
-      "url": "https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",
-      "digits": 2,
-      "fetched_at": "2026-12-23T13:38:39.723136+00:00",
-      "stale": true,
-      "change": null
-    },
-    "XPT": {
-      "label": "GRAM PLATİN",
-      "value": 2800.0,
-      "unit": "TRY/gr",
-      "date": "23.12.2026",
-      "source": "Borsa İstanbul",
-      "url": "https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",
-      "digits": 2,
-      "fetched_at": "2026-12-23T13:38:39.723136+00:00",
-      "stale": true,
-      "change": null
-    },
-    "XPD": {
-      "label": "GRAM PALADYUM",
-      "value": 2413.52101,
-      "unit": "TRY/gr",
-      "date": "23.12.2026",
-      "source": "Borsa İstanbul",
-      "url": "https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",
-      "digits": 2,
-      "fetched_at": "2026-12-23T13:38:39.723136+00:00",
-      "stale": true,
-      "change": null
     }
   }
 }
