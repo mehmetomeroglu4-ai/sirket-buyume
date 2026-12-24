@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T22:52:14.145913+00:00",
+  "updated_at": "2026-12-24T05:57:18.119884+00:00",
   "items": {
     "BRENT": {
       "label": "BRENT PETROL",
@@ -9,7 +9,7 @@
       "source": "EIA · FRED",
       "url": "https://fred.stlouisfed.org/series/DCOILBRENTEU",
       "digits": 2,
-      "fetched_at": "2026-12-23T22:52:14.145913+00:00",
+      "fetched_at": "2026-12-24T05:57:18.119884+00:00",
       "stale": false,
       "change": 1.04,
       "comparison_date": "2026-12-21"
@@ -22,7 +22,7 @@
       "source": "EIA · FRED",
       "url": "https://fred.stlouisfed.org/series/DCOILWTICO",
       "digits": 2,
-      "fetched_at": "2026-12-23T22:52:14.145913+00:00",
+      "fetched_at": "2026-12-24T05:57:18.119884+00:00",
       "stale": false,
       "change": 2.17,
       "comparison_date": "2026-12-21"
