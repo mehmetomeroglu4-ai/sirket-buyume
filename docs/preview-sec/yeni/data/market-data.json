@@ -1,44 +1,44 @@
 {
-  "updated_at": "2026-12-25T05:52:29.432350+00:00",
+  "updated_at": "2026-12-25T13:37:25.448000+00:00",
   "items": {
     "USD": {
       "label": "USD/TRY",
-      "value": 51.5072,
+      "value": 51.5492,
       "unit": "TRY",
-      "date": "24.12.2026",
+      "date": "25.12.2026",
       "source": "TCMB",
       "url": "https://www.tcmb.gov.tr/kurlar/today.xml",
       "digits": 4,
-      "fetched_at": "2026-12-25T05:52:29.432350+00:00",
+      "fetched_at": "2026-12-25T13:37:25.448000+00:00",
       "stale": false,
-      "change": 0.0154,
-      "comparison_date": "23.12.2026"
+      "change": 0.042,
+      "comparison_date": "24.12.2026"
     },
     "EUR": {
       "label": "EUR/TRY",
-      "value": 55.0325,
+      "value": 55.1722,
       "unit": "TRY",
-      "date": "24.12.2026",
+      "date": "25.12.2026",
       "source": "TCMB",
       "url": "https://www.tcmb.gov.tr/kurlar/today.xml",
       "digits": 4,
-      "fetched_at": "2026-12-25T05:52:29.432350+00:00",
+      "fetched_at": "2026-12-25T13:37:25.448000+00:00",
       "stale": false,
-      "change": 0.0229,
-      "comparison_date": "23.12.2026"
+      "change": 0.1397,
+      "comparison_date": "24.12.2026"
     },
     "GBP": {
       "label": "GBP/TRY",
-      "value": 65.8912,
+      "value": 66.0705,
       "unit": "TRY",
-      "date": "24.12.2026",
+      "date": "25.12.2026",
       "source": "TCMB",
       "url": "https://www.tcmb.gov.tr/kurlar/today.xml",
       "digits": 4,
-      "fetched_at": "2026-12-25T05:52:29.432350+00:00",
+      "fetched_at": "2026-12-25T13:37:25.448000+00:00",
       "stale": false,
-      "change": 0.0468,
-      "comparison_date": "23.12.2026"
+      "change": 0.1793,
+      "comparison_date": "24.12.2026"
     },
     "BRENT": {
       "label": "BRENT PETROL",
@@ -48,7 +48,7 @@
       "source": "EIA · FRED",
       "url": "https://fred.stlouisfed.org/series/DCOILBRENTEU",
       "digits": 2,
-      "fetched_at": "2026-12-25T05:52:29.432350+00:00",
+      "fetched_at": "2026-12-25T13:37:25.448000+00:00",
       "stale": false,
       "change": 1.04,
       "comparison_date": "2026-12-21"
@@ -61,7 +61,7 @@
       "source": "EIA · FRED",
       "url": "https://fred.stlouisfed.org/series/DCOILWTICO",
       "digits": 2,
-      "fetched_at": "2026-12-25T05:52:29.432350+00:00",
+      "fetched_at": "2026-12-25T13:37:25.448000+00:00",
       "stale": false,
       "change": 2.17,
       "comparison_date": "2026-12-21"
