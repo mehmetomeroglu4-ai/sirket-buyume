@@ -105,9 +105,13 @@ export async function mountHomeCompanyNews() {
     host.innerHTML = '<div class="home-news-empty">Şirket haberlerine şu anda ulaşılamıyor. Lütfen daha sonra tekrar deneyin.</div>';
     return;
   }
-  const rows = (data || []).filter(row =>
-    row.article_title && row.article_url && /^https?:\/\//i.test(row.article_url) && relevant(row)
-  );
+  const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+  const rows = (data || []).filter(row => {
+    const published = row.published_at ? new Date(row.published_at).getTime() : 0;
+    return row.article_title && row.article_url &&
+      /^https?:\/\//i.test(row.article_url) && relevant(row) &&
+      published > 0 && published >= cutoff;
+  });
   const unique = [...new Map(rows.map(row => [row.article_url, row])).values()].slice(0, 12);
   if (!unique.length) {
     host.innerHTML = '<div class="home-news-empty">Şirketlerle doğrudan ilişkisi doğrulanabilen yeni haber bulunamadı. İlgisiz haberler burada gösterilmez.</div>';
@@ -121,7 +125,7 @@ export async function mountHomeCompanyNews() {
     const visible = [0,1,2].map(offset => unique[(index + offset) % unique.length]).filter((row, i, arr) => arr.indexOf(row) === i);
     host.innerHTML = `
       <div class="home-news-head">
-        <div><h2 class="home-news-title">Şirketlerden son haberler</h2><p class="home-news-sub">Haber kaynağına doğrudan bağlantılar · Yalnızca şirketle eşleşen başlıklar</p></div>
+        <div><h2 class="home-news-title">Şirketlerden son haberler</h2><p class="home-news-sub">Son 30 gün · Haber kaynağına doğrudan bağlantılar · Şirketle eşleşen başlıklar</p></div>
         <div class="home-news-controls"><button type="button" data-prev aria-label="Önceki haberler">‹</button><button type="button" data-next aria-label="Sonraki haberler">›</button></div>
       </div>
       <div class="home-news-grid">${visible.map((row, i) => `
