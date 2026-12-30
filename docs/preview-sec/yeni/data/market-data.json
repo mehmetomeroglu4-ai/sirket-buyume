@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30T14:11:43.151085+00:00",
+  "updated_at": "2026-12-30T23:49:55.718828+00:00",
   "items": {
     "USD": {
       "label": "USD/TRY",
@@ -9,7 +9,7 @@
       "source": "TCMB",
       "url": "https://www.tcmb.gov.tr/kurlar/today.xml",
       "digits": 4,
-      "fetched_at": "2026-12-30T14:11:43.151085+00:00",
+      "fetched_at": "2026-12-30T23:49:55.718828+00:00",
       "stale": false,
       "change": 0.0249,
       "comparison_date": "29.12.2026"
@@ -22,7 +22,7 @@
       "source": "TCMB",
       "url": "https://www.tcmb.gov.tr/kurlar/today.xml",
       "digits": 4,
-      "fetched_at": "2026-12-30T14:11:43.151085+00:00",
+      "fetched_at": "2026-12-30T23:49:55.718828+00:00",
       "stale": false,
       "change": -0.2738,
       "comparison_date": "29.12.2026"
@@ -35,10 +35,36 @@
       "source": "TCMB",
       "url": "https://www.tcmb.gov.tr/kurlar/today.xml",
       "digits": 4,
-      "fetched_at": "2026-12-30T14:11:43.151085+00:00",
+      "fetched_at": "2026-12-30T23:49:55.718828+00:00",
       "stale": false,
       "change": -0.3345,
       "comparison_date": "29.12.2026"
+    },
+    "BRENT": {
+      "label": "BRENT PETROL",
+      "value": 88.09,
+      "unit": "USD/varil",
+      "date": "2026-12-29",
+      "source": "EIA · FRED",
+      "url": "https://fred.stlouisfed.org/series/DCOILBRENTEU",
+      "digits": 2,
+      "fetched_at": "2026-12-30T23:49:55.718828+00:00",
+      "stale": false,
+      "change": -2.02,
+      "comparison_date": "2026-12-24"
+    },
+    "WTI": {
+      "label": "WTI PETROL",
+      "value": 80.9,
+      "unit": "USD/varil",
+      "date": "2026-12-29",
+      "source": "EIA · FRED",
+      "url": "https://fred.stlouisfed.org/series/DCOILWTICO",
+      "digits": 2,
+      "fetched_at": "2026-12-30T23:49:55.718828+00:00",
+      "stale": false,
+      "change": -1.52,
+      "comparison_date": "2026-12-28"
     },
     "XAU": {
       "label": "GRAM ALTIN",
@@ -49,7 +75,7 @@
       "url": "https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",
       "digits": 2,
       "fetched_at": "2026-12-30T14:11:43.151085+00:00",
-      "stale": false,
+      "stale": true,
       "change": null
     },
     "XAG": {
@@ -61,7 +87,7 @@
       "url": "https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",
       "digits": 2,
       "fetched_at": "2026-12-30T14:11:43.151085+00:00",
-      "stale": false,
+      "stale": true,
       "change": null
     },
     "XPT": {
@@ -73,7 +99,7 @@
       "url": "https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",
       "digits": 2,
       "fetched_at": "2026-12-30T14:11:43.151085+00:00",
-      "stale": false,
+      "stale": true,
       "change": null
     },
     "XPD": {
@@ -85,34 +111,8 @@
       "url": "https://www.borsaistanbul.com/veriler/kiymetli-madenler-ve-kiymetli-taslar-piyasasi/referans-fiyatlar",
       "digits": 2,
       "fetched_at": "2026-12-30T14:11:43.151085+00:00",
-      "stale": false,
+      "stale": true,
       "change": null
-    },
-    "BRENT": {
-      "label": "BRENT PETROL",
-      "value": 93.05,
-      "unit": "USD/varil",
-      "date": "2026-12-22",
-      "source": "EIA · FRED",
-      "url": "https://fred.stlouisfed.org/series/DCOILBRENTEU",
-      "digits": 2,
-      "fetched_at": "2026-12-30T14:11:43.151085+00:00",
-      "stale": false,
-      "change": 1.04,
-      "comparison_date": "2026-12-21"
-    },
-    "WTI": {
-      "label": "WTI PETROL",
-      "value": 86.64,
-      "unit": "USD/varil",
-      "date": "2026-12-22",
-      "source": "EIA · FRED",
-      "url": "https://fred.stlouisfed.org/series/DCOILWTICO",
-      "digits": 2,
-      "fetched_at": "2026-12-30T14:11:43.151085+00:00",
-      "stale": false,
-      "change": 2.17,
-      "comparison_date": "2026-12-21"
     }
   }
 }
